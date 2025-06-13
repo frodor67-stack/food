@@ -9,6 +9,7 @@ import { Link, useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/context/AuthContext";
 
 const mealTypes = [
   {
@@ -44,6 +45,7 @@ const mealTypes = [
 export const CreateOrder = (): JSX.Element => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user, logout } = useAuth();
   const [selectedMealType, setSelectedMealType] = React.useState<string>("");
   const [selectedLocation, setSelectedLocation] = React.useState<string>("");
   const [selectedDate, setSelectedDate] = React.useState<string>("");
@@ -73,7 +75,7 @@ export const CreateOrder = (): JSX.Element => {
   const handleSubmit = () => {
     if (canSubmit) {
       createOrderMutation.mutate({
-        userId: 1, // Здесь должен быть ID текущего пользователя
+        userId: user?.id,
         mealType: selectedMealType,
         location: selectedLocation,
         date: selectedDate,
@@ -118,7 +120,12 @@ export const CreateOrder = (): JSX.Element => {
             </nav>
 
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gray-300 rounded-full"></div>
+              <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
+                {user?.username?.slice(0, 2).toUpperCase()}
+              </div>
+              <Button variant="ghost" size="sm" onClick={logout}>
+                Выйти
+              </Button>
             </div>
           </div>
         </div>

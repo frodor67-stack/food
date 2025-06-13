@@ -9,7 +9,7 @@ import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { useLocation } from "wouter";
+import { useAuth } from "@/context/AuthContext";
 
 const loginSchema = z.object({
   organization: z.string().min(1, "Введите организацию"),
@@ -21,7 +21,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 export const Screen = (): JSX.Element => {
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
+  const { login } = useAuth();
   const [isRegistering, setIsRegistering] = React.useState(false);
   
   const form = useForm<LoginForm>({
@@ -42,12 +42,11 @@ export const Screen = (): JSX.Element => {
       });
     },
     onSuccess: (data: any) => {
+      login(data.user);
       toast({
         title: "Успешный вход",
         description: `Добро пожаловать, ${data.user.username}!`,
       });
-      // Перенаправляем на страницу заказа
-      setLocation("/create-order");
     },
     onError: (error: any) => {
       toast({
