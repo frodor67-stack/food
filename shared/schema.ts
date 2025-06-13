@@ -1,4 +1,5 @@
 import { pgTable, text, serial, timestamp, jsonb, index, varchar, integer, decimal, boolean } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -17,6 +18,7 @@ export const organizations = pgTable("organizations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
   code: text("code").notNull().unique(),
+  locations: text("locations").array().notNull().default('{}'),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });

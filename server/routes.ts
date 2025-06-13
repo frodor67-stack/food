@@ -114,6 +114,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/organizations', async (req, res) => {
+    try {
+      const { name, code, locations } = req.body;
+      
+      if (!name || !code) {
+        return res.status(400).json({ message: "Название и код организации обязательны" });
+      }
+
+      const organization = await storage.createOrganization({
+        name,
+        code,
+        locations: Array.isArray(locations) ? locations : [locations].filter(Boolean)
+      });
+      
+      res.status(201).json(organization);
+    } catch (error) {
+      console.error("Create organization error:", error);
+      res.status(500).json({ message: "Ошибка создания организации" });
+    }
+  });
+
   // Admin routes
   app.get('/api/admin/orders', async (req, res) => {
     try {
