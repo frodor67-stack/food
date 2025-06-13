@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ShoppingCart, Users, Building2, FileText, Truck, Download, Eye, BarChart3, LogOut } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Truck, Download, Eye, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -99,24 +99,49 @@ export const AdminReports = (): JSX.Element => {
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar - скрыто, только хедер */}
-      <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <BarChart3 className="w-6 h-6 text-blue-600" />
-              <h1 className="text-lg font-semibold text-gray-900">Система отчетности</h1>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-xs font-medium text-white">
-                AD
-              </div>
-              <span className="text-sm text-gray-600">Админ</span>
-            </div>
-          </div>
+      {/* Sidebar */}
+      <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
+        <div className="p-6">
+          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
         </div>
+        
+        <nav className="flex-1 px-4 space-y-2">
+          {menuItems.map((item) => {
+            const isActive = currentPage === item.id;
+            const Icon = item.icon;
+            
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  isActive 
+                    ? 'bg-blue-600 text-white' 
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
 
+        <div className="p-4 border-t border-gray-200">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={logout}
+            className="w-full justify-start text-gray-600 hover:text-gray-900"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Выйти
+          </Button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col">
         <main className="flex-1 p-8">
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
@@ -314,11 +339,6 @@ export const AdminReports = (): JSX.Element => {
               </div>
             </CardContent>
           </Card>
-
-          {/* Footer */}
-          <div className="text-center text-sm text-gray-500 mt-8">
-            © 2025 Система отчетности. Все права защищены.
-          </div>
         </main>
       </div>
     </div>

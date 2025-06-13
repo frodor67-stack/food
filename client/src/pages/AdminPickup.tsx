@@ -86,7 +86,7 @@ export const AdminPickup = (): JSX.Element => {
       {/* Sidebar */}
       <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
         <div className="p-6">
-          <h1 className="text-lg font-semibold text-gray-900">Система выдачи заказов</h1>
+          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
         </div>
         
         <nav className="flex-1 px-4 space-y-2">
@@ -126,23 +126,15 @@ export const AdminPickup = (): JSX.Element => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <div className="bg-white border-b border-gray-200 px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Выдача заказов</h1>
-              <p className="text-gray-600">Настройка места выдачи и генерация QR-кода для сканирования</p>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-xs font-medium text-white">
-                AD
-              </div>
-              <span className="text-sm text-gray-600">Администратор</span>
-            </div>
-          </div>
-        </div>
-
         <main className="flex-1 p-8">
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+              Выдача заказов
+            </h1>
+            <p className="text-gray-600">
+              Настройка места выдачи и генерация QR-кода для сканирования
+            </p>
+          </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Setup Form */}
             <Card className="border border-gray-200">

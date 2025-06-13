@@ -4,14 +4,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, Filter, Download, Package, Clock, CheckCircle } from "lucide-react";
-import { Link } from "wouter";
+import { ShoppingCart, Users, Building2, FileText, Truck, Search, Filter, Download, LogOut } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { Order } from "@shared/schema";
 
 export const AdminOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
+  const [location] = useLocation();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
 
@@ -26,6 +27,19 @@ export const AdminOrders = (): JSX.Element => {
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const currentPage = location.includes('/admin/users') ? 'users' :
+                     location.includes('/admin/organizations') ? 'organizations' :
+                     location.includes('/admin/reports') ? 'reports' :
+                     location.includes('/admin/pickup') ? 'pickup' : 'orders';
+
+  const menuItems = [
+    { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
+    { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
+    { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
+    { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
+    { id: 'pickup', label: 'Выдача заказов', icon: Truck, href: '/admin/pickup' },
+  ];
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -51,147 +65,276 @@ export const AdminOrders = (): JSX.Element => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center justify-center w-8 h-8 bg-blue-600 rounded-lg">
-                <Package className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-lg font-semibold text-gray-900">FoodOrder Admin</span>
-            </div>
-            
-            <nav className="flex space-x-8">
-              <Link href="/admin/orders" className="text-blue-600 font-medium border-b-2 border-blue-600 pb-4">
-                Заказы
-              </Link>
-              <Link href="/admin/users" className="text-gray-600 hover:text-gray-900 pb-4">
-                Пользователи
-              </Link>
-              <Link href="/admin/organizations" className="text-gray-600 hover:text-gray-900 pb-4">
-                Организации
-              </Link>
-              <Link href="/admin/reports" className="text-gray-600 hover:text-gray-900 pb-4">
-                Отчеты
-              </Link>
-              <Link href="/admin/pickup" className="text-gray-600 hover:text-gray-900 pb-4">
-                Выдача
-              </Link>
-            </nav>
+  const mockOrders = [
+    {
+      id: 1,
+      userId: 1,
+      date: "12.06.2025",
+      time: "14:30",
+      mealType: "Обед",
+      organization: "ООО \"Технологии\"",
+      employee: "Иванов И.И.",
+      status: "ready",
+      items: ["Борщ", "Котлета", "Компот"]
+    },
+    {
+      id: 2,
+      userId: 2,
+      date: "12.06.2025",
+      time: "13:15",
+      mealType: "Обед",
+      organization: "АО \"Производство\"",
+      employee: "Петрова А.С.",
+      status: "preparing",
+      items: ["Суп", "Рыба", "Чай"]
+    },
+    {
+      id: 3,
+      userId: 3,
+      date: "12.06.2025",
+      time: "12:45",
+      mealType: "Завтрак",
+      organization: "ИП Сидоров",
+      employee: "Сидоров П.А.",
+      status: "completed",
+      items: ["Каша", "Яйцо", "Кофе"]
+    }
+  ];
 
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-xs font-medium text-white">
-                AD
-              </div>
-              <Button variant="ghost" size="sm" onClick={logout}>
-                Выйти
-              </Button>
-            </div>
-          </div>
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Sidebar */}
+      <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
+        <div className="p-6">
+          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
         </div>
-      </header>
+        
+        <nav className="flex-1 px-4 space-y-2">
+          {menuItems.map((item) => {
+            const isActive = currentPage === item.id;
+            const Icon = item.icon;
+            
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  isActive 
+                    ? 'bg-blue-600 text-white' 
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-gray-200">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={logout}
+            className="w-full justify-start text-gray-600 hover:text-gray-900"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Выйти
+          </Button>
+        </div>
+      </div>
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Управление заказами
-          </h1>
-          <p className="text-gray-600">
-            Просмотр и управление всеми заказами в системе
-          </p>
-        </div>
-
-        {/* Filters */}
-        <div className="bg-white rounded-lg border border-gray-200 p-6 mb-6">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input
-                  placeholder="Поиск по номеру заказа или описанию..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-full sm:w-48">
-                <Filter className="w-4 h-4 mr-2" />
-                <SelectValue placeholder="Статус" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Все статусы</SelectItem>
-                <SelectItem value="pending">Ожидает</SelectItem>
-                <SelectItem value="confirmed">Подтвержден</SelectItem>
-                <SelectItem value="preparing">Готовится</SelectItem>
-                <SelectItem value="ready">Готов</SelectItem>
-                <SelectItem value="completed">Выдан</SelectItem>
-                <SelectItem value="cancelled">Отменен</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button variant="outline">
-              <Download className="w-4 h-4 mr-2" />
-              Экспорт
-            </Button>
+      <div className="flex-1 flex flex-col">
+        <main className="flex-1 p-8">
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+              Заказы
+            </h1>
+            <p className="text-gray-600">
+              Управление заказами пользователей и отслеживание статусов
+            </p>
           </div>
-        </div>
 
-        {/* Orders List */}
-        <div className="space-y-4">
-          {isLoading ? (
-            <div className="text-center py-8">Загрузка заказов...</div>
-          ) : filteredOrders.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
-              {searchTerm || statusFilter !== 'all' ? 'Заказы не найдены' : 'Нет заказов'}
-            </div>
-          ) : (
-            filteredOrders.map((order) => (
-              <Card key={order.id} className="border border-gray-200">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                      <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                        <Package className="w-6 h-6 text-gray-600" />
-                      </div>
-                      <div>
-                        <h3 className="font-medium text-gray-900">
-                          Заказ #{order.id}
-                        </h3>
-                        <p className="text-sm text-gray-600">
-                          {order.notes || 'Без описания'}
-                        </p>
-                        <div className="flex items-center space-x-4 mt-1">
-                          <span className="text-sm text-gray-500">
-                            Пользователь: {order.userId}
-                          </span>
-                          <span className="text-sm text-gray-500">
-                            {new Date(order.createdAt || '').toLocaleDateString('ru-RU')}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <Badge className={getStatusColor(order.status)}>
-                        {getStatusText(order.status)}
-                      </Badge>
-                      <span className="font-medium text-gray-900">
-                        {order.totalAmount} ₽
-                      </span>
-                      <Button size="sm" variant="outline">
-                        Подробнее
-                      </Button>
-                    </div>
+          {/* Filters and Search */}
+          <Card className="border border-gray-200 mb-8">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-lg font-semibold text-gray-900">Фильтры и поиск</h2>
+                <Button variant="outline" size="sm">
+                  <Download className="w-4 h-4 mr-2" />
+                  Экспорт
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Input
+                    placeholder="Поиск по номеру заказа или сотруднику..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Статус заказа" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Все статусы</SelectItem>
+                    <SelectItem value="pending">Ожидает</SelectItem>
+                    <SelectItem value="confirmed">Подтвержден</SelectItem>
+                    <SelectItem value="preparing">Готовится</SelectItem>
+                    <SelectItem value="ready">Готов</SelectItem>
+                    <SelectItem value="completed">Выдан</SelectItem>
+                    <SelectItem value="cancelled">Отменен</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Button variant="outline" className="flex items-center">
+                  <Filter className="w-4 h-4 mr-2" />
+                  Дополнительные фильтры
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Orders Statistics */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <Card className="border border-gray-200">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Всего заказов</p>
+                    <p className="text-2xl font-bold text-gray-900">1,247</p>
                   </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
-        </div>
+                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <ShoppingCart className="w-6 h-6 text-blue-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Готовых</p>
+                    <p className="text-2xl font-bold text-green-600">34</p>
+                  </div>
+                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                    <span className="text-green-600 font-bold">✓</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">В процессе</p>
+                    <p className="text-2xl font-bold text-orange-600">67</p>
+                  </div>
+                  <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <span className="text-orange-600 font-bold">⏱</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-600">Выданных</p>
+                    <p className="text-2xl font-bold text-gray-600">1,146</p>
+                  </div>
+                  <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                    <span className="text-gray-600 font-bold">📦</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Orders Table */}
+          <Card className="border border-gray-200">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-lg font-semibold text-gray-900">Список заказов</h2>
+                <div className="flex items-center space-x-2">
+                  <span className="text-sm text-gray-600">Обновлено: 12.06.2025 11:58</span>
+                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">№ заказа</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата/Время</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Тип питания</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Организация</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Сотрудник</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Статус</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Действия</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {mockOrders.map((order) => (
+                      <tr key={order.id} className="border-b border-gray-100 hover:bg-gray-50">
+                        <td className="py-4 px-4 text-sm font-medium text-gray-900">#{order.id.toString().padStart(4, '0')}</td>
+                        <td className="py-4 px-4 text-sm text-gray-600">
+                          <div>
+                            <div>{order.date}</div>
+                            <div className="text-xs text-gray-500">{order.time}</div>
+                          </div>
+                        </td>
+                        <td className="py-4 px-4 text-sm text-gray-600">{order.mealType}</td>
+                        <td className="py-4 px-4 text-sm text-gray-600">{order.organization}</td>
+                        <td className="py-4 px-4 text-sm text-gray-600">{order.employee}</td>
+                        <td className="py-4 px-4">
+                          <Badge 
+                            className={`${getStatusColor(order.status)} border-0`}
+                          >
+                            {getStatusText(order.status)}
+                          </Badge>
+                        </td>
+                        <td className="py-4 px-4">
+                          <div className="flex items-center space-x-2">
+                            <Button variant="outline" size="sm">
+                              Детали
+                            </Button>
+                            {order.status === 'ready' && (
+                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white">
+                                Выдать
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="flex items-center justify-between mt-6">
+                <p className="text-sm text-gray-600">Показано 3 из 1247 заказов</p>
+                <div className="flex items-center space-x-2">
+                  <Button variant="outline" size="sm">Предыдущая</Button>
+                  <Button size="sm" className="bg-blue-600 text-white">1</Button>
+                  <Button variant="outline" size="sm">2</Button>
+                  <Button variant="outline" size="sm">3</Button>
+                  <Button variant="outline" size="sm">Следующая</Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
       </div>
     </div>
   );

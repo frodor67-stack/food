@@ -44,7 +44,7 @@ export const AdminDashboard = (): JSX.Element => {
       {/* Sidebar */}
       <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
         <div className="p-6">
-          <h1 className="text-lg font-semibold text-gray-900">Система заказов</h1>
+          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
         </div>
         
         <nav className="flex-1 px-4 space-y-2">
