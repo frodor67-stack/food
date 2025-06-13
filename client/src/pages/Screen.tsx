@@ -107,10 +107,10 @@ export const Screen = (): JSX.Element => {
 
             {/* Headings */}
             <div className="text-center space-y-2">
-              <h1 className="font-bold text-3xl text-gray-900 [font-family:'Roboto',Helvetica] tracking-[0]">
+              <h1 className="font-bold text-3xl text-gray-900 [font-family:'Inter',sans-serif] tracking-[0]">
                 Вход в систему
               </h1>
-              <p className="font-normal text-base text-gray-600 [font-family:'Roboto',Helvetica] tracking-[0]">
+              <p className="font-normal text-base text-gray-600 [font-family:'Inter',sans-serif] tracking-[0]">
                 Система заказа питания
               </p>
             </div>

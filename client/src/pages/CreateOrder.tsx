@@ -1,0 +1,239 @@
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Calendar, MapPin, Clock, Sun, Utensils, Moon, Star } from "lucide-react";
+import { Link, useLocation } from "wouter";
+
+const mealTypes = [
+  {
+    id: "breakfast",
+    name: "Завтрак",
+    time: "7:00 - 11:00",
+    icon: Sun,
+    color: "bg-yellow-100 text-yellow-600 border-yellow-200"
+  },
+  {
+    id: "lunch", 
+    name: "Обед",
+    time: "12:00 - 16:00",
+    icon: Utensils,
+    color: "bg-orange-100 text-orange-600 border-orange-200"
+  },
+  {
+    id: "dinner",
+    name: "Ужин", 
+    time: "18:00 - 22:00",
+    icon: Moon,
+    color: "bg-purple-100 text-purple-600 border-purple-200"
+  },
+  {
+    id: "night",
+    name: "Ночной обед",
+    time: "23:00 - 6:00",
+    icon: Star,
+    color: "bg-blue-100 text-blue-600 border-blue-200"
+  }
+];
+
+export const CreateOrder = (): JSX.Element => {
+  const [, setLocation] = useLocation();
+  const [selectedMealType, setSelectedMealType] = React.useState<string>("");
+  const [selectedLocation, setSelectedLocation] = React.useState<string>("");
+  const [selectedDate, setSelectedDate] = React.useState<string>("");
+
+  const canSubmit = selectedMealType && selectedLocation && selectedDate;
+
+  const handleSubmit = () => {
+    if (canSubmit) {
+      // Здесь будет логика создания заказа
+      setLocation("/dashboard");
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center justify-center w-8 h-8 bg-blue-600 rounded-lg">
+                <img
+                  className="w-4 h-5"
+                  alt="Logo"
+                  src="/figmaAssets/frame.svg"
+                />
+              </div>
+              <span className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">FoodOrder</span>
+            </div>
+            
+            <nav className="flex space-x-8">
+              <Link href="/dashboard">
+                <a className="text-blue-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-4">
+                  Заказ
+                </a>
+              </Link>
+              <Link href="/my-orders">
+                <a className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
+                  Мои заказы
+                </a>
+              </Link>
+              <Link href="/pickup">
+                <a className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
+                  Получение заказа
+                </a>
+              </Link>
+            </nav>
+
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-gray-300 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
+            Создать заказ
+          </h1>
+          <p className="text-gray-600 [font-family:'Inter',sans-serif]">
+            Выберите параметры вашего заказа
+          </p>
+        </div>
+
+        <div className="space-y-8">
+          {/* Место получения заказа */}
+          <Card className="border border-gray-200">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-2 mb-4">
+                <MapPin className="w-5 h-5 text-blue-600" />
+                <Label className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+                  Место получения заказа
+                </Label>
+              </div>
+              <Input
+                placeholder="Выберите место получения"
+                value={selectedLocation}
+                onChange={(e) => setSelectedLocation(e.target.value)}
+                className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+              />
+            </CardContent>
+          </Card>
+
+          {/* Вид заказа */}
+          <Card className="border border-gray-200">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-2 mb-6">
+                <Utensils className="w-5 h-5 text-blue-600" />
+                <Label className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+                  Вид заказа
+                </Label>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {mealTypes.map((meal) => {
+                  const IconComponent = meal.icon;
+                  return (
+                    <button
+                      key={meal.id}
+                      onClick={() => setSelectedMealType(meal.id)}
+                      className={`p-4 rounded-xl border-2 transition-all duration-200 ${
+                        selectedMealType === meal.id
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      <div className="text-center space-y-3">
+                        <div className={`w-12 h-12 rounded-xl mx-auto flex items-center justify-center ${meal.color}`}>
+                          <IconComponent className="w-6 h-6" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-1">
+                            {meal.name}
+                          </h3>
+                          <p className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
+                            {meal.time}
+                          </p>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Дата заказа */}
+          <Card className="border border-gray-200">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-2 mb-4">
+                <Calendar className="w-5 h-5 text-blue-600" />
+                <Label className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+                  Дата заказа
+                </Label>
+              </div>
+              <Input
+                type="date"
+                placeholder="mm/dd/yyyy"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+              />
+            </CardContent>
+          </Card>
+
+          {/* Сводка заказа */}
+          <Card className="border border-gray-200 bg-gray-50">
+            <CardContent className="p-6">
+              <h3 className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-4">
+                Сводка заказа
+              </h3>
+              <div className="space-y-3 text-sm [font-family:'Inter',sans-serif]">
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Место получения:</span>
+                  <span className="text-gray-900">
+                    {selectedLocation || "Не выбрано"}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Вид заказа:</span>
+                  <span className="text-gray-900">
+                    {selectedMealType ? mealTypes.find(m => m.id === selectedMealType)?.name : "Не выбрано"}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Дата:</span>
+                  <span className="text-gray-900">
+                    {selectedDate || "Не выбрано"}
+                  </span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Action Buttons */}
+          <div className="flex gap-4 pt-4">
+            <Button 
+              variant="outline" 
+              className="flex-1 h-12 text-base [font-family:'Inter',sans-serif]"
+              onClick={() => setLocation("/dashboard")}
+            >
+              Отмена
+            </Button>
+            <Button 
+              className="flex-1 h-12 text-base [font-family:'Inter',sans-serif] bg-blue-600 hover:bg-blue-700"
+              disabled={!canSubmit}
+              onClick={handleSubmit}
+            >
+              ✓ Подтвердить заказ
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
