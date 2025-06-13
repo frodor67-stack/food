@@ -7,6 +7,9 @@ import NotFound from "@/pages/not-found";
 
 import { Screen } from "@/pages/Screen";
 import { Dashboard } from "@/pages/Dashboard";
+import { CreateOrder } from "@/pages/CreateOrder";
+import { MyOrders } from "@/pages/MyOrders";
+import { PickupOrder } from "@/pages/PickupOrder";
 
 function Router() {
   return (
@@ -14,6 +17,9 @@ function Router() {
       {/* Add pages below */}
       <Route path="/" component={Screen} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/create-order" component={CreateOrder} />
+      <Route path="/my-orders" component={MyOrders} />
+      <Route path="/pickup" component={PickupOrder} />
       {/* Fallback to 404 */}
       <Route component={NotFound} />
     </Switch>

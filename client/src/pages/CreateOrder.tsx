@@ -6,6 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, MapPin, Clock, Sun, Utensils, Moon, Star } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 const mealTypes = [
   {
@@ -40,16 +43,42 @@ const mealTypes = [
 
 export const CreateOrder = (): JSX.Element => {
   const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [selectedMealType, setSelectedMealType] = React.useState<string>("");
   const [selectedLocation, setSelectedLocation] = React.useState<string>("");
   const [selectedDate, setSelectedDate] = React.useState<string>("");
 
   const canSubmit = selectedMealType && selectedLocation && selectedDate;
 
+  const createOrderMutation = useMutation({
+    mutationFn: async (orderData: any) => {
+      return apiRequest("/api/orders", "POST", orderData);
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "Заказ создан",
+        description: `Заказ #${data.orderId} успешно создан`,
+      });
+      setLocation("/my-orders");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка создания заказа",
+        description: error.message || "Произошла ошибка при создании заказа",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = () => {
     if (canSubmit) {
-      // Здесь будет логика создания заказа
-      setLocation("/dashboard");
+      createOrderMutation.mutate({
+        userId: 1, // Здесь должен быть ID текущего пользователя
+        mealType: selectedMealType,
+        location: selectedLocation,
+        date: selectedDate,
+        notes: `Заказ ${mealTypes.find(m => m.id === selectedMealType)?.name} на ${selectedDate}`
+      });
     }
   };
 
@@ -226,10 +255,10 @@ export const CreateOrder = (): JSX.Element => {
             </Button>
             <Button 
               className="flex-1 h-12 text-base [font-family:'Inter',sans-serif] bg-blue-600 hover:bg-blue-700"
-              disabled={!canSubmit}
+              disabled={!canSubmit || createOrderMutation.isPending}
               onClick={handleSubmit}
             >
-              ✓ Подтвердить заказ
+              {createOrderMutation.isPending ? "Создание..." : "✓ Подтвердить заказ"}
             </Button>
           </div>
         </div>

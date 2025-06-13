@@ -49,6 +49,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Получение меню
+  app.get("/api/menu", async (req, res) => {
+    try {
+      const menuItems = await storage.getAllMenuItems();
+      res.json(menuItems);
+    } catch (error) {
+      res.status(500).json({ message: "Ошибка получения меню" });
+    }
+  });
+
+  // Создание заказа
+  app.post("/api/orders", async (req, res) => {
+    try {
+      const { userId, mealType, location, date, notes } = req.body;
+      
+      if (!userId || !mealType || !location || !date) {
+        return res.status(400).json({ message: "Все поля обязательны" });
+      }
+
+      const order = await storage.createOrder({
+        userId,
+        status: "pending",
+        totalAmount: "0",
+        deliveryTime: new Date(date),
+        notes: notes || null
+      });
+
+      res.json({ message: "Заказ создан", orderId: order.id });
+    } catch (error) {
+      res.status(500).json({ message: "Ошибка создания заказа" });
+    }
+  });
+
+  // Получение заказов пользователя
+  app.get("/api/orders/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const orders = await storage.getUserOrders(userId);
+      res.json(orders);
+    } catch (error) {
+      res.status(500).json({ message: "Ошибка получения заказов" });
+    }
+  });
+
   // Получение списка пользователей (для тестирования)
   app.get("/api/users", async (req, res) => {
     try {

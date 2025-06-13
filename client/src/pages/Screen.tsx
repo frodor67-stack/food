@@ -47,7 +47,7 @@ export const Screen = (): JSX.Element => {
         description: `Добро пожаловать, ${data.user.username}!`,
       });
       // Перенаправляем на страницу заказа
-      setLocation("/dashboard");
+      setLocation("/create-order");
     },
     onError: (error: any) => {
       toast({
