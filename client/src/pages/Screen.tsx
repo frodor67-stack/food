@@ -3,41 +3,98 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useForm } from "react-hook-form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 
-const loginSchema = z.object({
-  organization: z.string().min(1, "Введите организацию"),
+const employeeLoginSchema = z.object({
+  organizationId: z.string().min(1, "Выберите организацию"),
   employeeId: z.string().min(1, "Введите табельный номер"),
   password: z.string().min(1, "Введите пароль"),
 });
 
-type LoginForm = z.infer<typeof loginSchema>;
+const adminLoginSchema = z.object({
+  username: z.string().min(1, "Введите имя пользователя"),
+  password: z.string().min(1, "Введите пароль"),
+});
+
+type EmployeeLoginForm = z.infer<typeof employeeLoginSchema>;
+type AdminLoginForm = z.infer<typeof adminLoginSchema>;
 
 export const Screen = (): JSX.Element => {
   const { toast } = useToast();
   const { login } = useAuth();
   const [isRegistering, setIsRegistering] = React.useState(false);
+  const [selectedOrganization, setSelectedOrganization] = React.useState<string>("");
   
-  const form = useForm<LoginForm>({
-    resolver: zodResolver(loginSchema),
+  // Определяем режим входа: если организация не выбрана - режим администратора
+  const isAdminMode = !selectedOrganization;
+  
+  // Загружаем список организаций
+  const { data: organizations = [] } = useQuery({
+    queryKey: ['/api/organizations'],
+  });
+
+  const employeeForm = useForm<EmployeeLoginForm>({
+    resolver: zodResolver(employeeLoginSchema),
     defaultValues: {
-      organization: "",
+      organizationId: "",
       employeeId: "",
       password: "",
     },
   });
 
-  const loginMutation = useMutation({
-    mutationFn: async (data: LoginForm) => {
-      const username = `${data.organization}-${data.employeeId}`;
-      return apiRequest("/api/login", "POST", { 
+  const adminForm = useForm<AdminLoginForm>({
+    resolver: zodResolver(adminLoginSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  // Сброс форм при смене режима
+  React.useEffect(() => {
+    if (isAdminMode) {
+      employeeForm.reset();
+    } else {
+      adminForm.reset();
+    }
+  }, [isAdminMode]);
+
+  const employeeLoginMutation = useMutation({
+    mutationFn: async (data: EmployeeLoginForm) => {
+      const org = organizations.find((o: any) => o.id.toString() === data.organizationId);
+      const username = `${org?.code}-${data.employeeId}`;
+      return await apiRequest("/api/login", "POST", { 
         username, 
+        password: data.password 
+      });
+    },
+    onSuccess: (data: any) => {
+      login(data.user);
+      toast({
+        title: "Успешный вход",
+        description: "Добро пожаловать в систему!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка входа",
+        description: error.message || "Неверные учетные данные",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const adminLoginMutation = useMutation({
+    mutationFn: async (data: AdminLoginForm) => {
+      return await apiRequest("/api/login", "POST", { 
+        username: data.username, 
         password: data.password 
       });
     },
@@ -51,16 +108,17 @@ export const Screen = (): JSX.Element => {
     onError: (error: any) => {
       toast({
         title: "Ошибка входа",
-        description: error.message || "Неверные учетные данные",
+        description: error.message || "Неверные учетные данные администратора",
         variant: "destructive",
       });
     },
   });
 
   const registerMutation = useMutation({
-    mutationFn: async (data: LoginForm) => {
-      const username = `${data.organization}-${data.employeeId}`;
-      return apiRequest("/api/register", "POST", { 
+    mutationFn: async (data: EmployeeLoginForm) => {
+      const org = organizations.find((o: any) => o.id.toString() === data.organizationId);
+      const username = `${org?.code}-${data.employeeId}`;
+      return await apiRequest("/api/register", "POST", { 
         username, 
         password: data.password 
       });
@@ -71,22 +129,35 @@ export const Screen = (): JSX.Element => {
         description: "Теперь вы можете войти в систему",
       });
       setIsRegistering(false);
-      form.reset();
+      employeeForm.reset();
+      setSelectedOrganization("");
     },
     onError: (error: any) => {
       toast({
         title: "Ошибка регистрации",
-        description: error.message || "Произошла ошибка при регистрации",
+        description: error.message || "Ошибка при создании аккаунта",
         variant: "destructive",
       });
     },
   });
 
-  const onSubmit = (data: LoginForm) => {
+  const onEmployeeSubmit = (data: EmployeeLoginForm) => {
     if (isRegistering) {
       registerMutation.mutate(data);
     } else {
-      loginMutation.mutate(data);
+      employeeLoginMutation.mutate(data);
+    }
+  };
+
+  const onAdminSubmit = (data: AdminLoginForm) => {
+    adminLoginMutation.mutate(data);
+  };
+
+  const handleOrganizationChange = (value: string) => {
+    setSelectedOrganization(value);
+    employeeForm.setValue('organizationId', value);
+    if (value && isRegistering) {
+      setIsRegistering(false);
     }
   };
 
@@ -110,99 +181,133 @@ export const Screen = (): JSX.Element => {
                 Вход в систему
               </h1>
               <p className="font-normal text-base text-gray-600 [font-family:'Inter',sans-serif] tracking-[0]">
-                Система заказа питания
+                {isAdminMode ? "Панель администратора" : "Система заказа питания"}
               </p>
             </div>
 
-            {/* Form */}
-            <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-6 mt-8">
-              {/* Organization field */}
+            {/* Organization Selection */}
+            <div className="w-full space-y-4">
               <div className="space-y-2">
-                <Label
-                  htmlFor="organization"
-                  className="font-medium text-sm text-gray-700 [font-family:'Roboto',Helvetica] tracking-[0]"
-                >
+                <Label htmlFor="organization" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                   Организация
                 </Label>
-                <Input
-                  id="organization"
-                  {...form.register("organization")}
-                  className="h-[47px] rounded-lg border-gray-300"
-                />
-                {form.formState.errors.organization && (
-                  <p className="text-red-500 text-sm">{form.formState.errors.organization.message}</p>
-                )}
+                <Select value={selectedOrganization} onValueChange={handleOrganizationChange}>
+                  <SelectTrigger className="w-full h-12 text-base [font-family:'Inter',sans-serif]">
+                    <SelectValue placeholder="Выберите организацию или оставьте пустым для входа администратора" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {organizations.map((org: any) => (
+                      <SelectItem key={org.id} value={org.id.toString()}>
+                        {org.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
+            </div>
 
-              {/* Employee ID field */}
-              <div className="space-y-2">
-                <Label
-                  htmlFor="employeeId"
-                  className="font-medium text-sm text-gray-700 [font-family:'Roboto',Helvetica] tracking-[0]"
+            {/* Forms */}
+            {isAdminMode ? (
+              // Admin Form
+              <form onSubmit={adminForm.handleSubmit(onAdminSubmit)} className="w-full space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="username" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    Имя пользователя
+                  </Label>
+                  <Input
+                    id="username"
+                    type="text"
+                    placeholder="Введите имя пользователя администратора"
+                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    {...adminForm.register("username")}
+                  />
+                  {adminForm.formState.errors.username && (
+                    <p className="text-sm text-red-600">{adminForm.formState.errors.username.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="admin-password" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    Пароль
+                  </Label>
+                  <Input
+                    id="admin-password"
+                    type="password"
+                    placeholder="Введите пароль"
+                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    {...adminForm.register("password")}
+                  />
+                  {adminForm.formState.errors.password && (
+                    <p className="text-sm text-red-600">{adminForm.formState.errors.password.message}</p>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium [font-family:'Inter',sans-serif]"
+                  disabled={adminLoginMutation.isPending}
                 >
-                  Табельный номер
-                </Label>
-                <div className="flex">
-                  <div className="flex items-center justify-center w-[39px] h-[50px] bg-gray-50 rounded-l-lg border border-gray-300 border-r-0">
-                    <span className="text-gray-600 text-sm [font-family:'Roboto',Helvetica] tracking-[0]">
-                      ---
-                    </span>
-                  </div>
+                  {adminLoginMutation.isPending ? "Вход..." : "Войти как администратор"}
+                </Button>
+              </form>
+            ) : (
+              // Employee Form
+              <form onSubmit={employeeForm.handleSubmit(onEmployeeSubmit)} className="w-full space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="employeeId" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    Табельный номер
+                  </Label>
                   <Input
                     id="employeeId"
-                    {...form.register("employeeId")}
-                    placeholder="0000"
-                    className="h-[50px] rounded-l-none rounded-r-lg border-gray-300 pl-3 [font-family:'Roboto',Helvetica] text-[#adaebc]"
+                    type="text"
+                    placeholder="Введите табельный номер"
+                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    {...employeeForm.register("employeeId")}
                   />
+                  {employeeForm.formState.errors.employeeId && (
+                    <p className="text-sm text-red-600">{employeeForm.formState.errors.employeeId.message}</p>
+                  )}
                 </div>
-                {form.formState.errors.employeeId && (
-                  <p className="text-red-500 text-sm">{form.formState.errors.employeeId.message}</p>
-                )}
-              </div>
 
-              {/* Password field */}
-              <div className="space-y-2">
-                <Label
-                  htmlFor="password"
-                  className="font-medium text-sm text-gray-700 [font-family:'Roboto',Helvetica] tracking-[0]"
+                <div className="space-y-2">
+                  <Label htmlFor="employee-password" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    Пароль
+                  </Label>
+                  <Input
+                    id="employee-password"
+                    type="password"
+                    placeholder="Введите пароль"
+                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    {...employeeForm.register("password")}
+                  />
+                  {employeeForm.formState.errors.password && (
+                    <p className="text-sm text-red-600">{employeeForm.formState.errors.password.message}</p>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium [font-family:'Inter',sans-serif]"
+                  disabled={employeeLoginMutation.isPending || registerMutation.isPending}
                 >
-                  Пароль
-                </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  {...form.register("password")}
-                  placeholder="Введите пароль"
-                  className="h-[50px] rounded-lg border-gray-300 pl-3 [font-family:'Roboto',Helvetica] text-[#adaebc]"
-                />
-                {form.formState.errors.password && (
-                  <p className="text-red-500 text-sm">{form.formState.errors.password.message}</p>
-                )}
-              </div>
+                  {employeeLoginMutation.isPending || registerMutation.isPending 
+                    ? (isRegistering ? "Регистрация..." : "Вход...") 
+                    : (isRegistering ? "Зарегистрироваться" : "Войти")
+                  }
+                </Button>
 
-              {/* Submit button */}
-              <Button 
-                type="submit"
-                disabled={loginMutation.isPending || registerMutation.isPending}
-                className="w-full h-12 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium text-base [font-family:'Roboto',Helvetica] tracking-[0] disabled:opacity-50"
-              >
-                {loginMutation.isPending || registerMutation.isPending 
-                  ? (isRegistering ? "Регистрация..." : "Вход...") 
-                  : (isRegistering ? "Зарегистрироваться" : "Войти")
-                }
-              </Button>
-
-              {/* Toggle registration mode */}
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => setIsRegistering(!isRegistering)}
-                  className="text-sm text-blue-600 hover:text-blue-700 underline [font-family:'Roboto',Helvetica]"
-                >
-                  {isRegistering ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Зарегистрироваться"}
-                </button>
-              </div>
-            </form>
+                {/* Register/Login Toggle */}
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => setIsRegistering(!isRegistering)}
+                    className="text-blue-600 hover:text-blue-700 text-sm font-medium [font-family:'Inter',sans-serif]"
+                  >
+                    {isRegistering ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Зарегистрироваться"}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </CardContent>
       </Card>
