@@ -103,6 +103,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Organizations
+  app.get('/api/organizations', async (req, res) => {
+    try {
+      const organizations = await storage.getAllOrganizations();
+      res.json(organizations);
+    } catch (error) {
+      console.error("Get organizations error:", error);
+      res.status(500).json({ message: "Ошибка получения организаций" });
+    }
+  });
+
   // Admin routes
   app.get('/api/admin/orders', async (req, res) => {
     try {
