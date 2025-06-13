@@ -20,6 +20,7 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 export const Screen = (): JSX.Element => {
   const { toast } = useToast();
+  const [isRegistering, setIsRegistering] = React.useState(false);
   
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -32,7 +33,6 @@ export const Screen = (): JSX.Element => {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginForm) => {
-      // Объединяем организацию и табельный номер в username
       const username = `${data.organization}-${data.employeeId}`;
       return apiRequest("/api/login", "POST", { 
         username, 
@@ -54,8 +54,37 @@ export const Screen = (): JSX.Element => {
     },
   });
 
+  const registerMutation = useMutation({
+    mutationFn: async (data: LoginForm) => {
+      const username = `${data.organization}-${data.employeeId}`;
+      return apiRequest("/api/register", "POST", { 
+        username, 
+        password: data.password 
+      });
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "Регистрация успешна",
+        description: "Теперь вы можете войти в систему",
+      });
+      setIsRegistering(false);
+      form.reset();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка регистрации",
+        description: error.message || "Произошла ошибка при регистрации",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: LoginForm) => {
-    loginMutation.mutate(data);
+    if (isRegistering) {
+      registerMutation.mutate(data);
+    } else {
+      loginMutation.mutate(data);
+    }
   };
 
   return (
@@ -148,14 +177,28 @@ export const Screen = (): JSX.Element => {
                 )}
               </div>
 
-              {/* Login button */}
+              {/* Submit button */}
               <Button 
                 type="submit"
-                disabled={loginMutation.isPending}
+                disabled={loginMutation.isPending || registerMutation.isPending}
                 className="w-full h-12 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium text-base [font-family:'Roboto',Helvetica] tracking-[0] disabled:opacity-50"
               >
-                {loginMutation.isPending ? "Вход..." : "Войти"}
+                {loginMutation.isPending || registerMutation.isPending 
+                  ? (isRegistering ? "Регистрация..." : "Вход...") 
+                  : (isRegistering ? "Зарегистрироваться" : "Войти")
+                }
               </Button>
+
+              {/* Toggle registration mode */}
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setIsRegistering(!isRegistering)}
+                  className="text-sm text-blue-600 hover:text-blue-700 underline [font-family:'Roboto',Helvetica]"
+                >
+                  {isRegistering ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Зарегистрироваться"}
+                </button>
+              </div>
             </form>
           </div>
         </CardContent>
