@@ -37,7 +37,7 @@ export const AdminReports = (): JSX.Element => {
     defaultValues: {
       startDate: "",
       endDate: "",
-      organizationId: "",
+      organizationId: "all",
       location: "",
       reportType: "by_days",
     },
@@ -175,7 +175,7 @@ export const AdminReports = (): JSX.Element => {
                             <SelectValue placeholder="Выберите организацию" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Все организации</SelectItem>
+                            <SelectItem value="all">Все организации</SelectItem>
                             {organizations.map((org: any) => (
                               <SelectItem key={org.id} value={org.id.toString()}>
                                 {org.name}
