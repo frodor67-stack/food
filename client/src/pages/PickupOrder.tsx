@@ -7,6 +7,7 @@ import { QrCode, Calendar, MapPin } from "lucide-react";
 import { Link } from "wouter";
 
 export const PickupOrder = (): JSX.Element => {
+  const { user, logout } = useAuth();
   const [orderDate, setOrderDate] = React.useState<string>("");
   const [pickupLocation, setPickupLocation] = React.useState<string>("");
   const [showQR, setShowQR] = React.useState(false);

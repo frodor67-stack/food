@@ -102,20 +102,14 @@ export const CreateOrder = (): JSX.Element => {
             </div>
             
             <nav className="flex space-x-8">
-              <Link href="/dashboard">
-                <a className="text-blue-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-4">
-                  Заказ
-                </a>
+              <Link href="/create-order" className="text-blue-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-4">
+                Создать заказ
               </Link>
-              <Link href="/my-orders">
-                <a className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                  Мои заказы
-                </a>
+              <Link href="/my-orders" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
+                Мои заказы
               </Link>
-              <Link href="/pickup">
-                <a className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                  Получение заказа
-                </a>
+              <Link href="/pickup" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
+                Получение заказа
               </Link>
             </nav>
 
