@@ -33,7 +33,7 @@ export const AdminUsers = (): JSX.Element => {
   const [location] = useLocation();
   const [searchTerm, setSearchTerm] = React.useState("");
 
-  const { data: users = [], isLoading } = useQuery({
+  const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ['/api/users'],
     enabled: user?.role === 'admin',
   });
@@ -55,7 +55,7 @@ export const AdminUsers = (): JSX.Element => {
 
   const createUserMutation = useMutation({
     mutationFn: async (data: CreateUserForm) => {
-      const org = organizations.find((o: any) => o.id.toString() === data.organizationId);
+      const org = (organizations as Organization[]).find((o) => o.id.toString() === data.organizationId);
       const username = `${org?.code}-${data.employeeId}`;
       return await apiRequest("/api/register", "POST", { 
         username,
@@ -96,9 +96,8 @@ export const AdminUsers = (): JSX.Element => {
     { id: 'pickup', label: 'Выдача заказов', icon: Truck, href: '/admin/pickup' },
   ];
 
-  const filteredUsers = users.filter((user: any) => 
-    user.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    user.email?.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredUsers = users.filter((user: User) => 
+    user.username?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const mockUsers = [
