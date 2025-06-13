@@ -115,51 +115,47 @@ export const AdminOrganizations = (): JSX.Element => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar */}
-      <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
-        <div className="p-6">
-          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
-        </div>
-        
-        <nav className="flex-1 px-4 space-y-2">
-          {menuItems.map((item) => {
-            const isActive = currentPage === item.id;
-            const Icon = item.icon;
-            
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  isActive 
-                    ? 'bg-blue-600 text-white' 
-                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-6">
+            <div className="flex items-center space-x-8">
+              <h1 className="text-xl font-semibold text-gray-900">Панель администратора</h1>
+              
+              <nav className="hidden md:flex space-x-8">
+                <Link href="/admin/orders" className="text-gray-600 hover:text-gray-900 pb-4">
+                  Заказы
+                </Link>
+                <Link href="/admin/users" className="text-gray-600 hover:text-gray-900 pb-4">
+                  Пользователи
+                </Link>
+                <Link href="/admin/organizations" className="text-blue-600 border-b-2 border-blue-600 pb-4">
+                  Организации
+                </Link>
+                <Link href="/admin/reports" className="text-gray-600 hover:text-gray-900 pb-4">
+                  Отчеты
+                </Link>
+                <Link href="/admin/pickup" className="text-gray-600 hover:text-gray-900 pb-4">
+                  Выдача
+                </Link>
+              </nav>
+            </div>
 
-        <div className="p-4 border-t border-gray-200">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={logout}
-            className="w-full justify-start text-gray-600 hover:text-gray-900"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            Выйти
-          </Button>
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-xs font-medium text-white">
+                AD
+              </div>
+              <Button variant="ghost" size="sm" onClick={logout}>
+                Выйти
+              </Button>
+            </div>
+          </div>
         </div>
-      </div>
+      </header>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col">
-        <main className="flex-1 p-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
               Организации
