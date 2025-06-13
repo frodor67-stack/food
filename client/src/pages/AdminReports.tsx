@@ -177,7 +177,7 @@ export const AdminReports = (): JSX.Element => {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="all">Все организации</SelectItem>
-                            {organizations.map((org: any) => (
+                            {(organizations as Organization[]).map((org) => (
                               <SelectItem key={org.id} value={org.id.toString()}>
                                 {org.name}
                               </SelectItem>

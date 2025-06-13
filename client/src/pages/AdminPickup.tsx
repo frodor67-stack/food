@@ -8,6 +8,7 @@ import { ShoppingCart, Users, Building2, FileText, Truck, QrCode, Settings, Info
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import type { Organization } from "@shared/schema";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -58,7 +59,7 @@ export const AdminPickup = (): JSX.Element => {
   ];
 
   const generateQRCode = (data: PickupSetupForm) => {
-    const org = organizations.find((o: any) => o.id.toString() === data.organizationId);
+    const org = (organizations as Organization[]).find((o) => o.id.toString() === data.organizationId);
     
     // Симуляция генерации QR-кода
     setTimeout(() => {
@@ -167,7 +168,7 @@ export const AdminPickup = (): JSX.Element => {
                             <SelectValue placeholder="Выберите организацию" />
                           </SelectTrigger>
                           <SelectContent>
-                            {organizations.map((org: any) => (
+                            {(organizations as Organization[]).map((org) => (
                               <SelectItem key={org.id} value={org.id.toString()}>
                                 {org.name}
                               </SelectItem>

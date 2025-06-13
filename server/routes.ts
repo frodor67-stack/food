@@ -125,7 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const organization = await storage.createOrganization({
         name,
         code,
-        locations: Array.isArray(locations) ? locations : [locations].filter(Boolean)
+        locations: Array.isArray(locations) ? JSON.stringify(locations) : JSON.stringify([locations].filter(Boolean))
       });
       
       res.status(201).json(organization);
