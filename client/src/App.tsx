@@ -14,6 +14,9 @@ import { PickupOrder } from "@/pages/PickupOrder";
 import { AdminOrders } from "@/pages/AdminOrders";
 import { AdminDashboard } from "@/pages/AdminDashboard";
 import { AdminUsers } from "@/pages/AdminUsers";
+import { AdminOrganizations } from "@/pages/AdminOrganizations";
+import { AdminReports } from "@/pages/AdminReports";
+import { AdminPickup } from "@/pages/AdminPickup";
 
 function AppContent() {
   const { isAuthenticated, user } = useAuth();
@@ -27,9 +30,9 @@ function AppContent() {
           <Route path="/" component={AdminDashboard} />
           <Route path="/admin/orders" component={AdminOrders} />
           <Route path="/admin/users" component={AdminUsers} />
-          <Route path="/admin/organizations" component={AdminDashboard} />
-          <Route path="/admin/reports" component={AdminDashboard} />
-          <Route path="/admin/pickup" component={AdminDashboard} />
+          <Route path="/admin/organizations" component={AdminOrganizations} />
+          <Route path="/admin/reports" component={AdminReports} />
+          <Route path="/admin/pickup" component={AdminPickup} />
         </>
       ) : (
         <>

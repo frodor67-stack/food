@@ -1,0 +1,299 @@
+import React from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ShoppingCart, Users, Building2, FileText, Truck, Upload, Trash2, Plus, LogOut } from "lucide-react";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/context/AuthContext";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+const createOrganizationSchema = z.object({
+  name: z.string().min(1, "Введите наименование организации"),
+  locations: z.array(z.object({
+    address: z.string().min(1, "Введите место выдачи")
+  })).min(1, "Добавьте хотя бы одно место выдачи"),
+});
+
+type CreateOrganizationForm = z.infer<typeof createOrganizationSchema>;
+
+export const AdminOrganizations = (): JSX.Element => {
+  const { user, logout } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [location] = useLocation();
+
+  const { data: organizations = [], isLoading } = useQuery({
+    queryKey: ['/api/organizations'],
+    enabled: user?.role === 'admin',
+  });
+
+  const form = useForm<CreateOrganizationForm>({
+    resolver: zodResolver(createOrganizationSchema),
+    defaultValues: {
+      name: "",
+      locations: [{ address: "" }],
+    },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "locations"
+  });
+
+  const createOrganizationMutation = useMutation({
+    mutationFn: async (data: CreateOrganizationForm) => {
+      const code = data.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '').toUpperCase().slice(0, 6);
+      return await apiRequest("/api/organizations", "POST", { 
+        name: data.name,
+        code,
+        locations: data.locations.map(l => l.address)
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Организация создана",
+        description: "Новая организация успешно добавлена в систему",
+      });
+      form.reset();
+      queryClient.invalidateQueries({ queryKey: ['/api/organizations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка создания",
+        description: error.message || "Не удалось создать организацию",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const currentPage = location.includes('/admin/users') ? 'users' :
+                     location.includes('/admin/organizations') ? 'organizations' :
+                     location.includes('/admin/reports') ? 'reports' :
+                     location.includes('/admin/pickup') ? 'pickup' : 'orders';
+
+  const menuItems = [
+    { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
+    { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
+    { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
+    { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
+    { id: 'pickup', label: 'Выдача заказов', icon: Truck, href: '/admin/pickup' },
+  ];
+
+  const mockOrganizations = [
+    {
+      id: "001",
+      name: "ООО \"Альфа\"",
+      locations: "ул. Ленина, 15   пр. Мира, 22",
+      createdAt: "12.06.2025"
+    },
+    {
+      id: "002", 
+      name: "ИП Петров",
+      locations: "ул. Советская, 8",
+      createdAt: "11.06.2025"
+    }
+  ];
+
+  const onSubmit = (data: CreateOrganizationForm) => {
+    createOrganizationMutation.mutate(data);
+  };
+
+  const addLocation = () => {
+    append({ address: "" });
+  };
+
+  const removeLocation = (index: number) => {
+    if (fields.length > 1) {
+      remove(index);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Sidebar */}
+      <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
+        <div className="p-6">
+          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+        </div>
+        
+        <nav className="flex-1 px-4 space-y-2">
+          {menuItems.map((item) => {
+            const isActive = currentPage === item.id;
+            const Icon = item.icon;
+            
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  isActive 
+                    ? 'bg-blue-600 text-white' 
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-gray-200">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={logout}
+            className="w-full justify-start text-gray-600 hover:text-gray-900"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Выйти
+          </Button>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col">
+        <main className="flex-1 p-8">
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+              Организации
+            </h1>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            {/* Create Organization Form */}
+            <Card className="border border-gray-200">
+              <CardContent className="p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-6">Создать организацию</h2>
+                
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="name" className="text-sm font-medium text-gray-700">
+                      Наименование организации
+                    </Label>
+                    <Input
+                      id="name"
+                      placeholder="Введите наименование организации"
+                      className="w-full"
+                      {...form.register("name")}
+                    />
+                    {form.formState.errors.name && (
+                      <p className="text-sm text-red-600">{form.formState.errors.name.message}</p>
+                    )}
+                  </div>
+
+                  <div className="space-y-4">
+                    <Label className="text-sm font-medium text-gray-700">
+                      Места выдачи
+                    </Label>
+                    {fields.map((field, index) => (
+                      <div key={field.id} className="flex space-x-2">
+                        <Input
+                          placeholder="Введите место выдачи"
+                          className="flex-1"
+                          {...form.register(`locations.${index}.address`)}
+                        />
+                        {fields.length > 1 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeLocation(index)}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                    {form.formState.errors.locations && (
+                      <p className="text-sm text-red-600">{form.formState.errors.locations.message}</p>
+                    )}
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={addLocation}
+                    className="w-full"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Добавить место выдачи
+                  </Button>
+
+                  <Button
+                    type="submit"
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    disabled={createOrganizationMutation.isPending}
+                  >
+                    <Building2 className="w-4 h-4 mr-2" />
+                    {createOrganizationMutation.isPending ? "Создание..." : "Создать организацию"}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+
+            {/* Upload from File */}
+            <Card className="border border-gray-200">
+              <CardContent className="p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-6">Загрузка из файла JSON</h2>
+                
+                <div className="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg">
+                  <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <p className="text-sm text-gray-600 mb-4">
+                    Перетащите JSON файл сюда или нажмите для выбора
+                  </p>
+                  <Button variant="outline">
+                    Выбрать файл
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Organizations List */}
+          <Card className="border border-gray-200">
+            <CardContent className="p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-6">Список организаций</h2>
+
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">ID</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Наименование</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Места выдачи</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата создания</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Действия</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {mockOrganizations.map((org) => (
+                      <tr key={org.id} className="border-b border-gray-100">
+                        <td className="py-4 px-4 text-sm text-gray-900">{org.id}</td>
+                        <td className="py-4 px-4 text-sm font-medium text-gray-900">{org.name}</td>
+                        <td className="py-4 px-4 text-sm text-gray-600">{org.locations}</td>
+                        <td className="py-4 px-4 text-sm text-gray-600">{org.createdAt}</td>
+                        <td className="py-4 px-4">
+                          <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </main>
+      </div>
+    </div>
+  );
+};
