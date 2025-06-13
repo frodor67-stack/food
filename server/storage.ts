@@ -88,6 +88,11 @@ export class DatabaseStorage implements IStorage {
   async getOrderItems(orderId: number): Promise<OrderItem[]> {
     return await db.select().from(orderItems).where(eq(orderItems.orderId, orderId));
   }
+
+  async getAllOrders(): Promise<Order[]> {
+    const allOrders = await db.select().from(orders);
+    return allOrders;
+  }
 }
 
 export const storage = new DatabaseStorage();

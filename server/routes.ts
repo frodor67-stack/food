@@ -42,7 +42,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ 
         message: "Успешный вход", 
-        user: { id: user.id, username: user.username } 
+        user: { id: user.id, username: user.username, role: user.role } 
       });
     } catch (error) {
       res.status(500).json({ message: "Внутренняя ошибка сервера" });
@@ -100,6 +100,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(users.map((user: any) => ({ id: user.id, username: user.username })));
     } catch (error) {
       res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
+  // Admin routes
+  app.get('/api/admin/orders', async (req, res) => {
+    try {
+      const orders = await storage.getAllOrders();
+      res.json(orders);
+    } catch (error) {
+      console.error("Get admin orders error:", error);
+      res.status(500).json({ message: "Ошибка получения заказов" });
     }
   });
 

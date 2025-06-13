@@ -11,14 +11,24 @@ import { Dashboard } from "@/pages/Dashboard";
 import { CreateOrder } from "@/pages/CreateOrder";
 import { MyOrders } from "@/pages/MyOrders";
 import { PickupOrder } from "@/pages/PickupOrder";
+import { AdminOrders } from "@/pages/AdminOrders";
 
 function AppContent() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   
   return (
     <Switch>
       {!isAuthenticated ? (
         <Route path="/" component={Screen} />
+      ) : user?.role === 'admin' ? (
+        <>
+          <Route path="/" component={AdminOrders} />
+          <Route path="/admin/orders" component={AdminOrders} />
+          <Route path="/admin/users" component={AdminOrders} />
+          <Route path="/admin/organizations" component={AdminOrders} />
+          <Route path="/admin/reports" component={AdminOrders} />
+          <Route path="/admin/pickup" component={AdminOrders} />
+        </>
       ) : (
         <>
           <Route path="/" component={CreateOrder} />
