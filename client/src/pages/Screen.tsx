@@ -11,6 +11,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
+import type { Organization } from "@shared/schema";
 
 const employeeLoginSchema = z.object({
   organizationId: z.string().min(1, "Выберите организацию"),
@@ -68,7 +69,7 @@ export const Screen = (): JSX.Element => {
 
   const employeeLoginMutation = useMutation({
     mutationFn: async (data: EmployeeLoginForm) => {
-      const org = organizations.find((o: any) => o.id.toString() === data.organizationId);
+      const org = (organizations as Organization[]).find((o) => o.id.toString() === data.organizationId);
       const username = `${org?.code}-${data.employeeId}`;
       return await apiRequest("/api/login", "POST", { 
         username, 
@@ -116,7 +117,7 @@ export const Screen = (): JSX.Element => {
 
   const registerMutation = useMutation({
     mutationFn: async (data: EmployeeLoginForm) => {
-      const org = organizations.find((o: any) => o.id.toString() === data.organizationId);
+      const org = (organizations as Organization[]).find((o) => o.id.toString() === data.organizationId);
       const username = `${org?.code}-${data.employeeId}`;
       return await apiRequest("/api/register", "POST", { 
         username, 
@@ -196,7 +197,7 @@ export const Screen = (): JSX.Element => {
                     <SelectValue placeholder="Выберите организацию или оставьте пустым для входа администратора" />
                   </SelectTrigger>
                   <SelectContent>
-                    {organizations.map((org: any) => (
+                    {(organizations as Organization[]).map((org) => (
                       <SelectItem key={org.id} value={org.id.toString()}>
                         {org.name}
                       </SelectItem>
