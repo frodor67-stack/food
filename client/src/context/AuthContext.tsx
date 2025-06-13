@@ -33,7 +33,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
-    window.location.href = '/';
+    // Используем replace для предотвращения возвращения назад
+    window.location.replace('/');
   };
 
   const isAuthenticated = !!user;

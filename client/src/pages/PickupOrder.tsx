@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { QrCode, Calendar, MapPin } from "lucide-react";
 import { Link } from "wouter";
+import { useAuth } from "@/context/AuthContext";
 
 export const PickupOrder = (): JSX.Element => {
   const { user, logout } = useAuth();
@@ -36,25 +37,24 @@ export const PickupOrder = (): JSX.Element => {
             </div>
             
             <nav className="flex space-x-8">
-              <Link href="/dashboard">
-                <a className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                  Заказ
-                </a>
+              <Link href="/create-order" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
+                Создать заказ
               </Link>
-              <Link href="/my-orders">
-                <a className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                  Мои заказы
-                </a>
+              <Link href="/my-orders" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
+                Мои заказы
               </Link>
-              <Link href="/pickup">
-                <a className="text-blue-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-4">
-                  Получение заказа
-                </a>
+              <Link href="/pickup" className="text-blue-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-4">
+                Получение заказа
               </Link>
             </nav>
 
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gray-300 rounded-full"></div>
+              <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
+                {user?.username?.slice(0, 2).toUpperCase()}
+              </div>
+              <Button variant="ghost" size="sm" onClick={logout}>
+                Выйти
+              </Button>
             </div>
           </div>
         </div>
