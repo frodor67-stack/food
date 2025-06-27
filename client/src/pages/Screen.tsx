@@ -179,6 +179,71 @@ export const Screen = (): JSX.Element => {
     },
   });
 
+  // Мутация для проверки табельного номера
+  const checkEmployeeMutation = useMutation({
+    mutationFn: async (data: EmployeeCheckForm) => {
+      return await apiRequest("/api/check-employee", "POST", { 
+        employeeId: data.employeeId 
+      });
+    },
+    onSuccess: (data: any) => {
+      setCheckedEmployee(data.user);
+      if (data.needsPasswordSetup) {
+        setShowPasswordSetup(true);
+        passwordSetupForm.setValue("employeeId", data.user.employeeId);
+        toast({
+          title: "Требуется установка пароля",
+          description: `Добро пожаловать, ${data.user.fullName}! Установите новый пароль для входа.`,
+        });
+      } else {
+        // Если пароль уже установлен, показываем обычную форму входа
+        const org = (organizations as Organization[]).find(o => o.id === data.user.organizationId);
+        if (org) {
+          setSelectedOrganization(org.id.toString());
+          employeeForm.setValue("organizationId", org.id.toString());
+          employeeForm.setValue("employeeId", data.user.employeeId);
+          toast({
+            title: "Пользователь найден",
+            description: `${data.user.fullName}, введите ваш пароль`,
+          });
+        }
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Пользователь не найден",
+        description: error.message || "Проверьте правильность табельного номера",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Мутация для установки пароля
+  const setPasswordMutation = useMutation({
+    mutationFn: async (data: PasswordSetupForm) => {
+      return await apiRequest("/api/set-password", "POST", { 
+        employeeId: data.employeeId,
+        newPassword: data.newPassword
+      });
+    },
+    onSuccess: (data: any) => {
+      login(data.user);
+      toast({
+        title: "Пароль установлен",
+        description: "Добро пожаловать в систему!",
+      });
+      setShowPasswordSetup(false);
+      setCheckedEmployee(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка установки пароля",
+        description: error.message || "Попробуйте еще раз",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onEmployeeSubmit = (data: EmployeeLoginForm) => {
     if (isRegistering) {
       registerMutation.mutate(data);
@@ -189,6 +254,14 @@ export const Screen = (): JSX.Element => {
 
   const onAdminSubmit = (data: AdminLoginForm) => {
     adminLoginMutation.mutate(data);
+  };
+
+  const onEmployeeCheck = (data: EmployeeCheckForm) => {
+    checkEmployeeMutation.mutate(data);
+  };
+
+  const onPasswordSetup = (data: PasswordSetupForm) => {
+    setPasswordMutation.mutate(data);
   };
 
   const handleOrganizationChange = (value: string) => {
@@ -291,8 +364,123 @@ export const Screen = (): JSX.Element => {
                   {adminLoginMutation.isPending ? "Вход..." : "Войти как администратор"}
                 </Button>
               </form>
+            ) : showPasswordSetup ? (
+              // Password Setup Form
+              <form onSubmit={passwordSetupForm.handleSubmit(onPasswordSetup)} className="w-full space-y-6">
+                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-blue-800 text-sm font-medium">
+                    Пользователь: {checkedEmployee?.fullName}
+                  </p>
+                  <p className="text-blue-600 text-xs mt-1">
+                    Установите новый пароль для входа в систему
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="newPassword" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    Новый пароль
+                  </Label>
+                  <Input
+                    id="newPassword"
+                    type="password"
+                    placeholder="Минимум 6 символов"
+                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    {...passwordSetupForm.register("newPassword")}
+                  />
+                  {passwordSetupForm.formState.errors.newPassword && (
+                    <p className="text-sm text-red-600">{passwordSetupForm.formState.errors.newPassword.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    Подтвердите пароль
+                  </Label>
+                  <Input
+                    id="confirmPassword"
+                    type="password"
+                    placeholder="Повторите пароль"
+                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    {...passwordSetupForm.register("confirmPassword")}
+                  />
+                  {passwordSetupForm.formState.errors.confirmPassword && (
+                    <p className="text-sm text-red-600">{passwordSetupForm.formState.errors.confirmPassword.message}</p>
+                  )}
+                </div>
+
+                <div className="flex space-x-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-1 h-12 text-base [font-family:'Inter',sans-serif]"
+                    onClick={() => {
+                      setShowPasswordSetup(false);
+                      setCheckedEmployee(null);
+                      passwordSetupForm.reset();
+                    }}
+                  >
+                    Отмена
+                  </Button>
+                  <Button
+                    type="submit"
+                    className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium [font-family:'Inter',sans-serif]"
+                    disabled={setPasswordMutation.isPending}
+                  >
+                    {setPasswordMutation.isPending ? "Установка..." : "Установить пароль"}
+                  </Button>
+                </div>
+              </form>
+            ) : !selectedOrganization ? (
+              // Employee ID Check Form (shown when no organization selected)
+              <form onSubmit={employeeCheckForm.handleSubmit(onEmployeeCheck)} className="w-full space-y-6">
+                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+                  <p className="text-green-800 text-sm font-medium">
+                    Новый пользователь?
+                  </p>
+                  <p className="text-green-600 text-xs mt-1">
+                    Введите табельный номер для проверки регистрации
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="check-employeeId" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    Табельный номер
+                  </Label>
+                  <Input
+                    id="check-employeeId"
+                    type="text"
+                    placeholder="Введите ваш табельный номер"
+                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    {...employeeCheckForm.register("employeeId")}
+                  />
+                  {employeeCheckForm.formState.errors.employeeId && (
+                    <p className="text-sm text-red-600">{employeeCheckForm.formState.errors.employeeId.message}</p>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  className="w-full h-12 bg-green-600 hover:bg-green-700 text-white text-base font-medium [font-family:'Inter',sans-serif]"
+                  disabled={checkEmployeeMutation.isPending}
+                >
+                  {checkEmployeeMutation.isPending ? "Проверка..." : "Проверить табельный номер"}
+                </Button>
+
+                <div className="text-center">
+                  <p className="text-sm text-gray-600">
+                    Уже зарегистрированы?{" "}
+                    <button
+                      type="button"
+                      className="text-blue-600 hover:text-blue-700 font-medium"
+                      onClick={() => setSelectedOrganization("existing")}
+                    >
+                      Войти в систему
+                    </button>
+                  </p>
+                </div>
+              </form>
             ) : (
-              // Employee Form
+              // Employee Login Form
               <form onSubmit={employeeForm.handleSubmit(onEmployeeSubmit)} className="w-full space-y-6">
                 <div className="space-y-2">
                   <Label htmlFor="employeeId" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
