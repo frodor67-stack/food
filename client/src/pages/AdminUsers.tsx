@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Users, Building2, FileText, Truck, Search, Upload, Trash2, Plus, LogOut } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Truck, Search, Upload, Trash2, Plus, LogOut, Edit } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -32,6 +33,9 @@ export const AdminUsers = (): JSX.Element => {
   const queryClient = useQueryClient();
   const [location] = useLocation();
   const [searchTerm, setSearchTerm] = React.useState("");
+  const [editingUser, setEditingUser] = React.useState<User | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+  const [statusFilter, setStatusFilter] = React.useState("all");
 
   const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ['/api/users'],
@@ -43,6 +47,17 @@ export const AdminUsers = (): JSX.Element => {
   });
 
   const form = useForm<CreateUserForm>({
+    resolver: zodResolver(createUserSchema),
+    defaultValues: {
+      fullName: "",
+      email: "",
+      organizationId: "",
+      employeeId: "",
+      password: "",
+    },
+  });
+
+  const editForm = useForm<CreateUserForm>({
     resolver: zodResolver(createUserSchema),
     defaultValues: {
       fullName: "",
@@ -78,6 +93,58 @@ export const AdminUsers = (): JSX.Element => {
       toast({
         title: "Ошибка создания",
         description: error.message || "Не удалось создать пользователя",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateUserMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number, data: CreateUserForm }) => {
+      const org = (organizations as Organization[]).find((o) => o.id.toString() === data.organizationId);
+      const username = `${org?.code}-${data.employeeId}`;
+      return await apiRequest(`/api/users/${id}`, "PUT", { 
+        username,
+        password: data.password,
+        fullName: data.fullName,
+        email: data.email,
+        organizationId: parseInt(data.organizationId),
+        employeeId: data.employeeId,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Пользователь обновлен",
+        description: "Данные пользователя успешно изменены",
+      });
+      setIsEditDialogOpen(false);
+      setEditingUser(null);
+      editForm.reset();
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка обновления",
+        description: error.message || "Не удалось обновить пользователя",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest(`/api/users/${id}`, "DELETE");
+    },
+    onSuccess: () => {
+      toast({
+        title: "Пользователь удален",
+        description: "Пользователь успешно удален из системы",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка удаления",
+        description: error.message || "Не удалось удалить пользователя",
         variant: "destructive",
       });
     },
@@ -129,6 +196,31 @@ export const AdminUsers = (): JSX.Element => {
 
   const onSubmit = (data: CreateUserForm) => {
     createUserMutation.mutate(data);
+  };
+
+  const onEditSubmit = (data: CreateUserForm) => {
+    if (editingUser) {
+      updateUserMutation.mutate({ id: editingUser.id, data });
+    }
+  };
+
+  const handleEditUser = (user: User) => {
+    setEditingUser(user);
+    const org = (organizations as Organization[]).find(o => o.id === user.organizationId);
+    editForm.reset({
+      fullName: user.fullName || "",
+      email: user.email || "",
+      organizationId: user.organizationId?.toString() || "",
+      employeeId: user.employeeId || "",
+      password: "",
+    });
+    setIsEditDialogOpen(true);
+  };
+
+  const handleDeleteUser = (id: number) => {
+    if (window.confirm("Вы уверены, что хотите удалить этого пользователя?")) {
+      deleteUserMutation.mutate(id);
+    }
   };
 
   return (
