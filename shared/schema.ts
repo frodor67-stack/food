@@ -68,6 +68,8 @@ export const orderItems = pgTable("order_items", {
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
+}).extend({
+  email: z.string().optional(),
 });
 
 export const insertMenuItemSchema = createInsertSchema(menuItems).omit({

@@ -19,7 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 
 const createUserSchema = z.object({
   fullName: z.string().min(1, "Введите ФИО"),
-  email: z.string().email("Некорректный email").min(1, "Введите email"),
+  email: z.string().email("Некорректный email").optional().or(z.literal("")),
   organizationId: z.string().min(1, "Выберите организацию"),
   employeeId: z.string().min(1, "Введите табельный номер"),
   password: z.string().min(6, "Пароль должен содержать минимум 6 символов"),
@@ -76,7 +76,7 @@ export const AdminUsers = (): JSX.Element => {
         username,
         password: data.password,
         fullName: data.fullName,
-        email: data.email,
+        email: data.email || null,
         organizationId: parseInt(data.organizationId),
         employeeId: data.employeeId,
       });
@@ -311,7 +311,7 @@ export const AdminUsers = (): JSX.Element => {
 
                   <div className="space-y-2">
                     <Label htmlFor="email" className="text-sm font-medium text-gray-700">
-                      Email
+                      Email (необязательно)
                     </Label>
                     <Input
                       id="email"
@@ -548,7 +548,7 @@ export const AdminUsers = (): JSX.Element => {
 
             <div className="space-y-2">
               <Label htmlFor="edit-email" className="text-sm font-medium text-gray-700">
-                Email
+                Email (необязательно)
               </Label>
               <Input
                 id="edit-email"
