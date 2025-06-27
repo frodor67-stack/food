@@ -33,8 +33,8 @@ export const Screen = (): JSX.Element => {
   const [isRegistering, setIsRegistering] = React.useState(false);
   const [selectedOrganization, setSelectedOrganization] = React.useState<string>("");
   
-  // Определяем режим входа: если организация не выбрана - режим администратора
-  const isAdminMode = !selectedOrganization;
+  // Определяем режим входа: если выбран "admin" или организация не выбрана - режим администратора
+  const isAdminMode = !selectedOrganization || selectedOrganization === "admin";
   
   // Загружаем список организаций
   const { data: organizations = [] } = useQuery({
@@ -156,7 +156,9 @@ export const Screen = (): JSX.Element => {
 
   const handleOrganizationChange = (value: string) => {
     setSelectedOrganization(value);
-    employeeForm.setValue('organizationId', value);
+    if (value !== "admin") {
+      employeeForm.setValue('organizationId', value);
+    }
     if (value && isRegistering) {
       setIsRegistering(false);
     }
@@ -197,6 +199,7 @@ export const Screen = (): JSX.Element => {
                     <SelectValue placeholder="Выберите организацию или оставьте пустым для входа администратора" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="admin">Администратор (без организации)</SelectItem>
                     {(organizations as Organization[]).map((org) => (
                       <SelectItem key={org.id} value={org.id.toString()}>
                         {org.name}

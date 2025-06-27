@@ -1,0 +1,119 @@
+# FoodOrder System
+
+## Overview
+
+FoodOrder is a full-stack web application for managing food orders in corporate environments. The system provides separate interfaces for employees to place orders and administrators to manage orders, users, and organizations. Built with React frontend, Express.js backend, and PostgreSQL database using Drizzle ORM.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **Styling**: Tailwind CSS with shadcn/ui components
+- **State Management**: TanStack React Query for server state, React Context for authentication
+- **Routing**: Wouter for client-side routing
+- **Forms**: React Hook Form with Zod validation
+- **Build Tool**: Vite with custom configuration for development and production
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **Session Management**: Express sessions with PostgreSQL store
+- **API Design**: RESTful endpoints with JSON responses
+- **Validation**: Zod schemas for request validation
+- **Development**: Hot reload with tsx for development server
+
+### Database Design
+- **ORM**: Drizzle ORM with PostgreSQL dialect
+- **Schema**: Centralized schema definitions in shared directory
+- **Migration**: Drizzle Kit for database migrations
+- **Connection**: Neon serverless PostgreSQL with connection pooling
+
+## Key Components
+
+### Authentication System
+- Role-based access control (admin/user roles)
+- Organization-based user authentication
+- Employee ID and password authentication
+- Session persistence with localStorage
+- Automatic role-based routing
+
+### User Management
+- Organization hierarchy with multiple pickup locations
+- Employee registration with organization assignment
+- Admin interface for user management
+- Bulk user operations support
+
+### Order Management
+- Multi-step order creation process
+- Order status tracking (pending, confirmed, preparing, ready, completed, cancelled)
+- Admin order management dashboard
+- Order item management with menu integration
+
+### Organization Management
+- Organization creation and management
+- Multiple pickup locations per organization
+- Organization-specific user assignment
+- Location-based order fulfillment
+
+## Data Flow
+
+1. **User Authentication**: Users log in through organization selection and employee credentials or admin login
+2. **Order Creation**: Authenticated users select meal types, locations, and place orders
+3. **Order Processing**: Admins view and update order statuses through management interface
+4. **Order Fulfillment**: QR code system for order pickup verification
+5. **Reporting**: Admin dashboard provides order analytics and reporting features
+
+## External Dependencies
+
+### Frontend Dependencies
+- **UI Components**: Radix UI primitives with shadcn/ui wrapper
+- **Icons**: Lucide React for consistent iconography
+- **Date Handling**: date-fns for date manipulation
+- **Form Validation**: Zod with React Hook Form resolvers
+- **HTTP Client**: Fetch API with TanStack React Query
+
+### Backend Dependencies
+- **Database**: @neondatabase/serverless for PostgreSQL connection
+- **ORM**: drizzle-orm with drizzle-kit for migrations
+- **Session Store**: connect-pg-simple for PostgreSQL session storage
+- **WebSocket**: ws library for Neon database connections
+- **Development**: tsx for TypeScript execution, esbuild for production builds
+
+### Development Tools
+- **Build**: Vite with React plugin and runtime error overlay
+- **TypeScript**: Strict configuration with path mapping
+- **Linting**: ESNext module system with bundler resolution
+- **Replit Integration**: Cartographer plugin for development environment
+
+## Deployment Strategy
+
+### Development Environment
+- **Runtime**: Node.js 20 with Replit modules
+- **Database**: PostgreSQL 16 with auto-provisioning
+- **Development Server**: Vite dev server with Express API proxy
+- **Hot Reload**: Full-stack hot reload with file watching
+
+### Production Build
+- **Frontend**: Vite production build with static asset optimization
+- **Backend**: esbuild bundle with ESM format and external packages
+- **Database**: Drizzle migrations with environment-based configuration
+- **Deployment**: Replit autoscale with build and run commands
+
+### Configuration Management
+- **Environment Variables**: DATABASE_URL for database connection
+- **Build Scripts**: Separate development and production workflows
+- **Asset Handling**: Vite handles frontend assets, Express serves API
+- **Session Security**: Secure session configuration with PostgreSQL persistence
+
+## Changelog
+
+```
+Changelog:
+- June 27, 2025. Initial setup
+```
+
+## User Preferences
+
+```
+Preferred communication style: Simple, everyday language.
+```
