@@ -135,6 +135,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete('/api/organizations/:id', async (req, res) => {
+    try {
+      const organizationId = parseInt(req.params.id);
+      
+      if (isNaN(organizationId)) {
+        return res.status(400).json({ message: "Некорректный ID организации" });
+      }
+
+      await storage.deleteOrganization(organizationId);
+      res.json({ message: "Организация удалена" });
+    } catch (error) {
+      console.error("Delete organization error:", error);
+      res.status(500).json({ message: "Ошибка удаления организации" });
+    }
+  });
+
   // Admin routes
   app.get('/api/admin/orders', async (req, res) => {
     try {

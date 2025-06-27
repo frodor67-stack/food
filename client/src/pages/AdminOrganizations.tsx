@@ -73,6 +73,26 @@ export const AdminOrganizations = (): JSX.Element => {
     },
   });
 
+  const deleteOrganizationMutation = useMutation({
+    mutationFn: async (organizationId: number) => {
+      return await apiRequest(`/api/organizations/${organizationId}`, "DELETE");
+    },
+    onSuccess: () => {
+      toast({
+        title: "Организация удалена",
+        description: "Организация успешно удалена из системы",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/organizations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка удаления",
+        description: error.message || "Не удалось удалить организацию",
+        variant: "destructive",
+      });
+    },
+  });
+
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
                      location.includes('/admin/reports') ? 'reports' :
@@ -86,23 +106,14 @@ export const AdminOrganizations = (): JSX.Element => {
     { id: 'pickup', label: 'Выдача заказов', icon: Truck, href: '/admin/pickup' },
   ];
 
-  const mockOrganizations = [
-    {
-      id: "001",
-      name: "ООО \"Альфа\"",
-      locations: "ул. Ленина, 15   пр. Мира, 22",
-      createdAt: "12.06.2025"
-    },
-    {
-      id: "002", 
-      name: "ИП Петров",
-      locations: "ул. Советская, 8",
-      createdAt: "11.06.2025"
-    }
-  ];
-
   const onSubmit = (data: CreateOrganizationForm) => {
     createOrganizationMutation.mutate(data);
+  };
+
+  const handleDeleteOrganization = (organizationId: number) => {
+    if (window.confirm("Вы уверены, что хотите удалить эту организацию?")) {
+      deleteOrganizationMutation.mutate(organizationId);
+    }
   };
 
   const addLocation = () => {
@@ -275,14 +286,24 @@ export const AdminOrganizations = (): JSX.Element => {
                     </tr>
                   </thead>
                   <tbody>
-                    {mockOrganizations.map((org) => (
+                    {(organizations as Organization[]).map((org) => (
                       <tr key={org.id} className="border-b border-gray-100">
-                        <td className="py-4 px-4 text-sm text-gray-900">{org.id}</td>
+                        <td className="py-4 px-4 text-sm text-gray-900">{org.id.toString().padStart(3, '0')}</td>
                         <td className="py-4 px-4 text-sm font-medium text-gray-900">{org.name}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{org.locations}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{org.createdAt}</td>
+                        <td className="py-4 px-4 text-sm text-gray-600">
+                          {Array.isArray(org.locations) ? org.locations.join(', ') : 'Нет мест выдачи'}
+                        </td>
+                        <td className="py-4 px-4 text-sm text-gray-600">
+                          {new Date(org.createdAt).toLocaleDateString('ru-RU')}
+                        </td>
                         <td className="py-4 px-4">
-                          <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="text-red-600 hover:text-red-700"
+                            onClick={() => handleDeleteOrganization(org.id)}
+                            disabled={deleteOrganizationMutation.isPending}
+                          >
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </td>

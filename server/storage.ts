@@ -18,6 +18,7 @@ export interface IStorage {
   getAllOrganizations(): Promise<Organization[]>;
   getOrganizationById(id: number): Promise<Organization | undefined>;
   createOrganization(org: InsertOrganization): Promise<Organization>;
+  deleteOrganization(id: number): Promise<void>;
   
   // Menu Items
   getAllMenuItems(): Promise<MenuItem[]>;
@@ -71,6 +72,10 @@ export class DatabaseStorage implements IStorage {
       .values(orgData)
       .returning();
     return org;
+  }
+
+  async deleteOrganization(id: number): Promise<void> {
+    await db.delete(organizations).where(eq(organizations.id, id));
   }
 
   async getAllMenuItems(): Promise<MenuItem[]> {
