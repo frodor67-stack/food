@@ -30,6 +30,9 @@ export const users = pgTable("users", {
   role: text("role").notNull().default("user"),
   organizationId: integer("organization_id").references(() => organizations.id),
   employeeId: text("employee_id"),
+  fullName: text("full_name"),
+  email: text("email"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const menuItems = pgTable("menu_items", {

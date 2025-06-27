@@ -93,13 +93,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Получение списка пользователей (для тестирования)
+  // Получение списка пользователей
   app.get("/api/users", async (req, res) => {
     try {
       const users = await storage.getAllUsers();
-      res.json(users.map((user: any) => ({ id: user.id, username: user.username })));
+      res.json(users);
     } catch (error) {
       res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
+  // Обновление пользователя
+  app.put("/api/users/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Некорректный ID пользователя" });
+      }
+
+      const userData = insertUserSchema.parse(req.body);
+      const user = await storage.updateUser(userId, userData);
+      res.json(user);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).message });
+      }
+      console.error("Update user error:", error);
+      res.status(500).json({ message: "Ошибка обновления пользователя" });
+    }
+  });
+
+  // Удаление пользователя
+  app.delete("/api/users/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "Некорректный ID пользователя" });
+      }
+
+      await storage.deleteUser(userId);
+      res.json({ message: "Пользователь удален" });
+    } catch (error) {
+      console.error("Delete user error:", error);
+      res.status(500).json({ message: "Ошибка удаления пользователя" });
     }
   });
 

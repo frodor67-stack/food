@@ -432,27 +432,68 @@ export const AdminUsers = (): JSX.Element => {
                     </tr>
                   </thead>
                   <tbody>
-                    {mockUsers.map((user) => (
-                      <tr key={user.id} className="border-b border-gray-100">
-                        <td className="py-4 px-4 text-sm font-medium text-gray-900">{user.fullName}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{user.organization}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{user.employeeId}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{user.email}</td>
-                        <td className="py-4 px-4">
-                          <Badge 
-                            variant={user.status === "Активен" ? "default" : "secondary"}
-                            className={user.status === "Активен" ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}
-                          >
-                            {user.status}
-                          </Badge>
-                        </td>
-                        <td className="py-4 px-4">
-                          <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700">
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                    {isLoading ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-gray-500">
+                          Загрузка пользователей...
                         </td>
                       </tr>
-                    ))}
+                    ) : filteredUsers.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-gray-500">
+                          Пользователи не найдены
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredUsers.map((user) => {
+                        const org = (organizations as Organization[]).find(o => o.id === user.organizationId);
+                        return (
+                          <tr key={user.id} className="border-b border-gray-100">
+                            <td className="py-4 px-4 text-sm font-medium text-gray-900">
+                              {user.fullName || '-'}
+                            </td>
+                            <td className="py-4 px-4 text-sm text-gray-600">
+                              {org?.name || '-'}
+                            </td>
+                            <td className="py-4 px-4 text-sm text-gray-600">
+                              {user.employeeId || '-'}
+                            </td>
+                            <td className="py-4 px-4 text-sm text-gray-600">
+                              {user.email || '-'}
+                            </td>
+                            <td className="py-4 px-4">
+                              <Badge 
+                                variant="default"
+                                className="bg-green-100 text-green-800"
+                              >
+                                Активен
+                              </Badge>
+                            </td>
+                            <td className="py-4 px-4">
+                              <div className="flex items-center space-x-2">
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  className="text-blue-600 hover:text-blue-700"
+                                  onClick={() => handleEditUser(user)}
+                                >
+                                  <Edit className="w-4 h-4" />
+                                </Button>
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm" 
+                                  className="text-red-600 hover:text-red-700"
+                                  onClick={() => handleDeleteUser(user.id)}
+                                  disabled={deleteUserMutation.isPending}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
