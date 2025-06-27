@@ -150,9 +150,19 @@ export const AdminUsers = (): JSX.Element => {
     },
   });
 
-  const filteredUsers = users.filter((user: User) => 
-    user.username?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredUsers = users.filter((user: User) => {
+    const matchesSearch = !searchTerm || 
+      user.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.employeeId?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === "all" || 
+      (statusFilter === "active" && user.role !== "inactive") ||
+      (statusFilter === "inactive" && user.role === "inactive");
+    
+    return matchesSearch && matchesStatus;
+  });
 
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
@@ -416,6 +426,16 @@ export const AdminUsers = (): JSX.Element => {
                       className="pl-10 w-64"
                     />
                   </div>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-40">
+                      <SelectValue placeholder="Статус" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Все статусы</SelectItem>
+                      <SelectItem value="active">Активные</SelectItem>
+                      <SelectItem value="inactive">Неактивные</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 

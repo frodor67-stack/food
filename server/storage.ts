@@ -56,16 +56,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUser(id: number, userData: Partial<InsertUser>): Promise<User> {
-    console.log("Updating user with data:", userData);
     const [user] = await db
       .update(users)
-      .set({
-        ...userData,
-        updatedAt: new Date(),
-      })
+      .set(userData)
       .where(eq(users.id, id))
       .returning();
-    console.log("Updated user result:", user);
     return user;
   }
 

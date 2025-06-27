@@ -131,6 +131,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Некорректный ID пользователя" });
       }
 
+      // Проверяем, есть ли у пользователя заказы
+      const userOrders = await storage.getUserOrders(userId);
+      if (userOrders.length > 0) {
+        return res.status(400).json({ 
+          message: "Невозможно удалить пользователя с активными заказами. Сначала удалите или переназначьте заказы." 
+        });
+      }
+
       await storage.deleteUser(userId);
       res.json({ message: "Пользователь удален" });
     } catch (error) {
