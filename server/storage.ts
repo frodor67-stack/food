@@ -33,6 +33,7 @@ export interface IStorage {
   getUserOrders(userId: number): Promise<Order[]>;
   getAllOrders(): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
+  updateOrderStatus(orderId: number, status: string): Promise<Order>;
   addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
   getOrderItems(orderId: number): Promise<OrderItem[]>;
 }
@@ -145,6 +146,18 @@ export class DatabaseStorage implements IStorage {
       .values(order)
       .returning();
     return newOrder;
+  }
+
+  async updateOrderStatus(orderId: number, status: string): Promise<Order> {
+    const [updatedOrder] = await db
+      .update(orders)
+      .set({ 
+        status,
+        updatedAt: new Date()
+      })
+      .where(eq(orders.id, orderId))
+      .returning();
+    return updatedOrder;
   }
 
   async addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem> {
