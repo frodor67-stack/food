@@ -154,6 +154,63 @@ export const AdminUsers = (): JSX.Element => {
     },
   });
 
+  // Мутация для массовой загрузки пользователей
+  const bulkUploadMutation = useMutation({
+    mutationFn: async (usersData: any[]) => {
+      return await apiRequest("/api/users/bulk-upload", "POST", usersData);
+    },
+    onSuccess: (data: any) => {
+      setUploadResults(data.results);
+      setIsBulkUploadModalOpen(true);
+      toast({
+        title: "Загрузка завершена",
+        description: data.message,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/organizations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка загрузки",
+        description: error.message || "Ошибка при массовой загрузке пользователей",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Обработчик загрузки JSON файла
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.type !== 'application/json') {
+      toast({
+        title: "Неверный формат файла",
+        description: "Пожалуйста, выберите JSON файл",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const jsonData = JSON.parse(e.target?.result as string);
+        if (!Array.isArray(jsonData)) {
+          throw new Error("JSON должен содержать массив объектов");
+        }
+        bulkUploadMutation.mutate(jsonData);
+      } catch (error: any) {
+        toast({
+          title: "Ошибка чтения файла",
+          description: error.message || "Некорректный JSON файл",
+          variant: "destructive",
+        });
+      }
+    };
+    reader.readAsText(file);
+  };
+
   const filteredUsers = users.filter((user: User) => {
     const matchesSearch = !searchTerm || 
       user.username?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -403,14 +460,28 @@ export const AdminUsers = (): JSX.Element => {
               <CardContent className="p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-6">Загрузка из файла</h2>
                 
-                <div className="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg">
+                <div className="text-center py-12 border-2 border-dashed border-gray-300 rounded-lg hover:border-gray-400 transition-colors">
                   <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                   <p className="text-sm text-gray-600 mb-4">
-                    Перетащите JSON файл сюда или нажмите для выбора
+                    Загрузите JSON файл с пользователями
                   </p>
-                  <Button variant="outline">
-                    Выбрать файл
+                  <p className="text-xs text-gray-500 mb-4">
+                    Формат: [{'{"ТабельныйНомер": "СЛЗК-00036", "Организация": "Тест", "ФИО": "Иванов И.И."}'}]
+                  </p>
+                  <Button 
+                    variant="outline"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={bulkUploadMutation.isPending}
+                  >
+                    {bulkUploadMutation.isPending ? "Загрузка..." : "Выбрать файл"}
                   </Button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json"
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
                 </div>
               </CardContent>
             </Card>
