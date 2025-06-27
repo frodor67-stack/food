@@ -186,7 +186,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const existingUser = await storage.getUserByUsername(username);
           
           if (existingUser) {
-            results.details.push({
+            (results.details as any[]).push({
               user: ТабельныйНомер,
               error: "Пользователь уже существует"
             });
@@ -205,14 +205,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
 
           results.success++;
-          results.details.push({
+          (results.details as any[]).push({
             user: ТабельныйНомер,
             status: "создан"
           });
 
         } catch (error: any) {
           results.errors++;
-          results.details.push({
+          (results.details as any[]).push({
             user: userData.ТабельныйНомер || "неизвестно",
             error: error.message
           });

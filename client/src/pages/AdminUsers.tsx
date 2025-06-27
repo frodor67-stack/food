@@ -36,6 +36,9 @@ export const AdminUsers = (): JSX.Element => {
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [statusFilter, setStatusFilter] = React.useState("all");
+  const [isBulkUploadModalOpen, setIsBulkUploadModalOpen] = React.useState(false);
+  const [uploadResults, setUploadResults] = React.useState<any>(null);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const { data: users = [], isLoading } = useQuery<User[]>({
     queryKey: ['/api/users'],
