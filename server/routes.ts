@@ -57,15 +57,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Проверка пользователя по табельному номеру
   app.post("/api/check-employee", async (req, res) => {
     try {
-      const { employeeId } = req.body;
+      const { employeeId, organizationId } = req.body;
       
       if (!employeeId) {
         return res.status(400).json({ message: "Требуется табельный номер" });
       }
 
-      const user = await storage.getUserByEmployeeId(employeeId);
+      if (!organizationId) {
+        return res.status(400).json({ message: "Требуется выбор организации" });
+      }
+
+      // Найти пользователя по табельному номеру И организации
+      const users = await storage.getAllUsers();
+      const user = users.find(u => 
+        u.employeeId === employeeId && 
+        u.organizationId === parseInt(organizationId)
+      );
+
       if (!user) {
-        return res.status(404).json({ message: "Пользователь с таким табельным номером не найден" });
+        return res.status(404).json({ 
+          message: "Пользователь с таким табельным номером не найден в выбранной организации" 
+        });
       }
 
       // Проверяем, нужна ли установка пароля (временный пароль "temp123")
@@ -82,6 +94,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } catch (error) {
+      console.error("Check employee error:", error);
       res.status(500).json({ message: "Внутренняя ошибка сервера" });
     }
   });
