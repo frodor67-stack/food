@@ -294,7 +294,7 @@ export const AdminOrganizations = (): JSX.Element => {
                           {Array.isArray(org.locations) ? org.locations.join(', ') : 'Нет мест выдачи'}
                         </td>
                         <td className="py-4 px-4 text-sm text-gray-600">
-                          {new Date(org.createdAt).toLocaleDateString('ru-RU')}
+                          {org.createdAt ? new Date(org.createdAt as string).toLocaleDateString('ru-RU') : '-'}
                         </td>
                         <td className="py-4 px-4">
                           <Button 
