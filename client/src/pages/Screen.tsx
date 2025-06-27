@@ -285,6 +285,9 @@ export const Screen = (): JSX.Element => {
   });
 
   const onEmployeeSubmit = (data: EmployeeLoginForm) => {
+    console.log("Submit data:", data);
+    console.log("User status:", userStatus);
+    
     if (userStatus?.exists) {
       if (userStatus.needsPasswordSetup) {
         // Перенаправляем на установку пароля
@@ -299,9 +302,17 @@ export const Screen = (): JSX.Element => {
         // Обычный вход
         employeeLoginMutation.mutate(data);
       }
-    } else {
-      // Регистрация нового пользователя
+    } else if (userStatus && !userStatus.exists) {
+      // Регистрация нового пользователя (только если статус проверен и пользователь не существует)
+      console.log("Attempting registration");
       registerMutation.mutate(data);
+    } else {
+      // Если статус не проверен, сначала проверяем существование пользователя
+      toast({
+        title: "Ошибка",
+        description: "Проверьте данные и попробуйте снова",
+        variant: "destructive",
+      });
     }
   };
 
