@@ -274,6 +274,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/admin/orders/:id/status', async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (isNaN(orderId)) {
+        return res.status(400).json({ message: "Некорректный ID заказа" });
+      }
+
+      if (!status) {
+        return res.status(400).json({ message: "Статус заказа обязателен" });
+      }
+
+      const validStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: "Некорректный статус заказа" });
+      }
+
+      const order = await storage.updateOrderStatus(orderId, status);
+      res.json(order);
+    } catch (error) {
+      console.error("Update order status error:", error);
+      res.status(500).json({ message: "Ошибка обновления статуса заказа" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
