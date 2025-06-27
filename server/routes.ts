@@ -26,7 +26,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Вход в систему
+  // Вход в систему для обычных пользователей
   app.post("/api/login", async (req, res) => {
     try {
       const { username, password } = req.body;
@@ -40,8 +40,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Неверные учетные данные" });
       }
 
+      // Проверяем, что это обычный пользователь (не администратор)
+      if (user.role === 'admin') {
+        return res.status(401).json({ message: "Используйте вход для администраторов" });
+      }
+
       res.json({ 
         message: "Успешный вход", 
+        user: { id: user.id, username: user.username, role: user.role } 
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
+  // Вход в систему для администраторов
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "Требуется имя пользователя и пароль" });
+      }
+
+      const user = await storage.getUserByUsername(username);
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: "Неверные учетные данные" });
+      }
+
+      // Проверяем, что это администратор
+      if (user.role !== 'admin') {
+        return res.status(401).json({ message: "Доступ только для администраторов" });
+      }
+
+      res.json({ 
+        message: "Успешный вход администратора", 
         user: { id: user.id, username: user.username, role: user.role } 
       });
     } catch (error) {
