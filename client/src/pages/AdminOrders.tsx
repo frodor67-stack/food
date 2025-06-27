@@ -343,8 +343,8 @@ export const AdminOrders = (): JSX.Element => {
                           <td className="py-4 px-4 text-sm font-medium text-gray-900">#{order.id.toString().padStart(4, '0')}</td>
                           <td className="py-4 px-4 text-sm text-gray-600">
                             <div>
-                              <div>{order.deliveryTime ? new Date(order.deliveryTime).toLocaleDateString() : new Date(order.createdAt).toLocaleDateString()}</div>
-                              <div className="text-xs text-gray-500">{order.deliveryTime ? new Date(order.deliveryTime).toLocaleTimeString() : new Date(order.createdAt).toLocaleTimeString()}</div>
+                              <div>{order.deliveryTime ? new Date(order.deliveryTime).toLocaleDateString() : order.createdAt && new Date(order.createdAt).toLocaleDateString()}</div>
+                              <div className="text-xs text-gray-500">{order.deliveryTime ? new Date(order.deliveryTime).toLocaleTimeString() : order.createdAt && new Date(order.createdAt).toLocaleTimeString()}</div>
                             </div>
                           </td>
                           <td className="py-4 px-4 text-sm text-gray-600">Питание</td>
