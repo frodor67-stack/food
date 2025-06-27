@@ -18,7 +18,7 @@ export const organizations = pgTable("organizations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
   code: text("code").notNull().unique(),
-  locations: text("locations"), // JSON строка с массивом мест выдачи
+  locations: text("locations").array(), // Массив мест выдачи
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
