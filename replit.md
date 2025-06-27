@@ -110,6 +110,14 @@ FoodOrder is a full-stack web application for managing food orders in corporate 
 ```
 Changelog:
 - June 27, 2025. Initial setup
+- June 27, 2025. Полная реализация управления пользователями:
+  * Обновлена схема БД с полями fullName, email для пользователей
+  * Реализован полный CRUD для пользователей с реальными данными из PostgreSQL
+  * Добавлено редактирование пользователей через модальное окно
+  * Каскадное удаление пользователей с их заказами
+  * Расширенный поиск по всем полям пользователя
+  * Фильтрация по статусу пользователей
+  * API endpoints: GET, POST, PUT, DELETE /api/users
 ```
 
 ## User Preferences

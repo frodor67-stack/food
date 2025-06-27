@@ -228,25 +228,10 @@ export const AdminUsers = (): JSX.Element => {
     setIsEditDialogOpen(true);
   };
 
-  const handleDeleteUser = async (id: number) => {
-    try {
-      // Сначала пробуем обычное удаление
-      await deleteUserMutation.mutateAsync({ id });
-    } catch (error: any) {
-      // Если ошибка связана с заказами, показываем расширенный диалог
-      if (error.message?.includes("заказов")) {
-        const confirmMessage = `${error.message}\n\nВы хотите удалить пользователя вместе со всеми его заказами?`;
-        if (window.confirm(confirmMessage)) {
-          deleteUserMutation.mutate({ id, force: true });
-        }
-      } else {
-        // Обычная ошибка
-        toast({
-          title: "Ошибка удаления",
-          description: error.message || "Не удалось удалить пользователя",
-          variant: "destructive",
-        });
-      }
+  const handleDeleteUser = (id: number) => {
+    const confirmMessage = "Вы уверены, что хотите удалить этого пользователя?\n\nВНИМАНИЕ: Если у пользователя есть заказы, они также будут удалены.";
+    if (window.confirm(confirmMessage)) {
+      deleteUserMutation.mutate({ id, force: true });
     }
   };
 
