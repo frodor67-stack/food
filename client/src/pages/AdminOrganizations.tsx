@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShoppingCart, Users, Building2, FileText, Truck, Upload, Trash2, Plus, LogOut } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Truck, Upload, Trash2, Plus, LogOut, Edit } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -28,6 +29,8 @@ export const AdminOrganizations = (): JSX.Element => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location] = useLocation();
+  const [editingOrg, setEditingOrg] = React.useState<Organization | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
 
   const { data: organizations = [], isLoading } = useQuery({
     queryKey: ['/api/organizations'],
@@ -44,6 +47,19 @@ export const AdminOrganizations = (): JSX.Element => {
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
+    name: "locations"
+  });
+
+  const editForm = useForm<CreateOrganizationForm>({
+    resolver: zodResolver(createOrganizationSchema),
+    defaultValues: {
+      name: "",
+      locations: [{ address: "" }],
+    },
+  });
+
+  const { fields: editFields, append: editAppend, remove: editRemove } = useFieldArray({
+    control: editForm.control,
     name: "locations"
   });
 
@@ -68,6 +84,33 @@ export const AdminOrganizations = (): JSX.Element => {
       toast({
         title: "Ошибка создания",
         description: error.message || "Не удалось создать организацию",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateOrganizationMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number, data: CreateOrganizationForm }) => {
+      return await apiRequest(`/api/organizations/${id}`, "PUT", { 
+        name: data.name,
+        code: editingOrg?.code || data.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '').toUpperCase().slice(0, 6),
+        locations: data.locations.map(l => l.address)
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Организация обновлена",
+        description: "Данные организации успешно обновлены",
+      });
+      editForm.reset();
+      setEditingOrg(null);
+      setIsEditDialogOpen(false);
+      queryClient.invalidateQueries({ queryKey: ['/api/organizations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка обновления",
+        description: error.message || "Не удалось обновить организацию",
         variant: "destructive",
       });
     },
@@ -110,9 +153,39 @@ export const AdminOrganizations = (): JSX.Element => {
     createOrganizationMutation.mutate(data);
   };
 
+  const onEditSubmit = (data: CreateOrganizationForm) => {
+    if (editingOrg) {
+      updateOrganizationMutation.mutate({ id: editingOrg.id, data });
+    }
+  };
+
+  const handleEditOrganization = (org: Organization) => {
+    setEditingOrg(org);
+    
+    // Заполняем форму редактирования данными организации
+    editForm.reset({
+      name: org.name,
+      locations: Array.isArray(org.locations) && org.locations.length > 0 
+        ? org.locations.map(loc => ({ address: loc }))
+        : [{ address: "" }]
+    });
+    
+    setIsEditDialogOpen(true);
+  };
+
   const handleDeleteOrganization = (organizationId: number) => {
     if (window.confirm("Вы уверены, что хотите удалить эту организацию?")) {
       deleteOrganizationMutation.mutate(organizationId);
+    }
+  };
+
+  const addEditLocation = () => {
+    editAppend({ address: "" });
+  };
+
+  const removeEditLocation = (index: number) => {
+    if (editFields.length > 1) {
+      editRemove(index);
     }
   };
 
@@ -297,15 +370,25 @@ export const AdminOrganizations = (): JSX.Element => {
                           {org.createdAt ? new Date(org.createdAt).toLocaleDateString('ru-RU') : '-'}
                         </td>
                         <td className="py-4 px-4">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="text-red-600 hover:text-red-700"
-                            onClick={() => handleDeleteOrganization(org.id)}
-                            disabled={deleteOrganizationMutation.isPending}
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
+                          <div className="flex items-center space-x-2">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-blue-600 hover:text-blue-700"
+                              onClick={() => handleEditOrganization(org)}
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              className="text-red-600 hover:text-red-700"
+                              onClick={() => handleDeleteOrganization(org.id)}
+                              disabled={deleteOrganizationMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))}

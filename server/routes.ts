@@ -135,6 +135,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put('/api/organizations/:id', async (req, res) => {
+    try {
+      const organizationId = parseInt(req.params.id);
+      const { name, code, locations } = req.body;
+      
+      if (isNaN(organizationId)) {
+        return res.status(400).json({ message: "Некорректный ID организации" });
+      }
+
+      if (!name || !code) {
+        return res.status(400).json({ message: "Название и код организации обязательны" });
+      }
+
+      const organization = await storage.updateOrganization(organizationId, {
+        name,
+        code,
+        locations: Array.isArray(locations) ? locations : [locations].filter(Boolean)
+      });
+      
+      res.json(organization);
+    } catch (error) {
+      console.error("Update organization error:", error);
+      res.status(500).json({ message: "Ошибка обновления организации" });
+    }
+  });
+
   app.delete('/api/organizations/:id', async (req, res) => {
     try {
       const organizationId = parseInt(req.params.id);
