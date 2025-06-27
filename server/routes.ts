@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
+import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Регистрация нового пользователя
@@ -349,15 +350,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Некорректный ID пользователя" });
       }
 
-      // Создаем схему для обновления без обязательного username
-      const updateUserSchema = insertUserSchema.partial().extend({
-        fullName: z.string().min(1, "ФИО обязательно"),
-        employeeId: z.string().min(1, "Табельный номер обязателен"),
-        organizationId: z.number().int().positive("Организация обязательна"),
-      });
+      // Проверяем только те поля, которые действительно обновляем
+      const { username, ...requestData } = req.body;
       
-      const userData = updateUserSchema.parse(req.body);
-      const { username, ...updateData } = userData;
+      // Создаем объект только с разрешенными для обновления полями
+      const updateData: any = {};
+      if (requestData.password) updateData.password = requestData.password;
+      if (requestData.fullName) updateData.fullName = requestData.fullName;
+      if (requestData.email !== undefined) updateData.email = requestData.email;
+      if (requestData.employeeId) updateData.employeeId = requestData.employeeId;
+      if (requestData.organizationId) updateData.organizationId = requestData.organizationId;
       
       const user = await storage.updateUser(userId, updateData);
       res.json(user);
