@@ -131,8 +131,9 @@ export const AdminUsers = (): JSX.Element => {
   });
 
   const deleteUserMutation = useMutation({
-    mutationFn: async (id: number) => {
-      return await apiRequest(`/api/users/${id}`, "DELETE");
+    mutationFn: async ({ id, force }: { id: number, force?: boolean }) => {
+      const url = force ? `/api/users/${id}?force=true` : `/api/users/${id}`;
+      return await apiRequest(url, "DELETE");
     },
     onSuccess: () => {
       toast({
@@ -227,9 +228,25 @@ export const AdminUsers = (): JSX.Element => {
     setIsEditDialogOpen(true);
   };
 
-  const handleDeleteUser = (id: number) => {
-    if (window.confirm("Вы уверены, что хотите удалить этого пользователя?")) {
-      deleteUserMutation.mutate(id);
+  const handleDeleteUser = async (id: number) => {
+    try {
+      // Сначала пробуем обычное удаление
+      await deleteUserMutation.mutateAsync({ id });
+    } catch (error: any) {
+      // Если ошибка связана с заказами, показываем расширенный диалог
+      if (error.message?.includes("заказов")) {
+        const confirmMessage = `${error.message}\n\nВы хотите удалить пользователя вместе со всеми его заказами?`;
+        if (window.confirm(confirmMessage)) {
+          deleteUserMutation.mutate({ id, force: true });
+        }
+      } else {
+        // Обычная ошибка
+        toast({
+          title: "Ошибка удаления",
+          description: error.message || "Не удалось удалить пользователя",
+          variant: "destructive",
+        });
+      }
     }
   };
 

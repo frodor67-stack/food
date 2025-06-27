@@ -127,19 +127,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/users/:id", async (req, res) => {
     try {
       const userId = parseInt(req.params.id);
+      const forceDelete = req.query.force === 'true';
+      
       if (isNaN(userId)) {
         return res.status(400).json({ message: "Некорректный ID пользователя" });
       }
 
       // Проверяем, есть ли у пользователя заказы
       const userOrders = await storage.getUserOrders(userId);
-      if (userOrders.length > 0) {
+      if (userOrders.length > 0 && !forceDelete) {
         return res.status(400).json({ 
-          message: "Невозможно удалить пользователя с активными заказами. Сначала удалите или переназначьте заказы." 
+          message: `У пользователя есть ${userOrders.length} заказов. Удаление невозможно.`,
+          hasOrders: true,
+          orderCount: userOrders.length
         });
       }
 
-      await storage.deleteUser(userId);
+      if (forceDelete && userOrders.length > 0) {
+        await storage.deleteUserWithOrders(userId);
+      } else {
+        await storage.deleteUser(userId);
+      }
+      
       res.json({ message: "Пользователь удален" });
     } catch (error) {
       console.error("Delete user error:", error);
