@@ -705,6 +705,70 @@ export const AdminUsers = (): JSX.Element => {
           </form>
         </DialogContent>
       </Dialog>
+
+      {/* Модальное окно результатов массовой загрузки */}
+      <Dialog open={isBulkUploadModalOpen} onOpenChange={setIsBulkUploadModalOpen}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Результаты массовой загрузки</DialogTitle>
+          </DialogHeader>
+          
+          {uploadResults && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-4 text-sm">
+                <div className="bg-green-50 p-3 rounded-lg">
+                  <div className="text-green-800 font-medium">Успешно создано</div>
+                  <div className="text-2xl font-bold text-green-600">{uploadResults.success}</div>
+                </div>
+                <div className="bg-red-50 p-3 rounded-lg">
+                  <div className="text-red-800 font-medium">Ошибки</div>
+                  <div className="text-2xl font-bold text-red-600">{uploadResults.errors}</div>
+                </div>
+                <div className="bg-blue-50 p-3 rounded-lg">
+                  <div className="text-blue-800 font-medium">Организаций создано</div>
+                  <div className="text-2xl font-bold text-blue-600">{uploadResults.organizations?.created || 0}</div>
+                </div>
+              </div>
+              
+              {uploadResults.details && uploadResults.details.length > 0 && (
+                <div>
+                  <h4 className="font-medium text-gray-900 mb-2">Детали загрузки:</h4>
+                  <div className="max-h-60 overflow-y-auto border rounded-lg">
+                    <table className="w-full text-sm">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-3 py-2 text-left">Пользователь</th>
+                          <th className="px-3 py-2 text-left">Статус</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {uploadResults.details.map((detail: any, index: number) => (
+                          <tr key={index} className="border-t">
+                            <td className="px-3 py-2">{detail.user}</td>
+                            <td className="px-3 py-2">
+                              {detail.error ? (
+                                <span className="text-red-600">{detail.error}</span>
+                              ) : (
+                                <span className="text-green-600">{detail.status}</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+              
+              <div className="flex justify-end">
+                <Button onClick={() => setIsBulkUploadModalOpen(false)}>
+                  Закрыть
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
