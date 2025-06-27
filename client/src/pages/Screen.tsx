@@ -50,6 +50,11 @@ export const Screen = (): JSX.Element => {
   const [selectedOrganization, setSelectedOrganization] = React.useState<string>("");
   const [showPasswordSetup, setShowPasswordSetup] = React.useState(false);
   const [checkedEmployee, setCheckedEmployee] = React.useState<any>(null);
+  const [userStatus, setUserStatus] = React.useState<{
+    exists: boolean;
+    needsPasswordSetup: boolean;
+    user?: any;
+  } | null>(null);
   
   // Определяем режим входа: если выбран "admin" или организация не выбрана - режим администратора
   const isAdminMode = !selectedOrganization || selectedOrganization === "admin";
@@ -92,10 +97,43 @@ export const Screen = (): JSX.Element => {
     },
   });
 
+  // Мутация для автоматической проверки статуса пользователя
+  const checkUserExistsMutation = useMutation({
+    mutationFn: async (data: { employeeId: string; organizationId: string }) => {
+      return await apiRequest("/api/check-user-exists", "POST", data);
+    },
+    onSuccess: (data: any) => {
+      setUserStatus(data);
+    },
+    onError: () => {
+      setUserStatus({ exists: false, needsPasswordSetup: false });
+    },
+  });
+
+  // Автоматическая проверка при изменении данных в форме
+  const watchedEmployeeId = employeeForm.watch("employeeId");
+  const watchedOrganizationId = employeeForm.watch("organizationId");
+
+  React.useEffect(() => {
+    if (watchedEmployeeId && watchedOrganizationId && watchedEmployeeId.length >= 3) {
+      const timeoutId = setTimeout(() => {
+        checkUserExistsMutation.mutate({
+          employeeId: watchedEmployeeId,
+          organizationId: watchedOrganizationId
+        });
+      }, 500); // Задержка 500ms чтобы избежать частых запросов
+
+      return () => clearTimeout(timeoutId);
+    } else {
+      setUserStatus(null);
+    }
+  }, [watchedEmployeeId, watchedOrganizationId]);
+
   // Сброс форм при смене режима
   React.useEffect(() => {
     if (isAdminMode) {
       employeeForm.reset();
+      setUserStatus(null);
     } else {
       adminForm.reset();
     }
@@ -247,10 +285,23 @@ export const Screen = (): JSX.Element => {
   });
 
   const onEmployeeSubmit = (data: EmployeeLoginForm) => {
-    if (isRegistering) {
-      registerMutation.mutate(data);
+    if (userStatus?.exists) {
+      if (userStatus.needsPasswordSetup) {
+        // Перенаправляем на установку пароля
+        setCheckedEmployee(userStatus.user);
+        setShowPasswordSetup(true);
+        passwordSetupForm.setValue("employeeId", userStatus.user.employeeId);
+        toast({
+          title: "Требуется установка пароля",
+          description: `Добро пожаловать, ${userStatus.user.fullName}! Установите новый пароль для входа.`,
+        });
+      } else {
+        // Обычный вход
+        employeeLoginMutation.mutate(data);
+      }
     } else {
-      employeeLoginMutation.mutate(data);
+      // Регистрация нового пользователя
+      registerMutation.mutate(data);
     }
   };
 
@@ -521,43 +572,75 @@ export const Screen = (): JSX.Element => {
                   )}
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="employee-password" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
-                    Пароль
-                  </Label>
-                  <Input
-                    id="employee-password"
-                    type="password"
-                    placeholder="Введите пароль"
-                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
-                    {...employeeForm.register("password")}
-                  />
-                  {employeeForm.formState.errors.password && (
-                    <p className="text-sm text-red-600">{employeeForm.formState.errors.password.message}</p>
-                  )}
-                </div>
+                {/* Показывать поле пароля только если пользователь существует и пароль установлен */}
+                {userStatus?.exists && !userStatus?.needsPasswordSetup && (
+                  <div className="space-y-2">
+                    <Label htmlFor="employee-password" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                      Пароль
+                    </Label>
+                    <Input
+                      id="employee-password"
+                      type="password"
+                      placeholder="Введите пароль"
+                      className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                      {...employeeForm.register("password")}
+                    />
+                    {employeeForm.formState.errors.password && (
+                      <p className="text-sm text-red-600">{employeeForm.formState.errors.password.message}</p>
+                    )}
+                  </div>
+                )}
+
+                {/* Информация о статусе пользователя */}
+                {userStatus && watchedEmployeeId && watchedOrganizationId && (
+                  <div className={`p-3 rounded-lg border ${
+                    userStatus.exists 
+                      ? userStatus.needsPasswordSetup 
+                        ? "bg-orange-50 border-orange-200" 
+                        : "bg-green-50 border-green-200"
+                      : "bg-blue-50 border-blue-200"
+                  }`}>
+                    <p className={`text-sm font-medium ${
+                      userStatus.exists 
+                        ? userStatus.needsPasswordSetup 
+                          ? "text-orange-800" 
+                          : "text-green-800"
+                        : "text-blue-800"
+                    }`}>
+                      {userStatus.exists 
+                        ? userStatus.needsPasswordSetup 
+                          ? `${userStatus.user?.fullName} - требуется установка пароля`
+                          : `${userStatus.user?.fullName} - введите пароль для входа`
+                        : "Новый пользователь - будет создана регистрация"
+                      }
+                    </p>
+                  </div>
+                )}
 
                 <Button
                   type="submit"
-                  className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium [font-family:'Inter',sans-serif]"
+                  className={`w-full h-12 text-white text-base font-medium [font-family:'Inter',sans-serif] ${
+                    userStatus?.exists 
+                      ? userStatus?.needsPasswordSetup 
+                        ? "bg-orange-600 hover:bg-orange-700" 
+                        : "bg-green-600 hover:bg-green-700"
+                      : "bg-blue-600 hover:bg-blue-700"
+                  }`}
                   disabled={employeeLoginMutation.isPending || registerMutation.isPending}
                 >
                   {employeeLoginMutation.isPending || registerMutation.isPending 
-                    ? (isRegistering ? "Регистрация..." : "Вход...") 
-                    : (isRegistering ? "Зарегистрироваться" : "Войти")
+                    ? userStatus?.exists 
+                      ? userStatus?.needsPasswordSetup 
+                        ? "Установка пароля..." 
+                        : "Вход..."
+                      : "Регистрация..."
+                    : userStatus?.exists 
+                      ? userStatus?.needsPasswordSetup 
+                        ? "Установить пароль" 
+                        : "Войти"
+                      : "Зарегистрироваться"
                   }
                 </Button>
-
-                {/* Register/Login Toggle */}
-                <div className="text-center">
-                  <button
-                    type="button"
-                    onClick={() => setIsRegistering(!isRegistering)}
-                    className="text-blue-600 hover:text-blue-700 text-sm font-medium [font-family:'Inter',sans-serif]"
-                  >
-                    {isRegistering ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Зарегистрироваться"}
-                  </button>
-                </div>
               </form>
             )}
           </div>

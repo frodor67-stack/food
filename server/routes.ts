@@ -54,6 +54,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Проверка существования пользователя для автоматического переключения кнопок
+  app.post("/api/check-user-exists", async (req, res) => {
+    try {
+      const { employeeId, organizationId } = req.body;
+      
+      if (!employeeId || !organizationId) {
+        return res.json({ exists: false, needsPasswordSetup: false });
+      }
+
+      const users = await storage.getAllUsers();
+      const user = users.find(u => 
+        u.employeeId === employeeId && 
+        u.organizationId === parseInt(organizationId)
+      );
+
+      if (!user) {
+        return res.json({ exists: false, needsPasswordSetup: false });
+      }
+
+      const needsPasswordSetup = user.password === "temp123";
+      
+      res.json({ 
+        exists: true, 
+        needsPasswordSetup,
+        user: {
+          id: user.id,
+          fullName: user.fullName,
+          employeeId: user.employeeId,
+          organizationId: user.organizationId
+        }
+      });
+    } catch (error) {
+      console.error("Check user exists error:", error);
+      res.json({ exists: false, needsPasswordSetup: false });
+    }
+  });
+
   // Проверка пользователя по табельному номеру
   app.post("/api/check-employee", async (req, res) => {
     try {
