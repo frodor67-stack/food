@@ -501,6 +501,114 @@ export const AdminUsers = (): JSX.Element => {
           </Card>
         </main>
       </div>
+
+      {/* Edit User Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Редактировать пользователя</DialogTitle>
+          </DialogHeader>
+          
+          <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-fullName" className="text-sm font-medium text-gray-700">
+                ФИО
+              </Label>
+              <Input
+                id="edit-fullName"
+                placeholder="Введите ФИО"
+                {...editForm.register("fullName")}
+              />
+              {editForm.formState.errors.fullName && (
+                <p className="text-sm text-red-600">{editForm.formState.errors.fullName.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-email" className="text-sm font-medium text-gray-700">
+                Email
+              </Label>
+              <Input
+                id="edit-email"
+                type="email"
+                placeholder="Введите email"
+                {...editForm.register("email")}
+              />
+              {editForm.formState.errors.email && (
+                <p className="text-sm text-red-600">{editForm.formState.errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-organizationId" className="text-sm font-medium text-gray-700">
+                Организация
+              </Label>
+              <Select onValueChange={(value) => editForm.setValue("organizationId", value)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Выберите организацию" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(organizations as Organization[]).map((org) => (
+                    <SelectItem key={org.id} value={org.id.toString()}>
+                      {org.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {editForm.formState.errors.organizationId && (
+                <p className="text-sm text-red-600">{editForm.formState.errors.organizationId.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-employeeId" className="text-sm font-medium text-gray-700">
+                Табельный номер
+              </Label>
+              <Input
+                id="edit-employeeId"
+                placeholder="Введите табельный номер"
+                {...editForm.register("employeeId")}
+              />
+              {editForm.formState.errors.employeeId && (
+                <p className="text-sm text-red-600">{editForm.formState.errors.employeeId.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-password" className="text-sm font-medium text-gray-700">
+                Новый пароль (оставьте пустым, чтобы не изменять)
+              </Label>
+              <Input
+                id="edit-password"
+                type="password"
+                placeholder="Введите новый пароль"
+                {...editForm.register("password")}
+              />
+              {editForm.formState.errors.password && (
+                <p className="text-sm text-red-600">{editForm.formState.errors.password.message}</p>
+              )}
+            </div>
+
+            <div className="flex space-x-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEditDialogOpen(false)}
+                className="flex-1"
+              >
+                Отмена
+              </Button>
+              <Button
+                type="submit"
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                disabled={updateUserMutation.isPending}
+              >
+                {updateUserMutation.isPending ? "Сохранение..." : "Сохранить"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
