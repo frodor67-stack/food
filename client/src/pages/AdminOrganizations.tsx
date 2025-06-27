@@ -399,6 +399,89 @@ export const AdminOrganizations = (): JSX.Element => {
           </Card>
         </main>
       </div>
+
+      {/* Edit Organization Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Редактировать организацию</DialogTitle>
+          </DialogHeader>
+          
+          <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-6">
+            <div className="space-y-2">
+              <Label htmlFor="edit-name" className="text-sm font-medium text-gray-700">
+                Наименование организации
+              </Label>
+              <Input
+                id="edit-name"
+                placeholder="Введите наименование организации"
+                className="w-full"
+                {...editForm.register("name")}
+              />
+              {editForm.formState.errors.name && (
+                <p className="text-sm text-red-600">{editForm.formState.errors.name.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-4">
+              <Label className="text-sm font-medium text-gray-700">
+                Места выдачи
+              </Label>
+              {editFields.map((field, index) => (
+                <div key={field.id} className="flex space-x-2">
+                  <Input
+                    placeholder="Введите место выдачи"
+                    className="flex-1"
+                    {...editForm.register(`locations.${index}.address`)}
+                  />
+                  {editFields.length > 1 && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => removeEditLocation(index)}
+                      className="text-red-600 hover:text-red-700"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </Button>
+                  )}
+                </div>
+              ))}
+              {editForm.formState.errors.locations && (
+                <p className="text-sm text-red-600">{editForm.formState.errors.locations.message}</p>
+              )}
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={addEditLocation}
+              className="w-full"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Добавить место выдачи
+            </Button>
+
+            <div className="flex space-x-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsEditDialogOpen(false)}
+                className="flex-1"
+              >
+                Отмена
+              </Button>
+              <Button
+                type="submit"
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                disabled={updateOrganizationMutation.isPending}
+              >
+                {updateOrganizationMutation.isPending ? "Сохранение..." : "Сохранить"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
