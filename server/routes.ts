@@ -54,6 +54,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Проверка пользователя по табельному номеру
+  app.post("/api/check-employee", async (req, res) => {
+    try {
+      const { employeeId } = req.body;
+      
+      if (!employeeId) {
+        return res.status(400).json({ message: "Требуется табельный номер" });
+      }
+
+      const user = await storage.getUserByEmployeeId(employeeId);
+      if (!user) {
+        return res.status(404).json({ message: "Пользователь с таким табельным номером не найден" });
+      }
+
+      // Проверяем, нужна ли установка пароля (временный пароль "temp123")
+      const needsPasswordSetup = user.password === "temp123";
+
+      res.json({
+        found: true,
+        needsPasswordSetup,
+        user: {
+          id: user.id,
+          fullName: user.fullName,
+          employeeId: user.employeeId,
+          organizationId: user.organizationId
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
+  // Установка нового пароля для пользователя
+  app.post("/api/set-password", async (req, res) => {
+    try {
+      const { employeeId, newPassword } = req.body;
+      
+      if (!employeeId || !newPassword) {
+        return res.status(400).json({ message: "Требуется табельный номер и новый пароль" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Пароль должен содержать минимум 6 символов" });
+      }
+
+      const user = await storage.getUserByEmployeeId(employeeId);
+      if (!user) {
+        return res.status(404).json({ message: "Пользователь не найден" });
+      }
+
+      // Обновляем пароль
+      await storage.updateUser(user.id, { password: newPassword });
+
+      res.json({ 
+        message: "Пароль установлен успешно",
+        user: { id: user.id, username: user.username, role: user.role }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
   // Вход в систему для администраторов
   app.post("/api/admin/login", async (req, res) => {
     try {

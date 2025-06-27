@@ -24,14 +24,31 @@ const adminLoginSchema = z.object({
   password: z.string().min(1, "Введите пароль"),
 });
 
+const employeeCheckSchema = z.object({
+  employeeId: z.string().min(1, "Введите табельный номер"),
+});
+
+const passwordSetupSchema = z.object({
+  employeeId: z.string().min(1, "Табельный номер обязателен"),
+  newPassword: z.string().min(6, "Пароль должен содержать минимум 6 символов"),
+  confirmPassword: z.string().min(1, "Подтвердите пароль"),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Пароли не совпадают",
+  path: ["confirmPassword"],
+});
+
 type EmployeeLoginForm = z.infer<typeof employeeLoginSchema>;
 type AdminLoginForm = z.infer<typeof adminLoginSchema>;
+type EmployeeCheckForm = z.infer<typeof employeeCheckSchema>;
+type PasswordSetupForm = z.infer<typeof passwordSetupSchema>;
 
 export const Screen = (): JSX.Element => {
   const { toast } = useToast();
   const { login } = useAuth();
   const [isRegistering, setIsRegistering] = React.useState(false);
   const [selectedOrganization, setSelectedOrganization] = React.useState<string>("");
+  const [showPasswordSetup, setShowPasswordSetup] = React.useState(false);
+  const [checkedEmployee, setCheckedEmployee] = React.useState<any>(null);
   
   // Определяем режим входа: если выбран "admin" или организация не выбрана - режим администратора
   const isAdminMode = !selectedOrganization || selectedOrganization === "admin";
@@ -55,6 +72,22 @@ export const Screen = (): JSX.Element => {
     defaultValues: {
       username: "",
       password: "",
+    },
+  });
+
+  const employeeCheckForm = useForm<EmployeeCheckForm>({
+    resolver: zodResolver(employeeCheckSchema),
+    defaultValues: {
+      employeeId: "",
+    },
+  });
+
+  const passwordSetupForm = useForm<PasswordSetupForm>({
+    resolver: zodResolver(passwordSetupSchema),
+    defaultValues: {
+      employeeId: "",
+      newPassword: "",
+      confirmPassword: "",
     },
   });
 
