@@ -543,7 +543,6 @@ export const AdminUsers = (): JSX.Element => {
                     ) : (
                       filteredUsers.map((user) => {
                         const org = (organizations as Organization[]).find(o => o.id === user.organizationId);
-                        console.log(`User ${user.fullName}: organizationId=${user.organizationId}, found org:`, org);
                         return (
                           <tr key={user.id} className="border-b border-gray-100">
                             <td className="py-4 px-4 text-sm font-medium text-gray-900">
