@@ -106,7 +106,7 @@ export const AdminUsers = (): JSX.Element => {
         username,
         password: data.password,
         fullName: data.fullName,
-        email: data.email,
+        email: data.email || null,
         organizationId: parseInt(data.organizationId),
         employeeId: data.employeeId,
       });
