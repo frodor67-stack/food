@@ -349,8 +349,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Некорректный ID пользователя" });
       }
 
-      const userData = insertUserSchema.parse(req.body);
-      const user = await storage.updateUser(userId, userData);
+      // Создаем схему для обновления без обязательного username
+      const updateUserSchema = insertUserSchema.partial().extend({
+        fullName: z.string().min(1, "ФИО обязательно"),
+        employeeId: z.string().min(1, "Табельный номер обязателен"),
+        organizationId: z.number().int().positive("Организация обязательна"),
+      });
+      
+      const userData = updateUserSchema.parse(req.body);
+      const { username, ...updateData } = userData;
+      
+      const user = await storage.updateUser(userId, updateData);
       res.json(user);
     } catch (error: any) {
       if (error.name === "ZodError") {

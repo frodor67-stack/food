@@ -103,10 +103,8 @@ export const AdminUsers = (): JSX.Element => {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number, data: CreateUserForm }) => {
-      const org = (organizations as Organization[]).find((o) => o.id.toString() === data.organizationId);
-      const username = `${org?.code}-${data.employeeId}`;
+      // Не передаем username при обновлении - он уже установлен и не должен изменяться
       return await apiRequest(`/api/users/${id}`, "PUT", { 
-        username,
         password: data.password,
         fullName: data.fullName,
         email: data.email || null,
