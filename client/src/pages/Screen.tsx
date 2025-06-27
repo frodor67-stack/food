@@ -94,7 +94,7 @@ export const Screen = (): JSX.Element => {
 
   const adminLoginMutation = useMutation({
     mutationFn: async (data: AdminLoginForm) => {
-      return await apiRequest("/api/login", "POST", { 
+      return await apiRequest("/api/admin/login", "POST", { 
         username: data.username, 
         password: data.password 
       });
