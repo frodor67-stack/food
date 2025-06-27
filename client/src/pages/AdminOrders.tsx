@@ -7,7 +7,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ShoppingCart, Users, Building2, FileText, Truck, Search, Filter, Download, LogOut } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { Order } from "@shared/schema";
 
 export const AdminOrders = (): JSX.Element => {
@@ -15,10 +17,32 @@ export const AdminOrders = (): JSX.Element => {
   const [location] = useLocation();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const { data: orders = [], isLoading } = useQuery<Order[]>({
     queryKey: ['/api/admin/orders'],
     enabled: user?.role === 'admin',
+  });
+
+  const updateOrderStatusMutation = useMutation({
+    mutationFn: async ({ orderId, status }: { orderId: number, status: string }) => {
+      return await apiRequest(`/api/admin/orders/${orderId}/status`, "PUT", { status });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Статус обновлен",
+        description: "Статус заказа успешно изменен",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка обновления",
+        description: error.message || "Не удалось обновить статус заказа",
+        variant: "destructive",
+      });
+    },
   });
 
   const filteredOrders = orders.filter(order => {
@@ -51,6 +75,22 @@ export const AdminOrders = (): JSX.Element => {
       case 'cancelled': return 'bg-red-100 text-red-700';
       default: return 'bg-gray-100 text-gray-700';
     }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'pending': return 'Ожидает';
+      case 'confirmed': return 'Подтвержден';
+      case 'preparing': return 'Готовится';
+      case 'ready': return 'Готов';
+      case 'completed': return 'Выдан';
+      case 'cancelled': return 'Отменен';
+      default: return status;
+    }
+  };
+
+  const handleStatusChange = (orderId: number, newStatus: string) => {
+    updateOrderStatusMutation.mutate({ orderId, status: newStatus });
   };
 
   const getStatusText = (status: string) => {
@@ -208,7 +248,7 @@ export const AdminOrders = (): JSX.Element => {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium text-gray-600">Всего заказов</p>
-                    <p className="text-2xl font-bold text-gray-900">1,247</p>
+                    <p className="text-2xl font-bold text-gray-900">{orders.length}</p>
                   </div>
                   <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                     <ShoppingCart className="w-6 h-6 text-blue-600" />
@@ -285,39 +325,73 @@ export const AdminOrders = (): JSX.Element => {
                     </tr>
                   </thead>
                   <tbody>
-                    {mockOrders.map((order) => (
-                      <tr key={order.id} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-4 px-4 text-sm font-medium text-gray-900">#{order.id.toString().padStart(4, '0')}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">
-                          <div>
-                            <div>{order.date}</div>
-                            <div className="text-xs text-gray-500">{order.time}</div>
-                          </div>
-                        </td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{order.mealType}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{order.organization}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{order.employee}</td>
-                        <td className="py-4 px-4">
-                          <Badge 
-                            className={`${getStatusColor(order.status)} border-0`}
-                          >
-                            {getStatusText(order.status)}
-                          </Badge>
-                        </td>
-                        <td className="py-4 px-4">
-                          <div className="flex items-center space-x-2">
-                            <Button variant="outline" size="sm">
-                              Детали
-                            </Button>
-                            {order.status === 'ready' && (
-                              <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white">
-                                Выдать
-                              </Button>
-                            )}
-                          </div>
+                    {isLoading ? (
+                      <tr>
+                        <td colSpan={7} className="py-8 text-center text-gray-500">
+                          Загрузка заказов...
                         </td>
                       </tr>
-                    ))}
+                    ) : filteredOrders.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-8 text-center text-gray-500">
+                          Заказы не найдены
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredOrders.map((order) => (
+                        <tr key={order.id} className="border-b border-gray-100 hover:bg-gray-50">
+                          <td className="py-4 px-4 text-sm font-medium text-gray-900">#{order.id.toString().padStart(4, '0')}</td>
+                          <td className="py-4 px-4 text-sm text-gray-600">
+                            <div>
+                              <div>{order.deliveryTime ? new Date(order.deliveryTime).toLocaleDateString() : new Date(order.createdAt).toLocaleDateString()}</div>
+                              <div className="text-xs text-gray-500">{order.deliveryTime ? new Date(order.deliveryTime).toLocaleTimeString() : new Date(order.createdAt).toLocaleTimeString()}</div>
+                            </div>
+                          </td>
+                          <td className="py-4 px-4 text-sm text-gray-600">Питание</td>
+                          <td className="py-4 px-4 text-sm text-gray-600">Организация</td>
+                          <td className="py-4 px-4 text-sm text-gray-600">Пользователь {order.userId}</td>
+                          <td className="py-4 px-4">
+                            <Select 
+                              value={order.status} 
+                              onValueChange={(newStatus) => handleStatusChange(order.id, newStatus)}
+                              disabled={updateOrderStatusMutation.isPending}
+                            >
+                              <SelectTrigger className="w-32">
+                                <SelectValue>
+                                  <Badge className={`${getStatusColor(order.status)} border-0`}>
+                                    {getStatusLabel(order.status)}
+                                  </Badge>
+                                </SelectValue>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="pending">Ожидает</SelectItem>
+                                <SelectItem value="confirmed">Подтвержден</SelectItem>
+                                <SelectItem value="preparing">Готовится</SelectItem>
+                                <SelectItem value="ready">Готов</SelectItem>
+                                <SelectItem value="completed">Выдан</SelectItem>
+                                <SelectItem value="cancelled">Отменен</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </td>
+                          <td className="py-4 px-4">
+                            <div className="flex items-center space-x-2">
+                              <Button variant="outline" size="sm">
+                                Детали
+                              </Button>
+                              {order.status === 'ready' && (
+                                <Button 
+                                  size="sm" 
+                                  className="bg-green-600 hover:bg-green-700 text-white"
+                                  onClick={() => handleStatusChange(order.id, 'completed')}
+                                >
+                                  Выдать
+                                </Button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
