@@ -121,7 +121,11 @@ export const Screen = (): JSX.Element => {
       const username = `${org?.code}-${data.employeeId}`;
       return await apiRequest("/api/register", "POST", { 
         username, 
-        password: data.password 
+        password: data.password,
+        fullName: `Сотрудник ${data.employeeId}`,
+        organizationId: parseInt(data.organizationId),
+        employeeId: data.employeeId,
+        email: null
       });
     },
     onSuccess: (data: any) => {

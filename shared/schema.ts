@@ -69,7 +69,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 }).extend({
-  email: z.string().optional(),
+  email: z.string().optional().nullable(),
 });
 
 export const insertMenuItemSchema = createInsertSchema(menuItems).omit({
