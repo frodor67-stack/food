@@ -136,6 +136,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Массовая загрузка пользователей из JSON
+  app.post("/api/users/bulk-upload", async (req, res) => {
+    try {
+      const usersData = req.body;
+      
+      if (!Array.isArray(usersData)) {
+        return res.status(400).json({ message: "Данные должны быть массивом" });
+      }
+
+      const results = {
+        success: 0,
+        errors: 0,
+        organizations: { created: 0, existing: 0 },
+        details: [] as Array<{ user: string; error?: string; status?: string }>
+      };
+
+      for (const userData of usersData) {
+        try {
+          const { ТабельныйНомер, Организация, ФИО } = userData;
+          
+          if (!ТабельныйНомер || !Организация || !ФИО) {
+            results.errors++;
+            (results.details as any[]).push({
+              user: ТабельныйНомер || "неизвестно",
+              error: "Отсутствуют обязательные поля"
+            });
+            continue;
+          }
+
+          // Создаем или находим организацию
+          let organization = await storage.getOrganizationByName(Организация);
+          if (!organization) {
+            // Создаем код организации из названия
+            const orgCode = Организация.replace(/[^А-Яа-яA-Za-z0-9]/g, "").toUpperCase().substring(0, 10);
+            organization = await storage.createOrganization({
+              name: Организация,
+              code: orgCode,
+              locations: ["Основная"],
+              active: true
+            });
+            results.organizations.created++;
+          } else {
+            results.organizations.existing++;
+          }
+
+          // Создаем пользователя
+          const username = ТабельныйНомер;
+          const existingUser = await storage.getUserByUsername(username);
+          
+          if (existingUser) {
+            results.details.push({
+              user: ТабельныйНомер,
+              error: "Пользователь уже существует"
+            });
+            results.errors++;
+            continue;
+          }
+
+          await storage.createUser({
+            username,
+            password: "temp123", // Временный пароль
+            fullName: ФИО,
+            organizationId: organization.id,
+            employeeId: ТабельныйНомер.split('-')[1] || ТабельныйНомер,
+            email: null,
+            role: "user"
+          });
+
+          results.success++;
+          results.details.push({
+            user: ТабельныйНомер,
+            status: "создан"
+          });
+
+        } catch (error: any) {
+          results.errors++;
+          results.details.push({
+            user: userData.ТабельныйНомер || "неизвестно",
+            error: error.message
+          });
+        }
+      }
+
+      res.json({
+        message: `Загрузка завершена: ${results.success} успешно, ${results.errors} ошибок`,
+        results
+      });
+
+    } catch (error: any) {
+      res.status(500).json({ message: "Ошибка при массовой загрузке", error: error.message });
+    }
+  });
+
   // Обновление пользователя
   app.put("/api/users/:id", async (req, res) => {
     try {
