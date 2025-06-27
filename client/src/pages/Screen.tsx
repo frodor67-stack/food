@@ -26,6 +26,7 @@ const adminLoginSchema = z.object({
 
 const employeeCheckSchema = z.object({
   employeeId: z.string().min(1, "Введите табельный номер"),
+  organizationId: z.string().min(1, "Выберите организацию"),
 });
 
 const passwordSetupSchema = z.object({
@@ -183,7 +184,8 @@ export const Screen = (): JSX.Element => {
   const checkEmployeeMutation = useMutation({
     mutationFn: async (data: EmployeeCheckForm) => {
       return await apiRequest("/api/check-employee", "POST", { 
-        employeeId: data.employeeId 
+        employeeId: data.employeeId,
+        organizationId: data.organizationId
       });
     },
     onSuccess: (data: any) => {
@@ -438,8 +440,29 @@ export const Screen = (): JSX.Element => {
                     Новый пользователь?
                   </p>
                   <p className="text-green-600 text-xs mt-1">
-                    Введите табельный номер для проверки регистрации
+                    Выберите организацию и введите табельный номер
                   </p>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="check-organization" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    Организация
+                  </Label>
+                  <Select value={employeeCheckForm.watch("organizationId") || ""} onValueChange={(value) => employeeCheckForm.setValue("organizationId", value)}>
+                    <SelectTrigger className="w-full h-12 text-base [font-family:'Inter',sans-serif]">
+                      <SelectValue placeholder="Выберите вашу организацию" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(organizations as Organization[]).map((org) => (
+                        <SelectItem key={org.id} value={org.id.toString()}>
+                          {org.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {employeeCheckForm.formState.errors.organizationId && (
+                    <p className="text-sm text-red-600">{employeeCheckForm.formState.errors.organizationId.message}</p>
+                  )}
                 </div>
 
                 <div className="space-y-2">
