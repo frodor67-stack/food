@@ -37,6 +37,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Initialize production database with minimal data
+  app.post("/api/init-database", async (req, res) => {
+    try {
+      const { secret } = req.body;
+      
+      // Simple security check
+      if (secret !== "init-prod-2025") {
+        return res.status(403).json({ message: "Неверный секретный ключ" });
+      }
+
+      // Insert admin user
+      await db.execute(sql`
+        INSERT INTO users (username, password, role, full_name, email, created_at)
+        VALUES ('admin', 'admin123', 'admin', 'Системный администратор', 'admin@system.local', NOW())
+        ON CONFLICT (username) DO NOTHING
+      `);
+
+      // Insert organizations
+      await db.execute(sql`
+        INSERT INTO organizations (name, code, locations, active, created_at) VALUES
+        ('ООО ИСК', 'ОООИСК', ARRAY['90VJA', 'Silifke OSB', '10UMX'], true, NOW()),
+        ('OOO VEGA', 'OOOVEG', ARRAY['Silifke OSB'], true, NOW()),
+        ('Тест (Стройлогистика Турция)', 'ТЕСТСТРОЙЛ', ARRAY['Основная'], true, NOW())
+        ON CONFLICT (code) DO NOTHING
+      `);
+
+      // Insert test user
+      await db.execute(sql`
+        INSERT INTO users (username, password, role, organization_id, employee_id, full_name, created_at)
+        SELECT 'ОООИСК-5522', '123456', 'user', o.id, '5522', 'Федосеенков Сергей Александрович', NOW()
+        FROM organizations o WHERE o.code = 'ОООИСК'
+        ON CONFLICT (username) DO NOTHING
+      `);
+
+      // Get counts
+      const orgCount = await db.execute(sql`SELECT COUNT(*) as count FROM organizations`);
+      const userCount = await db.execute(sql`SELECT COUNT(*) as count FROM users`);
+
+      res.json({ 
+        success: true,
+        message: "База данных инициализирована",
+        organizations: orgCount.rows[0]?.count || 0,
+        users: userCount.rows[0]?.count || 0
+      });
+    } catch (error: any) {
+      res.status(500).json({ 
+        success: false,
+        message: "Ошибка инициализации",
+        error: error.message
+      });
+    }
+  });
   // Регистрация нового пользователя
   app.post("/api/register", async (req, res) => {
     try {
