@@ -49,7 +49,7 @@ export const MyOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
   
   const { data: orders = [], isLoading } = useQuery<Order[]>({
-    queryKey: ['/api/orders', user?.id],
+    queryKey: [`/api/orders/${user?.id}`],
     enabled: !!user?.id,
   });
 
