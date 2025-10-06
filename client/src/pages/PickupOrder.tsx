@@ -175,15 +175,9 @@ export const PickupOrder = (): JSX.Element => {
                     <div className="w-64 h-64 mx-auto bg-white rounded-xl border-2 border-gray-300 flex items-center justify-center p-4">
                       {matchingOrder && (
                         <QRCodeCanvas
-                          value={JSON.stringify({
-                            orderId: matchingOrder.id,
-                            userId: matchingOrder.userId,
-                            date: matchingOrder.date,
-                            location: matchingOrder.location,
-                            mealType: matchingOrder.mealType
-                          })}
+                          value={`ORDER-${matchingOrder.id}-USER-${matchingOrder.userId}`}
                           size={224}
-                          level="H"
+                          level="M"
                         />
                       )}
                     </div>
