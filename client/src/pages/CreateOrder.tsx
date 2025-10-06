@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar, MapPin, Sun, Utensils, Moon, Star, CalendarIcon } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import type { Organization } from "@shared/schema";
@@ -68,6 +68,7 @@ export const CreateOrder = (): JSX.Element => {
       return apiRequest("/api/orders", "POST", orderData);
     },
     onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
       toast({
         title: "Заказ создан",
         description: `Заказ #${data.orderId} успешно создан`,
