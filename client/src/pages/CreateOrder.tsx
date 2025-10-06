@@ -4,12 +4,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar, MapPin, Clock, Sun, Utensils, Moon, Star } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
+import type { Organization } from "@shared/schema";
 
 const mealTypes = [
   {
@@ -49,6 +51,12 @@ export const CreateOrder = (): JSX.Element => {
   const [selectedMealType, setSelectedMealType] = React.useState<string>("");
   const [selectedLocation, setSelectedLocation] = React.useState<string>("");
   const [selectedDate, setSelectedDate] = React.useState<string>("");
+
+  // Получаем данные организации пользователя
+  const { data: organization } = useQuery<Organization>({
+    queryKey: ['/api/organizations', user?.organizationId],
+    enabled: !!user?.organizationId,
+  });
 
   const canSubmit = selectedMealType && selectedLocation && selectedDate;
 
@@ -146,12 +154,24 @@ export const CreateOrder = (): JSX.Element => {
                   Место получения заказа
                 </Label>
               </div>
-              <Input
-                placeholder="Выберите место получения"
-                value={selectedLocation}
-                onChange={(e) => setSelectedLocation(e.target.value)}
-                className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
-              />
+              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+                <SelectTrigger className="w-full h-12 text-base [font-family:'Inter',sans-serif]">
+                  <SelectValue placeholder="Выберите место получения" />
+                </SelectTrigger>
+                <SelectContent>
+                  {organization?.locations && organization.locations.length > 0 ? (
+                    organization.locations.map((location, index) => (
+                      <SelectItem key={index} value={location}>
+                        {location}
+                      </SelectItem>
+                    ))
+                  ) : (
+                    <SelectItem value="no-locations" disabled>
+                      Нет доступных мест получения
+                    </SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
             </CardContent>
           </Card>
 

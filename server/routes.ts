@@ -416,6 +416,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/organizations/:id', async (req, res) => {
+    try {
+      const organizationId = parseInt(req.params.id);
+      
+      if (isNaN(organizationId)) {
+        return res.status(400).json({ message: "Некорректный ID организации" });
+      }
+
+      const organization = await storage.getOrganizationById(organizationId);
+      
+      if (!organization) {
+        return res.status(404).json({ message: "Организация не найдена" });
+      }
+      
+      res.json(organization);
+    } catch (error) {
+      console.error("Get organization error:", error);
+      res.status(500).json({ message: "Ошибка получения организации" });
+    }
+  });
+
   app.post('/api/organizations', async (req, res) => {
     try {
       const { name, code, locations } = req.body;
