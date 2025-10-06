@@ -637,18 +637,24 @@ export const AdminUsers = (): JSX.Element => {
               <Label htmlFor="edit-organizationId" className="text-sm font-medium text-gray-700">
                 Организация
               </Label>
-              <Select onValueChange={(value) => editForm.setValue("organizationId", value)}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Выберите организацию" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(organizations as Organization[]).map((org) => (
-                    <SelectItem key={org.id} value={org.id.toString()}>
-                      {org.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Controller
+                name="organizationId"
+                control={editForm.control}
+                render={({ field }) => (
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Выберите организацию" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(organizations as Organization[]).map((org) => (
+                        <SelectItem key={org.id} value={org.id.toString()}>
+                          {org.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
               {editForm.formState.errors.organizationId && (
                 <p className="text-sm text-red-600">{editForm.formState.errors.organizationId.message}</p>
               )}
