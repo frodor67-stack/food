@@ -7,7 +7,7 @@ import { QrCode, Calendar, MapPin, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
-import { QRCodeCanvas } from "qrcode.react";
+import { QRCodeSVG } from "qrcode.react";
 
 interface Order {
   id: number;
@@ -172,12 +172,15 @@ export const PickupOrder = (): JSX.Element => {
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    <div className="w-64 h-64 mx-auto bg-white rounded-xl border-2 border-gray-300 flex items-center justify-center p-4">
+                    <div className="w-72 h-72 mx-auto bg-white rounded-xl flex items-center justify-center p-6">
                       {matchingOrder && (
-                        <QRCodeCanvas
-                          value={`ORDER-${matchingOrder.id}-USER-${matchingOrder.userId}`}
-                          size={224}
-                          level="M"
+                        <QRCodeSVG
+                          value={JSON.stringify({ id: matchingOrder.id, userId: matchingOrder.userId })}
+                          size={256}
+                          level="Q"
+                          includeMargin={true}
+                          fgColor="#000000"
+                          bgColor="#FFFFFF"
                         />
                       )}
                     </div>
