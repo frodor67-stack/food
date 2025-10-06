@@ -7,7 +7,7 @@ import { QrCode, Calendar, MapPin, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
-import QRCodeCanvas from "qrcode.react";
+import { QRCodeCanvas } from "qrcode.react";
 
 interface Order {
   id: number;
