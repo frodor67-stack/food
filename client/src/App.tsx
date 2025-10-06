@@ -17,12 +17,16 @@ import { AdminUsers } from "@/pages/AdminUsers";
 import { AdminOrganizations } from "@/pages/AdminOrganizations";
 import { AdminReports } from "@/pages/AdminReports";
 import { AdminPickup } from "@/pages/AdminPickup";
+import { InitDatabase } from "@/pages/InitDatabase";
 
 function AppContent() {
   const { isAuthenticated, user } = useAuth();
   
   return (
     <Switch>
+      {/* Public route for database initialization */}
+      <Route path="/init-db" component={InitDatabase} />
+      
       {!isAuthenticated ? (
         <Route path="/" component={Screen} />
       ) : user?.role === 'admin' ? (
