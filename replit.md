@@ -1,55 +1,55 @@
-# FoodOrder System
+# Система FoodOrder
 
-## Overview
-FoodOrder is a full-stack web application designed for managing corporate food orders. It provides distinct interfaces for employees to place orders and for administrators to manage orders, users, and organizations. The system aims to streamline the food ordering process within a corporate environment, offering role-based access control and comprehensive management features.
+## Обзор
+FoodOrder — это full-stack веб-приложение для управления корпоративными заказами еды. Оно предоставляет отдельные интерфейсы для сотрудников для размещения заказов и для администраторов для управления заказами, пользователями и организациями. Система предназначена для оптимизации процесса заказа еды в корпоративной среде, предлагая управление доступом на основе ролей и комплексные функции управления.
 
-## User Preferences
-Preferred communication style: Simple, everyday language.
+## Предпочтения пользователя
+Предпочитаемый стиль общения: Простой, повседневный язык.
 
-## System Architecture
+## Архитектура системы
 
-### UI/UX Decisions
--   **Frontend Framework**: React with TypeScript.
--   **Styling**: Tailwind CSS, utilizing `shadcn/ui` components for a modern and consistent look.
--   **Forms**: React Hook Form with Zod for robust form validation.
--   **State Management**: TanStack React Query for server-side state, React Context for authentication.
--   **Routing**: Wouter for client-side routing.
--   **Icons**: Lucide React for consistent iconography.
+### UI/UX решения
+-   **Фронтенд-фреймворк**: React с TypeScript.
+-   **Стилизация**: Tailwind CSS с использованием компонентов `shadcn/ui` для современного и согласованного вида.
+-   **Формы**: React Hook Form с Zod для надежной валидации форм.
+-   **Управление состоянием**: TanStack React Query для серверного состояния, React Context для аутентификации.
+-   **Маршрутизация**: Wouter для клиентской маршрутизации.
+-   **Иконки**: Lucide React для согласованной иконографии.
 
-### Technical Implementations
--   **Backend Framework**: Express.js with TypeScript.
--   **Database**: PostgreSQL, managed with Drizzle ORM.
--   **API Design**: RESTful endpoints returning JSON.
--   **Authentication**: Role-based access (admin/user), organization-based authentication, employee ID and password login, session persistence via `localStorage`.
--   **User Management**: Hierarchical organizations with multiple pickup locations, employee registration, administrative interface for user management, bulk user operations via JSON upload.
--   **Order Management**: Multi-step order creation, tracking of order statuses (pending, confirmed, preparing, ready, received, cancelled), admin order dashboard, menu integration.
--   **Organization Management**: Creation and management of organizations, multiple pickup locations per organization, user assignment to organizations, location-based order dispatch.
--   **QR Code System**: Generation of ISO/IEC 18004 standard QR codes for order pickup verification, containing comprehensive order details.
+### Технические реализации
+-   **Бэкенд-фреймворк**: Express.js с TypeScript.
+-   **База данных**: PostgreSQL, управляемая через Drizzle ORM.
+-   **Дизайн API**: RESTful endpoints, возвращающие JSON.
+-   **Аутентификация**: Доступ на основе ролей (admin/user), аутентификация на основе организации, вход по ID сотрудника и паролю, сохранение сессии через `localStorage`.
+-   **Управление пользователями**: Иерархические организации с несколькими местами получения, регистрация сотрудников, административный интерфейс для управления пользователями, массовые операции с пользователями через загрузку JSON.
+-   **Управление заказами**: Многошаговое создание заказа, отслеживание статусов заказа (ожидает, подтвержден, готовится, готов, получен, отменен), панель управления заказами для администратора, интеграция меню.
+-   **Управление организациями**: Создание и управление организациями, несколько мест получения на организацию, назначение пользователей организациям, отправка заказов на основе местоположения.
+-   **Система QR-кодов**: Генерация QR-кодов по стандарту ISO/IEC 18004 для проверки получения заказа, содержащих полную информацию о заказе.
 
-### System Design Choices
--   **Database ORM**: Drizzle ORM with PostgreSQL dialect, centralized schema definitions, Drizzle Kit for migrations.
--   **Session Management**: Express sessions with PostgreSQL store (`connect-pg-simple`).
--   **Validation**: Zod schemas for request validation on both frontend and backend.
--   **Development Workflow**: Vite for frontend builds, `tsx` for backend development with hot reloading, `esbuild` for production backend builds.
--   **Deployment Strategy**: Node.js 20 runtime, PostgreSQL 16, Vite dev server with Express API proxy, full-stack hot reloading. Production builds involve optimized static assets for frontend and bundled backend.
--   **Configuration Management**: Environment variables for database connections, separate build scripts for dev/prod, secure session configuration.
--   **Health Monitoring**: `/api/health` endpoint for application status, comprehensive server startup logging, database connection validation on startup.
+### Выбор системного дизайна
+-   **ORM базы данных**: Drizzle ORM с диалектом PostgreSQL, централизованные определения схем, Drizzle Kit для миграций.
+-   **Управление сессиями**: Express sessions с хранилищем PostgreSQL (`connect-pg-simple`).
+-   **Валидация**: Схемы Zod для валидации запросов на фронтенде и бэкенде.
+-   **Рабочий процесс разработки**: Vite для сборки фронтенда, `tsx` для разработки бэкенда с горячей перезагрузкой, `esbuild` для продакшен сборки бэкенда.
+-   **Стратегия развертывания**: Рантайм Node.js 20, PostgreSQL 16, Vite dev сервер с прокси Express API, full-stack горячая перезагрузка. Продакшен сборки включают оптимизированные статические ассеты для фронтенда и бандл бэкенда.
+-   **Управление конфигурацией**: Переменные окружения для подключений к базе данных, отдельные скрипты сборки для dev/prod, безопасная конфигурация сессий.
+-   **Мониторинг работоспособности**: Endpoint `/api/health` для статуса приложения, комплексное логирование запуска сервера, валидация подключения к базе данных при старте.
 
-## External Dependencies
+## Внешние зависимости
 
-### Frontend Dependencies
--   **UI Components**: Radix UI primitives.
--   **Date Manipulation**: `date-fns`.
--   **HTTP Client**: Fetch API integrated with TanStack React Query.
+### Зависимости фронтенда
+-   **UI компоненты**: Примитивы Radix UI.
+-   **Работа с датами**: `date-fns`.
+-   **HTTP клиент**: Fetch API, интегрированный с TanStack React Query.
 
-### Backend Dependencies
--   **Database Driver**: `@neondatabase/serverless` for PostgreSQL connections.
+### Зависимости бэкенда
+-   **Драйвер базы данных**: `@neondatabase/serverless` для подключений PostgreSQL.
 -   **ORM**: `drizzle-orm`, `drizzle-kit`.
--   **Session Storage**: `connect-pg-simple`.
--   **WebSocket**: `ws` library.
+-   **Хранилище сессий**: `connect-pg-simple`.
+-   **WebSocket**: библиотека `ws`.
 
-### Development Tools
--   **Build Tool**: Vite (with React plugin).
--   **TypeScript**: Strict configuration.
--   **Linting**: ESNext module system.
--   **Replit Integration**: Cartographer plugin.
+### Инструменты разработки
+-   **Инструмент сборки**: Vite (с плагином React).
+-   **TypeScript**: Строгая конфигурация.
+-   **Линтинг**: Модульная система ESNext.
+-   **Интеграция Replit**: Плагин Cartographer.
