@@ -4,8 +4,39 @@ import { storage } from "./storage";
 import { insertUserSchema } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { z } from "zod";
+import { db } from "./db";
+import { sql } from "drizzle-orm";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Validate database connection at startup
+  try {
+    console.log("Validating database connection...");
+    await db.execute(sql`SELECT 1`);
+    console.log("✓ Database connection successful");
+  } catch (error: any) {
+    console.error("✗ Database connection failed:", error.message);
+    throw new Error(`Failed to connect to database: ${error.message}`);
+  }
+
+  // Health check endpoint for deployment monitoring
+  app.get("/api/health", async (_req, res) => {
+    try {
+      // Test database connection
+      await db.execute(sql`SELECT 1`);
+      res.json({ 
+        status: "healthy",
+        timestamp: new Date().toISOString(),
+        database: "connected"
+      });
+    } catch (error: any) {
+      res.status(503).json({ 
+        status: "unhealthy",
+        timestamp: new Date().toISOString(),
+        database: "disconnected",
+        error: error.message
+      });
+    }
+  });
   // Регистрация нового пользователя
   app.post("/api/register", async (req, res) => {
     try {
