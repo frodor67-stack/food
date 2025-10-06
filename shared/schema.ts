@@ -49,8 +49,11 @@ export const menuItems = pgTable("menu_items", {
 export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
+  mealType: text("meal_type").notNull(), // breakfast, lunch, dinner, night
+  location: text("location").notNull(),
+  date: text("date").notNull(),
   status: text("status").notNull().default("pending"), // pending, confirmed, preparing, ready, completed, cancelled
-  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).notNull(),
+  totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).default("0"),
   deliveryTime: timestamp("delivery_time"),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
