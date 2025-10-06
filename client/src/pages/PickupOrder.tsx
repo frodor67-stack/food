@@ -44,17 +44,28 @@ export const PickupOrder = (): JSX.Element => {
   // Генерируем QR код когда есть matching order и QR активирован
   React.useEffect(() => {
     if (showQR && matchingOrder) {
-      // Простые данные - только ID заказа
-      const qrData = `${matchingOrder.id}`;
+      // Данные для QR кода в стандартном формате
+      const qrData = JSON.stringify({
+        orderId: matchingOrder.id,
+        userId: matchingOrder.userId,
+        date: matchingOrder.date,
+        location: matchingOrder.location,
+        mealType: matchingOrder.mealType
+      });
       
+      // Генерируем QR код по международному стандарту ISO/IEC 18004
       QRCode.toDataURL(qrData, {
-        errorCorrectionLevel: 'M',
+        errorCorrectionLevel: 'H',  // Высокий уровень коррекции ошибок (30%)
         type: 'image/png',
-        width: 400,
-        margin: 4,
+        quality: 1,
+        width: 512,  // Большой размер для четкости
+        margin: 4,   // Стандартный margin (quiet zone)
         color: {
           dark: '#000000',
           light: '#FFFFFF'
+        },
+        rendererOpts: {
+          quality: 1
         }
       }).then(url => {
         setQrCodeUrl(url);
