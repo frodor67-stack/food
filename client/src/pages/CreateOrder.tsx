@@ -101,19 +101,19 @@ export const CreateOrder = (): JSX.Element => {
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center justify-center w-8 h-8 bg-blue-600 rounded-lg">
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <div className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 bg-blue-600 rounded-lg">
                 <img
-                  className="w-4 h-5"
+                  className="w-3.5 h-4 sm:w-4 sm:h-5"
                   alt="Logo"
                   src="/figmaAssets/frame.svg"
                 />
               </div>
-              <span className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">FoodOrder</span>
+              <span className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">FoodOrder</span>
             </div>
             
-            <nav className="flex space-x-8">
+            <nav className="hidden md:flex space-x-6 lg:space-x-8">
               <Link href="/create-order" className="text-blue-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-4">
                 Создать заказ
               </Link>
@@ -125,41 +125,54 @@ export const CreateOrder = (): JSX.Element => {
               </Link>
             </nav>
 
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
+            <div className="flex items-center space-x-2 sm:space-x-3">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
                 {user?.username?.slice(0, 2).toUpperCase()}
               </div>
-              <Button variant="ghost" size="sm" onClick={logout}>
+              <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
                 Выйти
               </Button>
             </div>
           </div>
+          
+          {/* Mobile Navigation */}
+          <nav className="md:hidden flex overflow-x-auto pb-3 pt-1 space-x-4 -mx-4 px-4">
+            <Link href="/create-order" className="text-blue-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-2 whitespace-nowrap">
+              Создать заказ
+            </Link>
+            <Link href="/my-orders" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
+              Мои заказы
+            </Link>
+            <Link href="/pickup" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
+              Получение заказа
+            </Link>
+          </nav>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
             Создать заказ
           </h1>
-          <p className="text-gray-600 [font-family:'Inter',sans-serif]">
+          <p className="text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif]">
             Выберите параметры вашего заказа
           </p>
         </div>
 
-        <div className="space-y-8">
+        <div className="space-y-5 sm:space-y-6 lg:space-y-8">
           {/* Место получения заказа */}
           <Card className="border border-gray-200">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2 mb-4">
-                <MapPin className="w-5 h-5 text-blue-600" />
-                <Label className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-2 mb-3 sm:mb-4">
+                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
                   Место получения заказа
                 </Label>
               </div>
               <Select value={selectedLocation} onValueChange={setSelectedLocation}>
-                <SelectTrigger className="w-full h-12 text-base [font-family:'Inter',sans-serif]">
+                <SelectTrigger className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]">
                   <SelectValue placeholder="Выберите место получения" />
                 </SelectTrigger>
                 <SelectContent>
@@ -181,32 +194,32 @@ export const CreateOrder = (): JSX.Element => {
 
           {/* Вид заказа */}
           <Card className="border border-gray-200">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2 mb-6">
-                <Utensils className="w-5 h-5 text-blue-600" />
-                <Label className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-2 mb-4 sm:mb-6">
+                <Utensils className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
                   Вид заказа
                 </Label>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                 {mealTypes.map((meal) => {
                   const IconComponent = meal.icon;
                   return (
                     <button
                       key={meal.id}
                       onClick={() => setSelectedMealType(meal.id)}
-                      className={`p-4 rounded-xl border-2 transition-all duration-200 ${
+                      className={`p-3 sm:p-4 rounded-xl border-2 transition-all duration-200 ${
                         selectedMealType === meal.id
                           ? 'border-blue-500 bg-blue-50'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
-                      <div className="text-center space-y-3">
-                        <div className={`w-12 h-12 rounded-xl mx-auto flex items-center justify-center ${meal.color}`}>
-                          <IconComponent className="w-6 h-6" />
+                      <div className="text-center space-y-2 sm:space-y-3">
+                        <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl mx-auto flex items-center justify-center ${meal.color}`}>
+                          <IconComponent className="w-5 h-5 sm:w-6 sm:h-6" />
                         </div>
                         <div>
-                          <h3 className="font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+                          <h3 className="text-sm sm:text-base font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
                             {meal.name}
                           </h3>
                         </div>
@@ -220,10 +233,10 @@ export const CreateOrder = (): JSX.Element => {
 
           {/* Дата заказа */}
           <Card className="border border-gray-200">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2 mb-4">
-                <Calendar className="w-5 h-5 text-blue-600" />
-                <Label className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-2 mb-3 sm:mb-4">
+                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
                   Дата заказа
                 </Label>
               </div>
@@ -232,7 +245,7 @@ export const CreateOrder = (): JSX.Element => {
                   <Button
                     variant="outline"
                     className={cn(
-                      "w-full h-12 justify-start text-left font-normal text-base [font-family:'Inter',sans-serif]",
+                      "w-full h-11 sm:h-12 justify-start text-left font-normal text-sm sm:text-base [font-family:'Inter',sans-serif]",
                       !selectedDate && "text-muted-foreground"
                     )}
                   >
@@ -260,26 +273,26 @@ export const CreateOrder = (): JSX.Element => {
 
           {/* Сводка заказа */}
           <Card className="border border-gray-200 bg-gray-50">
-            <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-4">
+            <CardContent className="p-4 sm:p-6">
+              <h3 className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-3 sm:mb-4">
                 Сводка заказа
               </h3>
-              <div className="space-y-3 text-sm [font-family:'Inter',sans-serif]">
+              <div className="space-y-2 sm:space-y-3 text-sm [font-family:'Inter',sans-serif]">
                 <div className="flex justify-between">
                   <span className="text-gray-600">Место получения:</span>
-                  <span className="text-gray-900">
+                  <span className="text-gray-900 text-right">
                     {selectedLocation || "Не выбрано"}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Вид заказа:</span>
-                  <span className="text-gray-900">
+                  <span className="text-gray-900 text-right">
                     {selectedMealType ? mealTypes.find(m => m.id === selectedMealType)?.name : "Не выбрано"}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-600">Дата:</span>
-                  <span className="text-gray-900">
+                  <span className="text-gray-900 text-right">
                     {selectedDate ? format(selectedDate, 'dd.MM.yyyy', { locale: ru }) : "Не выбрано"}
                   </span>
                 </div>
@@ -288,16 +301,16 @@ export const CreateOrder = (): JSX.Element => {
           </Card>
 
           {/* Action Buttons */}
-          <div className="flex gap-4 pt-4">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4">
             <Button 
               variant="outline" 
-              className="flex-1 h-12 text-base [font-family:'Inter',sans-serif]"
+              className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
               onClick={() => setLocation("/dashboard")}
             >
               Отмена
             </Button>
             <Button 
-              className="flex-1 h-12 text-base [font-family:'Inter',sans-serif] bg-blue-600 hover:bg-blue-700"
+              className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif] bg-blue-600 hover:bg-blue-700"
               disabled={!canSubmit || createOrderMutation.isPending}
               onClick={handleSubmit}
             >
