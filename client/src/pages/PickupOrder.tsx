@@ -3,9 +3,22 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QrCode, Calendar, MapPin } from "lucide-react";
+import { QrCode, Calendar, MapPin, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
+import { useQuery } from "@tanstack/react-query";
+import QRCodeCanvas from "qrcode.react";
+
+interface Order {
+  id: number;
+  userId: number;
+  mealType: string;
+  location: string;
+  date: string;
+  status: string;
+  notes?: string;
+  createdAt: string;
+}
 
 export const PickupOrder = (): JSX.Element => {
   const { user, logout } = useAuth();
@@ -13,8 +26,22 @@ export const PickupOrder = (): JSX.Element => {
   const [pickupLocation, setPickupLocation] = React.useState<string>("");
   const [showQR, setShowQR] = React.useState(false);
 
+  // Загружаем заказы пользователя
+  const { data: orders = [] } = useQuery<Order[]>({
+    queryKey: [`/api/orders/${user?.id}`],
+    enabled: !!user?.id,
+  });
+
+  // Находим заказ по дате и месту получения
+  const matchingOrder = React.useMemo(() => {
+    if (!orderDate || !pickupLocation) return null;
+    return orders.find(
+      order => order.date === orderDate && order.location === pickupLocation
+    );
+  }, [orders, orderDate, pickupLocation]);
+
   const handleActivateQR = () => {
-    if (orderDate && pickupLocation) {
+    if (orderDate && pickupLocation && matchingOrder) {
       setShowQR(true);
     }
   };
@@ -130,28 +157,35 @@ export const PickupOrder = (): JSX.Element => {
                       </p>
                       <Button
                         onClick={handleActivateQR}
-                        disabled={!orderDate || !pickupLocation}
+                        disabled={!orderDate || !pickupLocation || !matchingOrder}
                         className="bg-gray-500 hover:bg-gray-600 text-white px-8 py-3 rounded-lg [font-family:'Inter',sans-serif] disabled:opacity-50"
                       >
                         <QrCode className="w-5 h-5 mr-2" />
                         Активировать сканер QR-кода
                       </Button>
+                      {orderDate && pickupLocation && !matchingOrder && (
+                        <p className="text-red-600 text-sm mt-2 [font-family:'Inter',sans-serif]">
+                          Заказ не найден для выбранной даты и места
+                        </p>
+                      )}
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    <div className="w-48 h-48 mx-auto bg-white rounded-xl border-2 border-gray-300 flex items-center justify-center">
-                      {/* Simplified QR Code representation */}
-                      <div className="grid grid-cols-8 gap-1 p-4">
-                        {Array.from({ length: 64 }, (_, i) => (
-                          <div
-                            key={i}
-                            className={`w-2 h-2 ${
-                              Math.random() > 0.5 ? 'bg-black' : 'bg-white'
-                            }`}
-                          />
-                        ))}
-                      </div>
+                    <div className="w-64 h-64 mx-auto bg-white rounded-xl border-2 border-gray-300 flex items-center justify-center p-4">
+                      {matchingOrder && (
+                        <QRCodeCanvas
+                          value={JSON.stringify({
+                            orderId: matchingOrder.id,
+                            userId: matchingOrder.userId,
+                            date: matchingOrder.date,
+                            location: matchingOrder.location,
+                            mealType: matchingOrder.mealType
+                          })}
+                          size={224}
+                          level="H"
+                        />
+                      )}
                     </div>
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
