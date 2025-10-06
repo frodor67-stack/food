@@ -130,18 +130,19 @@ export const MyOrders = (): JSX.Element => {
             ) : (
               <>
                 {/* Table Header */}
-                <div className="grid grid-cols-5 gap-4 pb-4 border-b border-gray-200">
+                <div className="grid grid-cols-6 gap-4 pb-4 border-b border-gray-200">
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">ID</div>
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Тип</div>
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Место</div>
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Дата</div>
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Статус</div>
+                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Действие</div>
                 </div>
 
                 {/* Table Rows */}
                 <div className="space-y-4 pt-4">
                   {orders.map((order) => (
-                    <div key={order.id} className="grid grid-cols-5 gap-4 items-center py-3 hover:bg-gray-50 rounded-lg px-2">
+                    <div key={order.id} className="grid grid-cols-6 gap-4 items-center py-3 hover:bg-gray-50 rounded-lg px-2">
                       <div className="text-sm font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                         #{order.id}
                       </div>
@@ -158,6 +159,16 @@ export const MyOrders = (): JSX.Element => {
                         <Badge className={`${statusColors[order.status] || 'bg-gray-100 text-gray-700'} border-0 font-medium [font-family:'Inter',sans-serif]`}>
                           {statusNames[order.status] || order.status}
                         </Badge>
+                      </div>
+                      <div>
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          className="[font-family:'Inter',sans-serif]"
+                          data-testid={`button-pickup-${order.id}`}
+                        >
+                          Получить {mealTypeNames[order.mealType] || order.mealType}
+                        </Button>
                       </div>
                     </div>
                   ))}
