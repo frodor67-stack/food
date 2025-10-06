@@ -29,8 +29,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = () => {
     setUser(null);
     localStorage.removeItem('user');
-    // Используем replace для предотвращения возвращения назад
-    window.location.replace('/');
+    // Перезагружаем страницу для сброса состояния
+    window.location.href = '/';
   };
 
   const isAuthenticated = !!user;
