@@ -49,12 +49,9 @@ export const MyOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
   
   const { data: orders = [], isLoading } = useQuery<Order[]>({
-    queryKey: ['/api/orders'],
+    queryKey: ['/api/orders', user?.id],
     enabled: !!user?.id,
   });
-
-  // Фильтруем только заказы текущего пользователя
-  const myOrders = orders.filter(order => order.userId === user?.id);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -119,7 +116,7 @@ export const MyOrders = (): JSX.Element => {
               <div className="flex items-center justify-center py-12">
                 <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
               </div>
-            ) : myOrders.length === 0 ? (
+            ) : orders.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-gray-500 [font-family:'Inter',sans-serif]">
                   У вас пока нет заказов
@@ -143,7 +140,7 @@ export const MyOrders = (): JSX.Element => {
 
                 {/* Table Rows */}
                 <div className="space-y-4 pt-4">
-                  {myOrders.map((order) => (
+                  {orders.map((order) => (
                     <div key={order.id} className="grid grid-cols-5 gap-4 items-center py-3 hover:bg-gray-50 rounded-lg px-2">
                       <div className="text-sm font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                         #{order.id}
