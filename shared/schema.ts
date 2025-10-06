@@ -52,7 +52,7 @@ export const orders = pgTable("orders", {
   mealType: text("meal_type").notNull(), // breakfast, lunch, dinner, night
   location: text("location").notNull(),
   date: text("date").notNull(),
-  status: text("status").notNull().default("pending"), // pending, confirmed, preparing, ready, completed, cancelled
+  status: text("status").notNull().default("confirmed"), // confirmed, picked_up
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).default("0"),
   deliveryTime: timestamp("delivery_time"),
   notes: text("notes"),

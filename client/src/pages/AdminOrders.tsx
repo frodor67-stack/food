@@ -67,24 +67,16 @@ export const AdminOrders = (): JSX.Element => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-700';
       case 'confirmed': return 'bg-blue-100 text-blue-700';
-      case 'preparing': return 'bg-orange-100 text-orange-700';
-      case 'ready': return 'bg-green-100 text-green-700';
-      case 'completed': return 'bg-gray-100 text-gray-700';
-      case 'cancelled': return 'bg-red-100 text-red-700';
+      case 'picked_up': return 'bg-green-100 text-green-700';
       default: return 'bg-gray-100 text-gray-700';
     }
   };
 
   const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'pending': return 'Ожидает';
       case 'confirmed': return 'Подтвержден';
-      case 'preparing': return 'Готовится';
-      case 'ready': return 'Готов';
-      case 'completed': return 'Выдан';
-      case 'cancelled': return 'Отменен';
+      case 'picked_up': return 'Выдан';
       default: return status;
     }
   };
@@ -95,12 +87,8 @@ export const AdminOrders = (): JSX.Element => {
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case 'pending': return 'Ожидает';
       case 'confirmed': return 'Подтвержден';
-      case 'preparing': return 'Готовится';
-      case 'ready': return 'Готов';
-      case 'completed': return 'Выдан';
-      case 'cancelled': return 'Отменен';
+      case 'picked_up': return 'Выдан';
       default: return status;
     }
   };
@@ -256,12 +244,8 @@ export const AdminOrders = (): JSX.Element => {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Все статусы</SelectItem>
-                    <SelectItem value="pending">Ожидает</SelectItem>
                     <SelectItem value="confirmed">Подтвержден</SelectItem>
-                    <SelectItem value="preparing">Готовится</SelectItem>
-                    <SelectItem value="ready">Готов</SelectItem>
-                    <SelectItem value="completed">Выдан</SelectItem>
-                    <SelectItem value="cancelled">Отменен</SelectItem>
+                    <SelectItem value="picked_up">Выдан</SelectItem>
                   </SelectContent>
                 </Select>
 
@@ -397,30 +381,15 @@ export const AdminOrders = (): JSX.Element => {
                                 </SelectValue>
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="pending">Ожидает</SelectItem>
                                 <SelectItem value="confirmed">Подтвержден</SelectItem>
-                                <SelectItem value="preparing">Готовится</SelectItem>
-                                <SelectItem value="ready">Готов</SelectItem>
-                                <SelectItem value="completed">Выдан</SelectItem>
-                                <SelectItem value="cancelled">Отменен</SelectItem>
+                                <SelectItem value="picked_up">Выдан</SelectItem>
                               </SelectContent>
                             </Select>
                           </td>
                           <td className="py-4 px-4">
-                            <div className="flex items-center space-x-2">
-                              <Button variant="outline" size="sm">
-                                Детали
-                              </Button>
-                              {order.status === 'ready' && (
-                                <Button 
-                                  size="sm" 
-                                  className="bg-green-600 hover:bg-green-700 text-white"
-                                  onClick={() => handleStatusChange(order.id, 'completed')}
-                                >
-                                  Выдать
-                                </Button>
-                              )}
-                            </div>
+                            <Button variant="outline" size="sm">
+                              Детали
+                            </Button>
                           </td>
                         </tr>
                       ))
@@ -471,23 +440,10 @@ export const AdminOrders = (): JSX.Element => {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="pending">Ожидает</SelectItem>
                             <SelectItem value="confirmed">Подтвержден</SelectItem>
-                            <SelectItem value="preparing">Готовится</SelectItem>
-                            <SelectItem value="ready">Готов</SelectItem>
-                            <SelectItem value="completed">Выдан</SelectItem>
-                            <SelectItem value="cancelled">Отменен</SelectItem>
+                            <SelectItem value="picked_up">Выдан</SelectItem>
                           </SelectContent>
                         </Select>
-                        {order.status === 'ready' && (
-                          <Button 
-                            size="sm" 
-                            className="bg-green-600 hover:bg-green-700 text-white text-xs"
-                            onClick={() => handleStatusChange(order.id, 'completed')}
-                          >
-                            Выдать
-                          </Button>
-                        )}
                       </div>
                     </div>
                   ))

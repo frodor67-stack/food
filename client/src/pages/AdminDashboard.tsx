@@ -23,8 +23,8 @@ export const AdminDashboard = (): JSX.Element => {
 
   // Статистика заказов
   const totalOrders = orders.length;
-  const completedOrders = orders.filter(order => order.status === 'completed').length;
-  const cancelledOrders = orders.filter(order => order.status === 'cancelled').length;
+  const pickedUpOrders = orders.filter(order => order.status === 'picked_up').length;
+  const confirmedOrders = orders.filter(order => order.status === 'confirmed').length;
 
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
@@ -113,12 +113,12 @@ export const AdminDashboard = (): JSX.Element => {
             <Card className="border border-gray-200">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Выполнено</p>
-                    <p className="text-2xl font-bold text-gray-900">{completedOrders.toLocaleString()}</p>
+                    <p className="text-sm font-medium text-gray-600">Подтверждено</p>
+                    <p className="text-2xl font-bold text-gray-900">{confirmedOrders.toLocaleString()}</p>
                   </div>
                 </div>
               </CardContent>
@@ -127,12 +127,12 @@ export const AdminDashboard = (): JSX.Element => {
             <Card className="border border-gray-200">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-                    <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                  <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Отменено</p>
-                    <p className="text-2xl font-bold text-gray-900">{cancelledOrders}</p>
+                    <p className="text-sm font-medium text-gray-600">Выдано</p>
+                    <p className="text-2xl font-bold text-gray-900">{pickedUpOrders}</p>
                   </div>
                 </div>
               </CardContent>
