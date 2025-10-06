@@ -7,7 +7,7 @@ import { QrCode, Calendar, MapPin, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
-import { QRCodeSVG } from "qrcode.react";
+import QRCode from "qrcode";
 
 interface Order {
   id: number;
@@ -25,6 +25,7 @@ export const PickupOrder = (): JSX.Element => {
   const [orderDate, setOrderDate] = React.useState<string>("");
   const [pickupLocation, setPickupLocation] = React.useState<string>("");
   const [showQR, setShowQR] = React.useState(false);
+  const [qrCodeUrl, setQrCodeUrl] = React.useState<string>("");
 
   // Загружаем заказы пользователя
   const { data: orders = [] } = useQuery<Order[]>({
@@ -39,6 +40,34 @@ export const PickupOrder = (): JSX.Element => {
       order => order.date === orderDate && order.location === pickupLocation
     );
   }, [orders, orderDate, pickupLocation]);
+
+  // Генерируем QR код когда есть matching order и QR активирован
+  React.useEffect(() => {
+    if (showQR && matchingOrder) {
+      const qrData = JSON.stringify({
+        orderId: matchingOrder.id,
+        userId: matchingOrder.userId,
+        mealType: matchingOrder.mealType,
+        location: matchingOrder.location,
+        date: matchingOrder.date
+      });
+      
+      QRCode.toDataURL(qrData, {
+        errorCorrectionLevel: 'H',
+        type: 'image/png',
+        width: 300,
+        margin: 2,
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF'
+        }
+      }).then(url => {
+        setQrCodeUrl(url);
+      }).catch(err => {
+        console.error('QR Code generation error:', err);
+      });
+    }
+  }, [showQR, matchingOrder]);
 
   const handleActivateQR = () => {
     if (orderDate && pickupLocation && matchingOrder) {
@@ -172,16 +201,15 @@ export const PickupOrder = (): JSX.Element => {
                   </div>
                 ) : (
                   <div className="space-y-6">
-                    <div className="w-72 h-72 mx-auto bg-white rounded-xl flex items-center justify-center p-6">
-                      {matchingOrder && (
-                        <QRCodeSVG
-                          value={JSON.stringify({ id: matchingOrder.id, userId: matchingOrder.userId })}
-                          size={256}
-                          level="Q"
-                          includeMargin={true}
-                          fgColor="#000000"
-                          bgColor="#FFFFFF"
+                    <div className="w-80 h-80 mx-auto bg-white rounded-xl flex items-center justify-center p-6">
+                      {qrCodeUrl ? (
+                        <img 
+                          src={qrCodeUrl} 
+                          alt="QR Code" 
+                          className="w-full h-full object-contain"
                         />
+                      ) : (
+                        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
                       )}
                     </div>
                     <div>
