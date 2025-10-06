@@ -86,19 +86,19 @@ export const PickupOrder = (): JSX.Element => {
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center space-x-4">
-              <div className="flex items-center justify-center w-8 h-8 bg-blue-600 rounded-lg">
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <div className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 bg-blue-600 rounded-lg">
                 <img
-                  className="w-4 h-5"
+                  className="w-3.5 h-4 sm:w-4 sm:h-5"
                   alt="Logo"
                   src="/figmaAssets/frame.svg"
                 />
               </div>
-              <span className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">FoodOrder</span>
+              <span className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">FoodOrder</span>
             </div>
             
-            <nav className="flex space-x-8">
+            <nav className="hidden md:flex space-x-6 lg:space-x-8">
               <Link href="/create-order" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
                 Создать заказ
               </Link>
@@ -110,36 +110,49 @@ export const PickupOrder = (): JSX.Element => {
               </Link>
             </nav>
 
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
+            <div className="flex items-center space-x-2 sm:space-x-3">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
                 {user?.username?.slice(0, 2).toUpperCase()}
               </div>
-              <Button variant="ghost" size="sm" onClick={logout}>
+              <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
                 Выйти
               </Button>
             </div>
           </div>
+          
+          {/* Mobile Navigation */}
+          <nav className="md:hidden flex overflow-x-auto pb-3 pt-1 space-x-4 -mx-4 px-4">
+            <Link href="/create-order" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
+              Создать заказ
+            </Link>
+            <Link href="/my-orders" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
+              Мои заказы
+            </Link>
+            <Link href="/pickup" className="text-blue-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-2 whitespace-nowrap">
+              Получение заказа
+            </Link>
+          </nav>
         </div>
       </header>
 
       {/* Main Content */}
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
             Получение заказа
           </h1>
-          <p className="text-gray-600 [font-family:'Inter',sans-serif]">
+          <p className="text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif]">
             Заполните все поля для активации сканера QR-кода
           </p>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-5 sm:space-y-6">
           {/* Order Date */}
           <Card className="border border-gray-200">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2 mb-4">
-                <Calendar className="w-5 h-5 text-blue-600" />
-                <Label className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-2 mb-3 sm:mb-4">
+                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <Label className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                   Дата заказа
                 </Label>
               </div>
@@ -148,17 +161,17 @@ export const PickupOrder = (): JSX.Element => {
                 placeholder="mm/dd/yyyy"
                 value={orderDate}
                 onChange={(e) => setOrderDate(e.target.value)}
-                className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
               />
             </CardContent>
           </Card>
 
           {/* Pickup Location */}
           <Card className="border border-gray-200">
-            <CardContent className="p-6">
-              <div className="flex items-center space-x-2 mb-4">
-                <MapPin className="w-5 h-5 text-blue-600" />
-                <Label className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-2 mb-3 sm:mb-4">
+                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <Label className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                   Место получения
                 </Label>
               </div>
@@ -166,48 +179,48 @@ export const PickupOrder = (): JSX.Element => {
                 placeholder="Выберите место получения"
                 value={pickupLocation}
                 onChange={(e) => setPickupLocation(e.target.value)}
-                className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
               />
             </CardContent>
           </Card>
 
           {/* QR Code Section */}
           <Card className="border border-gray-200 bg-gray-50">
-            <CardContent className="p-8">
+            <CardContent className="p-6 sm:p-8">
               <div className="text-center">
                 {!showQR ? (
-                  <div className="space-y-6">
-                    <div className="w-32 h-32 mx-auto bg-gray-200 rounded-xl flex items-center justify-center">
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="w-4 h-4 bg-gray-400 rounded-sm"></div>
-                        <div className="w-4 h-4 bg-gray-400 rounded-sm"></div>
-                        <div className="w-4 h-4 bg-gray-400 rounded-sm"></div>
-                        <div className="w-4 h-4 bg-gray-400 rounded-sm"></div>
+                  <div className="space-y-4 sm:space-y-6">
+                    <div className="w-24 h-24 sm:w-32 sm:h-32 mx-auto bg-gray-200 rounded-xl flex items-center justify-center">
+                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                        <div className="w-3 h-3 sm:w-4 sm:h-4 bg-gray-400 rounded-sm"></div>
+                        <div className="w-3 h-3 sm:w-4 sm:h-4 bg-gray-400 rounded-sm"></div>
+                        <div className="w-3 h-3 sm:w-4 sm:h-4 bg-gray-400 rounded-sm"></div>
+                        <div className="w-3 h-3 sm:w-4 sm:h-4 bg-gray-400 rounded-sm"></div>
                       </div>
                     </div>
                     <div>
-                      <p className="text-gray-600 [font-family:'Inter',sans-serif] mb-6">
+                      <p className="text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif] mb-4 sm:mb-6">
                         Заполните все поля выше<br />
                         для активации сканера
                       </p>
                       <Button
                         onClick={handleActivateQR}
                         disabled={!orderDate || !pickupLocation || !matchingOrder}
-                        className="bg-gray-500 hover:bg-gray-600 text-white px-8 py-3 rounded-lg [font-family:'Inter',sans-serif] disabled:opacity-50"
+                        className="bg-gray-500 hover:bg-gray-600 text-white px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base [font-family:'Inter',sans-serif] disabled:opacity-50"
                       >
-                        <QrCode className="w-5 h-5 mr-2" />
+                        <QrCode className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
                         Активировать сканер QR-кода
                       </Button>
                       {orderDate && pickupLocation && !matchingOrder && (
-                        <p className="text-red-600 text-sm mt-2 [font-family:'Inter',sans-serif]">
+                        <p className="text-red-600 text-xs sm:text-sm mt-2 [font-family:'Inter',sans-serif]">
                           Заказ не найден для выбранной даты и места
                         </p>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-6">
-                    <div className="w-80 h-80 mx-auto bg-white rounded-xl flex items-center justify-center p-6">
+                  <div className="space-y-4 sm:space-y-6">
+                    <div className="w-64 h-64 sm:w-80 sm:h-80 mx-auto bg-white rounded-xl flex items-center justify-center p-4 sm:p-6">
                       {qrCodeUrl ? (
                         <img 
                           src={qrCodeUrl} 
@@ -219,16 +232,16 @@ export const PickupOrder = (): JSX.Element => {
                       )}
                     </div>
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
+                      <h3 className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
                         QR-код активирован
                       </h3>
-                      <p className="text-gray-600 [font-family:'Inter',sans-serif] mb-6">
+                      <p className="text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif] mb-4 sm:mb-6">
                         Покажите этот QR-код сотруднику для получения заказа
                       </p>
-                      <div className="space-y-3 text-sm [font-family:'Inter',sans-serif]">
+                      <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm [font-family:'Inter',sans-serif]">
                         <div className="flex justify-between">
                           <span className="text-gray-600">Номер заказа:</span>
-                          <span className="text-gray-900 font-bold text-lg">#{matchingOrder?.id}</span>
+                          <span className="text-gray-900 font-bold text-base sm:text-lg">#{matchingOrder?.id}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-gray-600">Дата:</span>
@@ -236,9 +249,9 @@ export const PickupOrder = (): JSX.Element => {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-gray-600">Место получения:</span>
-                          <span className="text-gray-900">{pickupLocation}</span>
+                          <span className="text-gray-900 text-right">{pickupLocation}</span>
                         </div>
-                        <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                        <div className="mt-3 sm:mt-4 p-2.5 sm:p-3 bg-blue-50 rounded-lg">
                           <p className="text-xs text-blue-600">
                             QR код содержит: {matchingOrder?.id}
                           </p>
@@ -256,7 +269,7 @@ export const PickupOrder = (): JSX.Element => {
               <Button
                 variant="outline"
                 onClick={() => setShowQR(false)}
-                className="px-6 py-3 [font-family:'Inter',sans-serif]"
+                className="px-5 sm:px-6 py-2.5 sm:py-3 text-sm sm:text-base [font-family:'Inter',sans-serif]"
               >
                 Деактивировать QR-код
               </Button>
