@@ -129,6 +129,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteOrganization(id: number): Promise<void> {
+    // Сначала находим всех пользователей организации
+    const orgUsers = await db.select().from(users).where(eq(users.organizationId, id));
+    
+    // Удаляем каждого пользователя вместе с его заказами
+    for (const user of orgUsers) {
+      await this.deleteUserWithOrders(user.id);
+    }
+    
+    // Теперь можно безопасно удалить организацию
     await db.delete(organizations).where(eq(organizations.id, id));
   }
 
