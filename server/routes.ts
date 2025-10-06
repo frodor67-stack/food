@@ -48,7 +48,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ 
         message: "Успешный вход", 
-        user: { id: user.id, username: user.username, role: user.role } 
+        user: { 
+          id: user.id, 
+          username: user.username, 
+          role: user.role,
+          organizationId: user.organizationId,
+          fullName: user.fullName,
+          employeeId: user.employeeId
+        } 
       });
     } catch (error) {
       res.status(500).json({ message: "Внутренняя ошибка сервера" });

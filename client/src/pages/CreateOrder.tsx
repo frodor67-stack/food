@@ -54,7 +54,7 @@ export const CreateOrder = (): JSX.Element => {
 
   // Получаем данные организации пользователя
   const { data: organization } = useQuery<Organization>({
-    queryKey: ['/api/organizations', user?.organizationId],
+    queryKey: [`/api/organizations/${user?.organizationId}`],
     enabled: !!user?.organizationId,
   });
 
