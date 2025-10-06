@@ -57,15 +57,11 @@ export const PickupOrder = (): JSX.Element => {
       QRCode.toDataURL(qrData, {
         errorCorrectionLevel: 'H',  // Высокий уровень коррекции ошибок (30%)
         type: 'image/png',
-        quality: 1,
         width: 512,  // Большой размер для четкости
         margin: 4,   // Стандартный margin (quiet zone)
         color: {
           dark: '#000000',
           light: '#FFFFFF'
-        },
-        rendererOpts: {
-          quality: 1
         }
       }).then(url => {
         setQrCodeUrl(url);

@@ -294,14 +294,14 @@ export const AdminUsers = (): JSX.Element => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar */}
-      <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
-        <div className="p-6">
-          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
+      {/* Sidebar - Desktop */}
+      <div className="hidden md:flex md:w-64 bg-white border-r border-gray-200 flex-col">
+        <div className="p-4 lg:p-6">
+          <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
         </div>
         
-        <nav className="flex-1 px-4 space-y-2">
+        <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
           {menuItems.map((item) => {
             const isActive = currentPage === item.id;
             const Icon = item.icon;
@@ -310,37 +310,69 @@ export const AdminUsers = (): JSX.Element => {
               <Link
                 key={item.id}
                 href={item.href}
-                className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
                   isActive 
                     ? 'bg-blue-600 text-white' 
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
                 <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-200">
+        <div className="p-3 lg:p-4 border-t border-gray-200">
           <Button
             variant="ghost"
             size="sm"
             onClick={logout}
-            className="w-full justify-start text-gray-600 hover:text-gray-900"
+            className="w-full justify-start text-xs lg:text-sm text-gray-600 hover:text-gray-900"
           >
-            <LogOut className="w-4 h-4 mr-2" />
+            <LogOut className="w-3 h-3 lg:w-4 lg:h-4 mr-2" />
             Выйти
           </Button>
         </div>
       </div>
 
+      {/* Mobile Navigation */}
+      <div className="md:hidden bg-white border-b border-gray-200">
+        <div className="flex items-center justify-between p-4">
+          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+          <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
+            <LogOut className="w-4 h-4 mr-1" />
+            Выйти
+          </Button>
+        </div>
+        <nav className="flex overflow-x-auto pb-2 px-4 space-x-2">
+          {menuItems.map((item) => {
+            const isActive = currentPage === item.id;
+            const Icon = item.icon;
+            
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                  isActive 
+                    ? 'bg-blue-600 text-white' 
+                    : 'text-gray-600 bg-gray-100'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
-        <main className="flex-1 p-8">
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="mb-6 sm:mb-8">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
               Пользователи
             </h1>
           </div>
@@ -487,21 +519,21 @@ export const AdminUsers = (): JSX.Element => {
 
           {/* Users List */}
           <Card className="border border-gray-200">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-lg font-semibold text-gray-900">Список пользователей</h2>
-                <div className="flex items-center space-x-4">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-3">
+                <h2 className="text-base sm:text-lg font-semibold text-gray-900">Список пользователей</h2>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                     <Input
-                      placeholder="Поиск пользователей..."
+                      placeholder="Поиск..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 w-64"
+                      className="pl-10 w-full sm:w-48 lg:w-64 text-sm"
                     />
                   </div>
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
-                    <SelectTrigger className="w-40">
+                    <SelectTrigger className="w-full sm:w-32 lg:w-40 text-sm">
                       <SelectValue placeholder="Статус" />
                     </SelectTrigger>
                     <SelectContent>
@@ -513,7 +545,8 @@ export const AdminUsers = (): JSX.Element => {
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200">
@@ -590,6 +623,65 @@ export const AdminUsers = (): JSX.Element => {
                     )}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Card View */}
+              <div className="md:hidden space-y-3">
+                {isLoading ? (
+                  <div className="py-8 text-center text-sm text-gray-500">
+                    Загрузка пользователей...
+                  </div>
+                ) : filteredUsers.length === 0 ? (
+                  <div className="py-8 text-center text-sm text-gray-500">
+                    Пользователи не найдены
+                  </div>
+                ) : (
+                  filteredUsers.map((user) => {
+                    const org = (organizations as Organization[]).find(o => o.id === user.organizationId);
+                    return (
+                      <div key={user.id} className="p-4 bg-gray-50 rounded-lg space-y-3">
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <p className="text-sm font-semibold text-gray-900">{user.fullName || '-'}</p>
+                            <p className="text-xs text-gray-600 mt-1">{org?.name || '-'}</p>
+                          </div>
+                          <Badge className="bg-green-100 text-green-800 text-xs">Активен</Badge>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div>
+                            <span className="text-gray-600">Табельный №:</span>
+                            <span className="ml-1 text-gray-900">{user.employeeId || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-600">Email:</span>
+                            <span className="ml-1 text-gray-900 truncate block">{user.email || '-'}</span>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 pt-2">
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="flex-1 text-xs text-blue-600 border-blue-200"
+                            onClick={() => handleEditUser(user)}
+                          >
+                            <Edit className="w-3 h-3 mr-1" />
+                            Редактировать
+                          </Button>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="flex-1 text-xs text-red-600 border-red-200"
+                            onClick={() => handleDeleteUser(user.id)}
+                            disabled={deleteUserMutation.isPending}
+                          >
+                            <Trash2 className="w-3 h-3 mr-1" />
+                            Удалить
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </CardContent>
           </Card>
