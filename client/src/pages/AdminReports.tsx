@@ -98,14 +98,14 @@ export const AdminReports = (): JSX.Element => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      {/* Sidebar */}
-      <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
-        <div className="p-6">
-          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
+      {/* Sidebar - Desktop */}
+      <div className="hidden md:flex md:w-64 bg-white border-r border-gray-200 flex-col">
+        <div className="p-4 lg:p-6">
+          <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
         </div>
         
-        <nav className="flex-1 px-4 space-y-2">
+        <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
           {menuItems.map((item) => {
             const isActive = currentPage === item.id;
             const Icon = item.icon;
@@ -114,37 +114,69 @@ export const AdminReports = (): JSX.Element => {
               <Link
                 key={item.id}
                 href={item.href}
-                className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
                   isActive 
                     ? 'bg-blue-600 text-white' 
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
                 <span>{item.label}</span>
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-200">
+        <div className="p-3 lg:p-4 border-t border-gray-200">
           <Button
             variant="ghost"
             size="sm"
             onClick={logout}
-            className="w-full justify-start text-gray-600 hover:text-gray-900"
+            className="w-full justify-start text-xs lg:text-sm text-gray-600 hover:text-gray-900"
           >
-            <LogOut className="w-4 h-4 mr-2" />
+            <LogOut className="w-3 h-3 lg:w-4 lg:h-4 mr-2" />
             Выйти
           </Button>
         </div>
       </div>
 
+      {/* Mobile Navigation */}
+      <div className="md:hidden bg-white border-b border-gray-200">
+        <div className="flex items-center justify-between p-4">
+          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+          <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
+            <LogOut className="w-4 h-4 mr-1" />
+            Выйти
+          </Button>
+        </div>
+        <nav className="flex overflow-x-auto pb-2 px-4 space-x-2">
+          {menuItems.map((item) => {
+            const isActive = currentPage === item.id;
+            const Icon = item.icon;
+            
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                  isActive 
+                    ? 'bg-blue-600 text-white' 
+                    : 'text-gray-600 bg-gray-100'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
-        <main className="flex-1 p-8">
-          <div className="mb-8">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="mb-6 sm:mb-8">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
               Отчеты
             </h1>
             <p className="text-gray-600">
