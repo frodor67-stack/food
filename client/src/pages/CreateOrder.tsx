@@ -202,12 +202,9 @@ export const CreateOrder = (): JSX.Element => {
                           <IconComponent className="w-6 h-6" />
                         </div>
                         <div>
-                          <h3 className="font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-1">
+                          <h3 className="font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
                             {meal.name}
                           </h3>
-                          <p className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
-                            {meal.time}
-                          </p>
                         </div>
                       </div>
                     </button>
