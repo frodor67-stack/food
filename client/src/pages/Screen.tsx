@@ -339,37 +339,37 @@ export const Screen = (): JSX.Element => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50">
-      <Card className="w-[448px] border-0 shadow-none">
+    <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
+      <Card className="w-full max-w-md border-0 shadow-none">
         <CardContent className="p-0">
-          <div className="flex flex-col items-center space-y-6">
+          <div className="flex flex-col items-center space-y-4 sm:space-y-6">
             {/* Logo */}
-            <div className="flex items-center justify-center w-20 h-20 bg-blue-600 rounded-full mt-6">
+            <div className="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-blue-600 rounded-full mt-4 sm:mt-6">
               <img
-                className="w-[21px] h-6"
+                className="w-[18px] h-5 sm:w-[21px] sm:h-6"
                 alt="Frame"
                 src="/figmaAssets/frame.svg"
               />
             </div>
 
             {/* Headings */}
-            <div className="text-center space-y-2">
-              <h1 className="font-bold text-3xl text-gray-900 [font-family:'Inter',sans-serif] tracking-[0]">
+            <div className="text-center space-y-1 sm:space-y-2">
+              <h1 className="font-bold text-2xl sm:text-3xl text-gray-900 [font-family:'Inter',sans-serif] tracking-[0]">
                 Вход в систему
               </h1>
-              <p className="font-normal text-base text-gray-600 [font-family:'Inter',sans-serif] tracking-[0]">
+              <p className="font-normal text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif] tracking-[0]">
                 {isAdminMode ? "Панель администратора" : "Система заказа питания"}
               </p>
             </div>
 
             {/* Organization Selection */}
-            <div className="w-full space-y-4">
+            <div className="w-full space-y-3 sm:space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="organization" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                <Label htmlFor="organization" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                   Организация
                 </Label>
                 <Select value={selectedOrganization} onValueChange={handleOrganizationChange}>
-                  <SelectTrigger className="w-full h-12 text-base [font-family:'Inter',sans-serif]">
+                  <SelectTrigger className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]">
                     <SelectValue placeholder="Выберите организацию или оставьте пустым для входа администратора" />
                   </SelectTrigger>
                   <SelectContent>
@@ -387,16 +387,16 @@ export const Screen = (): JSX.Element => {
             {/* Forms */}
             {isAdminMode ? (
               // Admin Form
-              <form onSubmit={adminForm.handleSubmit(onAdminSubmit)} className="w-full space-y-6">
+              <form onSubmit={adminForm.handleSubmit(onAdminSubmit)} className="w-full space-y-4 sm:space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="username" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  <Label htmlFor="username" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                     Имя пользователя
                   </Label>
                   <Input
                     id="username"
                     type="text"
                     placeholder="Введите имя пользователя администратора"
-                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...adminForm.register("username")}
                   />
                   {adminForm.formState.errors.username && (
@@ -405,14 +405,14 @@ export const Screen = (): JSX.Element => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="admin-password" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  <Label htmlFor="admin-password" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                     Пароль
                   </Label>
                   <Input
                     id="admin-password"
                     type="password"
                     placeholder="Введите пароль"
-                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...adminForm.register("password")}
                   />
                   {adminForm.formState.errors.password && (
@@ -422,7 +422,7 @@ export const Screen = (): JSX.Element => {
 
                 <Button
                   type="submit"
-                  className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium [font-family:'Inter',sans-serif]"
+                  className="w-full h-11 sm:h-12 bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
                   disabled={adminLoginMutation.isPending}
                 >
                   {adminLoginMutation.isPending ? "Вход..." : "Войти как администратор"}
@@ -430,8 +430,8 @@ export const Screen = (): JSX.Element => {
               </form>
             ) : showPasswordSetup ? (
               // Password Setup Form
-              <form onSubmit={passwordSetupForm.handleSubmit(onPasswordSetup)} className="w-full space-y-6">
-                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <form onSubmit={passwordSetupForm.handleSubmit(onPasswordSetup)} className="w-full space-y-4 sm:space-y-6">
+                <div className="p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
                   <p className="text-blue-800 text-sm font-medium">
                     Пользователь: {checkedEmployee?.fullName}
                   </p>
@@ -441,14 +441,14 @@ export const Screen = (): JSX.Element => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="newPassword" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  <Label htmlFor="newPassword" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                     Новый пароль
                   </Label>
                   <Input
                     id="newPassword"
                     type="password"
                     placeholder="Минимум 6 символов"
-                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...passwordSetupForm.register("newPassword")}
                   />
                   {passwordSetupForm.formState.errors.newPassword && (
@@ -457,14 +457,14 @@ export const Screen = (): JSX.Element => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  <Label htmlFor="confirmPassword" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                     Подтвердите пароль
                   </Label>
                   <Input
                     id="confirmPassword"
                     type="password"
                     placeholder="Повторите пароль"
-                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...passwordSetupForm.register("confirmPassword")}
                   />
                   {passwordSetupForm.formState.errors.confirmPassword && (
@@ -472,11 +472,11 @@ export const Screen = (): JSX.Element => {
                   )}
                 </div>
 
-                <div className="flex space-x-3">
+                <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
                   <Button
                     type="button"
                     variant="outline"
-                    className="flex-1 h-12 text-base [font-family:'Inter',sans-serif]"
+                    className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     onClick={() => {
                       setShowPasswordSetup(false);
                       setCheckedEmployee(null);
@@ -487,7 +487,7 @@ export const Screen = (): JSX.Element => {
                   </Button>
                   <Button
                     type="submit"
-                    className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 text-white text-base font-medium [font-family:'Inter',sans-serif]"
+                    className="w-full sm:flex-1 h-11 sm:h-12 bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
                     disabled={setPasswordMutation.isPending}
                   >
                     {setPasswordMutation.isPending ? "Установка..." : "Установить пароль"}
@@ -496,8 +496,8 @@ export const Screen = (): JSX.Element => {
               </form>
             ) : !selectedOrganization ? (
               // Employee ID Check Form (shown when no organization selected)
-              <form onSubmit={employeeCheckForm.handleSubmit(onEmployeeCheck)} className="w-full space-y-6">
-                <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+              <form onSubmit={employeeCheckForm.handleSubmit(onEmployeeCheck)} className="w-full space-y-4 sm:space-y-6">
+                <div className="p-3 sm:p-4 bg-green-50 border border-green-200 rounded-lg">
                   <p className="text-green-800 text-sm font-medium">
                     Новый пользователь?
                   </p>
@@ -507,11 +507,11 @@ export const Screen = (): JSX.Element => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="check-organization" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  <Label htmlFor="check-organization" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                     Организация
                   </Label>
                   <Select value={employeeCheckForm.watch("organizationId") || ""} onValueChange={(value) => employeeCheckForm.setValue("organizationId", value)}>
-                    <SelectTrigger className="w-full h-12 text-base [font-family:'Inter',sans-serif]">
+                    <SelectTrigger className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]">
                       <SelectValue placeholder="Выберите вашу организацию" />
                     </SelectTrigger>
                     <SelectContent>
@@ -528,14 +528,14 @@ export const Screen = (): JSX.Element => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="check-employeeId" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  <Label htmlFor="check-employeeId" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                     Табельный номер
                   </Label>
                   <Input
                     id="check-employeeId"
                     type="text"
                     placeholder="Введите ваш табельный номер"
-                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...employeeCheckForm.register("employeeId")}
                   />
                   {employeeCheckForm.formState.errors.employeeId && (
@@ -545,7 +545,7 @@ export const Screen = (): JSX.Element => {
 
                 <Button
                   type="submit"
-                  className="w-full h-12 bg-green-600 hover:bg-green-700 text-white text-base font-medium [font-family:'Inter',sans-serif]"
+                  className="w-full h-11 sm:h-12 bg-green-600 hover:bg-green-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
                   disabled={checkEmployeeMutation.isPending}
                 >
                   {checkEmployeeMutation.isPending ? "Проверка..." : "Проверить табельный номер"}
@@ -566,16 +566,16 @@ export const Screen = (): JSX.Element => {
               </form>
             ) : (
               // Employee Login Form
-              <form onSubmit={employeeForm.handleSubmit(onEmployeeSubmit)} className="w-full space-y-6">
+              <form onSubmit={employeeForm.handleSubmit(onEmployeeSubmit)} className="w-full space-y-4 sm:space-y-6">
                 <div className="space-y-2">
-                  <Label htmlFor="employeeId" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  <Label htmlFor="employeeId" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                     Табельный номер
                   </Label>
                   <Input
                     id="employeeId"
                     type="text"
                     placeholder="Введите табельный номер"
-                    className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                    className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...employeeForm.register("employeeId")}
                   />
                   {employeeForm.formState.errors.employeeId && (
@@ -586,14 +586,14 @@ export const Screen = (): JSX.Element => {
                 {/* Показывать поле пароля только если пользователь существует и пароль установлен */}
                 {userStatus?.exists && !userStatus?.needsPasswordSetup && (
                   <div className="space-y-2">
-                    <Label htmlFor="employee-password" className="text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                    <Label htmlFor="employee-password" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                       Пароль
                     </Label>
                     <Input
                       id="employee-password"
                       type="password"
                       placeholder="Введите пароль"
-                      className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
+                      className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                       {...employeeForm.register("password")}
                     />
                     {employeeForm.formState.errors.password && (
@@ -630,7 +630,7 @@ export const Screen = (): JSX.Element => {
 
                 <Button
                   type="submit"
-                  className={`w-full h-12 text-white text-base font-medium [font-family:'Inter',sans-serif] ${
+                  className={`w-full h-11 sm:h-12 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif] ${
                     userStatus?.exists 
                       ? userStatus?.needsPasswordSetup 
                         ? "bg-orange-600 hover:bg-orange-700" 
