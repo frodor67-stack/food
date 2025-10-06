@@ -307,6 +307,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const order = await storage.createOrder({
         userId,
+        mealType,
+        location,
+        date,
         status: "pending",
         totalAmount: "0",
         deliveryTime: new Date(date),
@@ -315,6 +318,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ message: "Заказ создан", orderId: order.id });
     } catch (error) {
+      console.error("Order creation error:", error);
       res.status(500).json({ message: "Ошибка создания заказа" });
     }
   });
