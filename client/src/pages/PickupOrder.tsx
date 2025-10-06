@@ -44,19 +44,14 @@ export const PickupOrder = (): JSX.Element => {
   // Генерируем QR код когда есть matching order и QR активирован
   React.useEffect(() => {
     if (showQR && matchingOrder) {
-      const qrData = JSON.stringify({
-        orderId: matchingOrder.id,
-        userId: matchingOrder.userId,
-        mealType: matchingOrder.mealType,
-        location: matchingOrder.location,
-        date: matchingOrder.date
-      });
+      // Простые данные - только ID заказа
+      const qrData = `${matchingOrder.id}`;
       
       QRCode.toDataURL(qrData, {
-        errorCorrectionLevel: 'H',
+        errorCorrectionLevel: 'M',
         type: 'image/png',
-        width: 300,
-        margin: 2,
+        width: 400,
+        margin: 4,
         color: {
           dark: '#000000',
           light: '#FFFFFF'
@@ -221,12 +216,21 @@ export const PickupOrder = (): JSX.Element => {
                       </p>
                       <div className="space-y-3 text-sm [font-family:'Inter',sans-serif]">
                         <div className="flex justify-between">
+                          <span className="text-gray-600">Номер заказа:</span>
+                          <span className="text-gray-900 font-bold text-lg">#{matchingOrder?.id}</span>
+                        </div>
+                        <div className="flex justify-between">
                           <span className="text-gray-600">Дата:</span>
                           <span className="text-gray-900">{orderDate}</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-gray-600">Место получения:</span>
                           <span className="text-gray-900">{pickupLocation}</span>
+                        </div>
+                        <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                          <p className="text-xs text-blue-600">
+                            QR код содержит: {matchingOrder?.id}
+                          </p>
                         </div>
                       </div>
                     </div>
