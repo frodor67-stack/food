@@ -1,17 +1,20 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, MapPin, Clock, Sun, Utensils, Moon, Star } from "lucide-react";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar, MapPin, Sun, Utensils, Moon, Star, CalendarIcon } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import type { Organization } from "@shared/schema";
+import { format } from "date-fns";
+import { ru } from "date-fns/locale";
+import { cn } from "@/lib/utils";
 
 const mealTypes = [
   {
@@ -50,7 +53,7 @@ export const CreateOrder = (): JSX.Element => {
   const { user, logout } = useAuth();
   const [selectedMealType, setSelectedMealType] = React.useState<string>("");
   const [selectedLocation, setSelectedLocation] = React.useState<string>("");
-  const [selectedDate, setSelectedDate] = React.useState<string>("");
+  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
 
   // Получаем данные организации пользователя
   const { data: organization } = useQuery<Organization>({
@@ -81,13 +84,14 @@ export const CreateOrder = (): JSX.Element => {
   });
 
   const handleSubmit = () => {
-    if (canSubmit) {
+    if (canSubmit && selectedDate) {
+      const formattedDate = format(selectedDate, 'yyyy-MM-dd');
       createOrderMutation.mutate({
         userId: user?.id,
         mealType: selectedMealType,
         location: selectedLocation,
-        date: selectedDate,
-        notes: `Заказ ${mealTypes.find(m => m.id === selectedMealType)?.name} на ${selectedDate}`
+        date: formattedDate,
+        notes: `Заказ ${mealTypes.find(m => m.id === selectedMealType)?.name} на ${format(selectedDate, 'dd.MM.yyyy', { locale: ru })}`
       });
     }
   };
@@ -223,13 +227,34 @@ export const CreateOrder = (): JSX.Element => {
                   Дата заказа
                 </Label>
               </div>
-              <Input
-                type="date"
-                placeholder="mm/dd/yyyy"
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full h-12 text-base [font-family:'Inter',sans-serif]"
-              />
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-full h-12 justify-start text-left font-normal text-base [font-family:'Inter',sans-serif]",
+                      !selectedDate && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {selectedDate ? (
+                      format(selectedDate, 'dd MMMM yyyy', { locale: ru })
+                    ) : (
+                      <span>Выберите дату</span>
+                    )}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <CalendarComponent
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={setSelectedDate}
+                    defaultMonth={selectedDate}
+                    locale={ru}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
             </CardContent>
           </Card>
 
@@ -255,7 +280,7 @@ export const CreateOrder = (): JSX.Element => {
                 <div className="flex justify-between">
                   <span className="text-gray-600">Дата:</span>
                   <span className="text-gray-900">
-                    {selectedDate || "Не выбрано"}
+                    {selectedDate ? format(selectedDate, 'dd.MM.yyyy', { locale: ru }) : "Не выбрано"}
                   </span>
                 </div>
               </div>
