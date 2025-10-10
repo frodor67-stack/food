@@ -32,6 +32,7 @@ export const users = pgTable("users", {
   employeeId: text("employee_id"),
   fullName: text("full_name"),
   email: text("email"),
+  qrCode: text("qr_code"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
