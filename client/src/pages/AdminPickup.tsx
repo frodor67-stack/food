@@ -100,7 +100,7 @@ export const AdminPickup = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
@@ -144,7 +144,7 @@ export const AdminPickup = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 bg-gray-100'
                 }`}
               >
@@ -172,7 +172,7 @@ export const AdminPickup = (): JSX.Element => {
             <Card className="border border-gray-200">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-2 mb-6">
-                  <div className="w-6 h-6 bg-blue-600 rounded flex items-center justify-center">
+                  <div className="w-6 h-6 bg-red-600 rounded flex items-center justify-center">
                     <Settings className="w-4 h-4 text-white" />
                   </div>
                   <h2 className="text-lg font-semibold text-gray-900">Настройка места выдачи</h2>
@@ -222,12 +222,12 @@ export const AdminPickup = (): JSX.Element => {
                   </div>
 
                   {/* Info Block */}
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
                     <div className="flex items-start space-x-3">
-                      <Info className="w-5 h-5 text-blue-600 mt-0.5" />
+                      <Info className="w-5 h-5 text-red-600 mt-0.5" />
                       <div>
-                        <h3 className="text-sm font-medium text-blue-900 mb-1">Информация</h3>
-                        <p className="text-sm text-blue-700">
+                        <h3 className="text-sm font-medium text-red-900 mb-1">Информация</h3>
+                        <p className="text-sm text-red-700">
                           QR-код будет автоматически сгенерирован после выбора 
                           организации и места выдачи. Код содержит уникальный 
                           идентификатор точки выдачи.
@@ -238,7 +238,7 @@ export const AdminPickup = (): JSX.Element => {
 
                   <Button
                     type="submit"
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    className="w-full bg-red-600 hover:bg-red-700 text-white"
                     disabled={form.formState.isSubmitting}
                   >
                     <QrCode className="w-4 h-4 mr-2" />

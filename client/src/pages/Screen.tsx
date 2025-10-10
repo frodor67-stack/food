@@ -344,7 +344,7 @@ export const Screen = (): JSX.Element => {
         <CardContent className="p-0">
           <div className="flex flex-col items-center space-y-4 sm:space-y-6">
             {/* Logo */}
-            <div className="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-blue-600 rounded-full mt-4 sm:mt-6">
+            <div className="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-red-600 rounded-full mt-4 sm:mt-6">
               <img
                 className="w-[18px] h-5 sm:w-[21px] sm:h-6"
                 alt="Frame"
@@ -422,7 +422,7 @@ export const Screen = (): JSX.Element => {
 
                 <Button
                   type="submit"
-                  className="w-full h-11 sm:h-12 bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
+                  className="w-full h-11 sm:h-12 bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
                   disabled={adminLoginMutation.isPending}
                 >
                   {adminLoginMutation.isPending ? "Вход..." : "Войти как администратор"}
@@ -431,11 +431,11 @@ export const Screen = (): JSX.Element => {
             ) : showPasswordSetup ? (
               // Password Setup Form
               <form onSubmit={passwordSetupForm.handleSubmit(onPasswordSetup)} className="w-full space-y-4 sm:space-y-6">
-                <div className="p-3 sm:p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                  <p className="text-blue-800 text-sm font-medium">
+                <div className="p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg">
+                  <p className="text-red-800 text-sm font-medium">
                     Пользователь: {checkedEmployee?.fullName}
                   </p>
-                  <p className="text-blue-600 text-xs mt-1">
+                  <p className="text-red-600 text-xs mt-1">
                     Установите новый пароль для входа в систему
                   </p>
                 </div>
@@ -487,7 +487,7 @@ export const Screen = (): JSX.Element => {
                   </Button>
                   <Button
                     type="submit"
-                    className="w-full sm:flex-1 h-11 sm:h-12 bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
+                    className="w-full sm:flex-1 h-11 sm:h-12 bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
                     disabled={setPasswordMutation.isPending}
                   >
                     {setPasswordMutation.isPending ? "Установка..." : "Установить пароль"}
@@ -556,7 +556,7 @@ export const Screen = (): JSX.Element => {
                     Уже зарегистрированы?{" "}
                     <button
                       type="button"
-                      className="text-blue-600 hover:text-blue-700 font-medium"
+                      className="text-red-600 hover:text-red-700 font-medium"
                       onClick={() => setSelectedOrganization("existing")}
                     >
                       Войти в систему
@@ -609,14 +609,14 @@ export const Screen = (): JSX.Element => {
                       ? userStatus.needsPasswordSetup 
                         ? "bg-orange-50 border-orange-200" 
                         : "bg-green-50 border-green-200"
-                      : "bg-blue-50 border-blue-200"
+                      : "bg-red-50 border-red-200"
                   }`}>
                     <p className={`text-sm font-medium ${
                       userStatus.exists 
                         ? userStatus.needsPasswordSetup 
                           ? "text-orange-800" 
                           : "text-green-800"
-                        : "text-blue-800"
+                        : "text-red-800"
                     }`}>
                       {userStatus.exists 
                         ? userStatus.needsPasswordSetup 
@@ -635,7 +635,7 @@ export const Screen = (): JSX.Element => {
                       ? userStatus?.needsPasswordSetup 
                         ? "bg-orange-600 hover:bg-orange-700" 
                         : "bg-green-600 hover:bg-green-700"
-                      : "bg-blue-600 hover:bg-blue-700"
+                      : "bg-red-600 hover:bg-red-700"
                   }`}
                   disabled={employeeLoginMutation.isPending || registerMutation.isPending}
                 >

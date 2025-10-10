@@ -84,7 +84,7 @@ export const PickupOrder = (): JSX.Element => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16">
             <div className="flex items-center space-x-2 sm:space-x-4">
-              <div className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 bg-blue-600 rounded-lg">
+              <div className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 bg-red-600 rounded-lg">
                 <img
                   className="w-3.5 h-4 sm:w-4 sm:h-5"
                   alt="Logo"
@@ -101,7 +101,7 @@ export const PickupOrder = (): JSX.Element => {
               <Link href="/my-orders" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
                 Мои заказы
               </Link>
-              <Link href="/pickup" className="text-blue-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-4">
+              <Link href="/pickup" className="text-red-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-4">
                 Получение заказа
               </Link>
             </nav>
@@ -124,7 +124,7 @@ export const PickupOrder = (): JSX.Element => {
             <Link href="/my-orders" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
               Мои заказы
             </Link>
-            <Link href="/pickup" className="text-blue-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-2 whitespace-nowrap">
+            <Link href="/pickup" className="text-red-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-2 whitespace-nowrap">
               Получение заказа
             </Link>
           </nav>
@@ -147,7 +147,7 @@ export const PickupOrder = (): JSX.Element => {
           <Card className="border border-gray-200">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-2 mb-3 sm:mb-4">
-                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 <Label className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                   Дата заказа
                 </Label>
@@ -166,7 +166,7 @@ export const PickupOrder = (): JSX.Element => {
           <Card className="border border-gray-200">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-2 mb-3 sm:mb-4">
-                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 <Label className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                   Место получения
                 </Label>
@@ -224,7 +224,7 @@ export const PickupOrder = (): JSX.Element => {
                           className="w-full h-full object-contain"
                         />
                       ) : (
-                        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                        <Loader2 className="w-8 h-8 animate-spin text-red-600" />
                       )}
                     </div>
                     <div>
@@ -247,8 +247,8 @@ export const PickupOrder = (): JSX.Element => {
                           <span className="text-gray-600">Место получения:</span>
                           <span className="text-gray-900 text-right">{pickupLocation}</span>
                         </div>
-                        <div className="mt-3 sm:mt-4 p-2.5 sm:p-3 bg-blue-50 rounded-lg">
-                          <p className="text-xs text-blue-600">
+                        <div className="mt-3 sm:mt-4 p-2.5 sm:p-3 bg-red-50 rounded-lg">
+                          <p className="text-xs text-red-600">
                             QR код содержит: {matchingOrder?.id}
                           </p>
                         </div>

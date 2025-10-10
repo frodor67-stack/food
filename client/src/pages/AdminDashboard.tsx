@@ -58,7 +58,7 @@ export const AdminDashboard = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
@@ -99,8 +99,8 @@ export const AdminDashboard = (): JSX.Element => {
             <Card className="border border-gray-200">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <ShoppingCart className="w-6 h-6 text-blue-600" />
+                  <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                    <ShoppingCart className="w-6 h-6 text-red-600" />
                   </div>
                   <div>
                     <p className="text-sm font-medium text-gray-600">Всего заказов</p>
@@ -113,8 +113,8 @@ export const AdminDashboard = (): JSX.Element => {
             <Card className="border border-gray-200">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                  <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                    <div className="w-3 h-3 bg-red-500 rounded-full"></div>
                   </div>
                   <div>
                     <p className="text-sm font-medium text-gray-600">Подтверждено</p>

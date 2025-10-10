@@ -116,7 +116,7 @@ export const AdminReports = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
@@ -160,7 +160,7 @@ export const AdminReports = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 bg-gray-100'
                 }`}
               >
@@ -188,7 +188,7 @@ export const AdminReports = (): JSX.Element => {
           <Card className="border border-gray-200 mb-8">
             <CardContent className="p-6">
               <div className="flex items-center space-x-2 mb-6">
-                <div className="w-6 h-6 bg-blue-600 rounded flex items-center justify-center">
+                <div className="w-6 h-6 bg-red-600 rounded flex items-center justify-center">
                   <span className="text-white text-xs">▼</span>
                 </div>
                 <h2 className="text-lg font-semibold text-gray-900">Параметры отчета</h2>
@@ -311,7 +311,7 @@ export const AdminReports = (): JSX.Element => {
                   <Button 
                     type="button"
                     onClick={previewReport}
-                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    className="bg-red-600 hover:bg-red-700 text-white"
                   >
                     <Eye className="w-4 h-4 mr-2" />
                     Предварительный просмотр
@@ -326,7 +326,7 @@ export const AdminReports = (): JSX.Element => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center space-x-2">
-                  <div className="w-6 h-6 bg-blue-600 rounded flex items-center justify-center">
+                  <div className="w-6 h-6 bg-red-600 rounded flex items-center justify-center">
                     <Eye className="w-4 h-4 text-white" />
                   </div>
                   <h2 className="text-lg font-semibold text-gray-900">Предварительный просмотр отчета</h2>
@@ -363,7 +363,7 @@ export const AdminReports = (): JSX.Element => {
                 <p className="text-sm text-gray-600">Показано 3 из 156 записей</p>
                 <div className="flex items-center space-x-2">
                   <Button variant="outline" size="sm">Предыдущая</Button>
-                  <Button size="sm" className="bg-blue-600 text-white">1</Button>
+                  <Button size="sm" className="bg-red-600 text-white">1</Button>
                   <Button variant="outline" size="sm">2</Button>
                   <Button variant="outline" size="sm">3</Button>
                   <Button variant="outline" size="sm">Следующая</Button>

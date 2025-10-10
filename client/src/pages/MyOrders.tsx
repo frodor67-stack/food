@@ -42,7 +42,7 @@ const statusNames: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  confirmed: "bg-blue-100 text-blue-700",
+  confirmed: "bg-red-100 text-red-700",
   picked_up: "bg-green-100 text-green-700"
 };
 
@@ -104,7 +104,7 @@ export const MyOrders = (): JSX.Element => {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16">
             <div className="flex items-center space-x-2 sm:space-x-4">
-              <div className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 bg-blue-600 rounded-lg">
+              <div className="flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 bg-red-600 rounded-lg">
                 <img
                   className="w-3.5 h-4 sm:w-4 sm:h-5"
                   alt="Logo"
@@ -118,7 +118,7 @@ export const MyOrders = (): JSX.Element => {
               <Link href="/create-order" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
                 Создать заказ
               </Link>
-              <Link href="/my-orders" className="text-blue-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-4">
+              <Link href="/my-orders" className="text-red-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-4">
                 Мои заказы
               </Link>
               <Link href="/pickup" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
@@ -141,7 +141,7 @@ export const MyOrders = (): JSX.Element => {
             <Link href="/create-order" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
               Создать заказ
             </Link>
-            <Link href="/my-orders" className="text-blue-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-blue-600 pb-2 whitespace-nowrap">
+            <Link href="/my-orders" className="text-red-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-2 whitespace-nowrap">
               Мои заказы
             </Link>
             <Link href="/pickup" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
@@ -171,7 +171,7 @@ export const MyOrders = (): JSX.Element => {
             
             {isLoading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                <Loader2 className="w-8 h-8 animate-spin text-red-600" />
               </div>
             ) : orders.length === 0 ? (
               <div className="text-center py-12">
@@ -350,11 +350,11 @@ export const MyOrders = (): JSX.Element => {
                 )}
 
                 {/* Информация в QR коде */}
-                <div className="w-full p-3 sm:p-4 bg-blue-50 rounded-lg">
-                  <p className="text-xs sm:text-sm font-semibold text-blue-900 [font-family:'Inter',sans-serif] mb-2">
+                <div className="w-full p-3 sm:p-4 bg-red-50 rounded-lg">
+                  <p className="text-xs sm:text-sm font-semibold text-red-900 [font-family:'Inter',sans-serif] mb-2">
                     QR-код содержит:
                   </p>
-                  <div className="space-y-1 text-xs sm:text-sm text-blue-700 [font-family:'Inter',sans-serif]">
+                  <div className="space-y-1 text-xs sm:text-sm text-red-700 [font-family:'Inter',sans-serif]">
                     <p>• ФИО: {user?.fullName}</p>
                     <p>• Табельный номер: {user?.employeeId}</p>
                     <p>• Организация: {organization?.name}</p>

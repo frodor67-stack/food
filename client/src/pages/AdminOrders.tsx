@@ -67,7 +67,7 @@ export const AdminOrders = (): JSX.Element => {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'confirmed': return 'bg-blue-100 text-blue-700';
+      case 'confirmed': return 'bg-red-100 text-red-700';
       case 'picked_up': return 'bg-green-100 text-green-700';
       default: return 'bg-gray-100 text-gray-700';
     }
@@ -148,7 +148,7 @@ export const AdminOrders = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
@@ -192,7 +192,7 @@ export const AdminOrders = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 bg-gray-100'
                 }`}
               >
@@ -266,8 +266,8 @@ export const AdminOrders = (): JSX.Element => {
                     <p className="text-xs sm:text-sm font-medium text-gray-600">Всего заказов</p>
                     <p className="text-xl sm:text-2xl font-bold text-gray-900">{orders.length}</p>
                   </div>
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                    <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-red-600" />
                   </div>
                 </div>
               </CardContent>
@@ -454,7 +454,7 @@ export const AdminOrders = (): JSX.Element => {
                 <p className="text-xs sm:text-sm text-gray-600">Показано 3 из 1247 заказов</p>
                 <div className="flex items-center justify-center sm:justify-end space-x-1 sm:space-x-2">
                   <Button variant="outline" size="sm" className="text-xs">Пред.</Button>
-                  <Button size="sm" className="bg-blue-600 text-white text-xs">1</Button>
+                  <Button size="sm" className="bg-red-600 text-white text-xs">1</Button>
                   <Button variant="outline" size="sm" className="text-xs">2</Button>
                   <Button variant="outline" size="sm" className="text-xs">3</Button>
                   <Button variant="outline" size="sm" className="text-xs">След.</Button>

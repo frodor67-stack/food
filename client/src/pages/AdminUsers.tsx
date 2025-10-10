@@ -312,7 +312,7 @@ export const AdminUsers = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
@@ -356,7 +356,7 @@ export const AdminUsers = (): JSX.Element => {
                 href={item.href}
                 className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
                   isActive 
-                    ? 'bg-blue-600 text-white' 
+                    ? 'bg-red-600 text-white' 
                     : 'text-gray-600 bg-gray-100'
                 }`}
               >
@@ -475,7 +475,7 @@ export const AdminUsers = (): JSX.Element => {
 
                   <Button
                     type="submit"
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    className="w-full bg-red-600 hover:bg-red-700 text-white"
                     disabled={createUserMutation.isPending}
                   >
                     <Plus className="w-4 h-4 mr-2" />
@@ -601,7 +601,7 @@ export const AdminUsers = (): JSX.Element => {
                                 <Button 
                                   variant="ghost" 
                                   size="sm" 
-                                  className="text-blue-600 hover:text-blue-700"
+                                  className="text-red-600 hover:text-red-700"
                                   onClick={() => handleEditUser(user)}
                                 >
                                   <Edit className="w-4 h-4" />
@@ -661,7 +661,7 @@ export const AdminUsers = (): JSX.Element => {
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="flex-1 text-xs text-blue-600 border-blue-200"
+                            className="flex-1 text-xs text-red-600 border-red-200"
                             onClick={() => handleEditUser(user)}
                           >
                             <Edit className="w-3 h-3 mr-1" />
@@ -792,7 +792,7 @@ export const AdminUsers = (): JSX.Element => {
               </Button>
               <Button
                 type="submit"
-                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white"
                 disabled={updateUserMutation.isPending}
               >
                 {updateUserMutation.isPending ? "Сохранение..." : "Сохранить"}
@@ -820,9 +820,9 @@ export const AdminUsers = (): JSX.Element => {
                   <div className="text-red-800 font-medium">Ошибки</div>
                   <div className="text-2xl font-bold text-red-600">{uploadResults.errors}</div>
                 </div>
-                <div className="bg-blue-50 p-3 rounded-lg">
-                  <div className="text-blue-800 font-medium">Организаций создано</div>
-                  <div className="text-2xl font-bold text-blue-600">{uploadResults.organizations?.created || 0}</div>
+                <div className="bg-red-50 p-3 rounded-lg">
+                  <div className="text-red-800 font-medium">Организаций создано</div>
+                  <div className="text-2xl font-bold text-red-600">{uploadResults.organizations?.created || 0}</div>
                 </div>
               </div>
               
