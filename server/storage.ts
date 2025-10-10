@@ -5,7 +5,7 @@ import {
   type OrderItem, type InsertOrderItem
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -34,6 +34,9 @@ export interface IStorage {
   // Orders
   getUserOrders(userId: number): Promise<Order[]>;
   getAllOrders(): Promise<Order[]>;
+  getOrderById(orderId: number): Promise<Order | undefined>;
+  getOrdersByLocation(location: string, status?: string, date?: string): Promise<Order[]>;
+  getEmployeeOrdersForPickup(userId: number, location: string): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(orderId: number, status: string): Promise<Order>;
   addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
@@ -196,6 +199,43 @@ export class DatabaseStorage implements IStorage {
   async getAllOrders(): Promise<Order[]> {
     const allOrders = await db.select().from(orders);
     return allOrders;
+  }
+
+  async getOrderById(orderId: number): Promise<Order | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
+    return order || undefined;
+  }
+
+  async getOrdersByLocation(location: string, status?: string, date?: string): Promise<Order[]> {
+    const conditions = [eq(orders.location, location)];
+    
+    if (status) {
+      conditions.push(eq(orders.status, status));
+    }
+    
+    if (date) {
+      conditions.push(eq(orders.date, date));
+    }
+    
+    return await db
+      .select()
+      .from(orders)
+      .where(and(...conditions))
+      .orderBy(desc(orders.createdAt));
+  }
+
+  async getEmployeeOrdersForPickup(userId: number, location: string): Promise<Order[]> {
+    return await db
+      .select()
+      .from(orders)
+      .where(
+        and(
+          eq(orders.userId, userId),
+          eq(orders.location, location),
+          eq(orders.status, 'confirmed')
+        )
+      )
+      .orderBy(orders.date);
   }
 }
 

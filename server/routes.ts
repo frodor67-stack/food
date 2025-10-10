@@ -322,6 +322,132 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Вход в систему для операторов
+  app.post("/api/operator/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "Требуется имя пользователя и пароль" });
+      }
+
+      const user = await storage.getUserByUsername(username);
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: "Неверные учетные данные" });
+      }
+
+      // Проверяем, что это оператор
+      if (user.role !== 'operator') {
+        return res.status(401).json({ message: "Доступ только для операторов" });
+      }
+
+      // Получаем информацию об организации и месте выдачи
+      let pickupLocation = null;
+      if (user.organizationId && user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
+        const organization = await storage.getOrganizationById(user.organizationId);
+        if (organization && organization.locations && organization.locations[user.pickupLocationId]) {
+          pickupLocation = organization.locations[user.pickupLocationId];
+        }
+      }
+
+      res.json({ 
+        message: "Успешный вход оператора", 
+        user: { 
+          id: user.id, 
+          username: user.username, 
+          role: user.role,
+          organizationId: user.organizationId,
+          pickupLocationId: user.pickupLocationId,
+          pickupLocation: pickupLocation,
+          fullName: user.fullName
+        } 
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
+  // Получение заказов по точке выдачи для оператора
+  app.get("/api/operator/orders", async (req, res) => {
+    try {
+      const { location, status, date } = req.query;
+      
+      if (!location) {
+        return res.status(400).json({ message: "Требуется указать точку выдачи" });
+      }
+
+      const orders = await storage.getOrdersByLocation(
+        location as string,
+        status as string | undefined,
+        date as string | undefined
+      );
+
+      res.json(orders);
+    } catch (error) {
+      console.error("Error fetching operator orders:", error);
+      res.status(500).json({ message: "Ошибка получения заказов" });
+    }
+  });
+
+  // Поиск заказов сотрудника для выдачи
+  app.get("/api/operator/employee-orders/:employeeId", async (req, res) => {
+    try {
+      const { employeeId } = req.params;
+      const { location } = req.query;
+      
+      if (!employeeId || !location) {
+        return res.status(400).json({ message: "Требуется ID сотрудника и точка выдачи" });
+      }
+
+      // Находим сотрудника
+      const user = await storage.getUserByEmployeeId(employeeId);
+      if (!user) {
+        return res.status(404).json({ message: "Сотрудник не найден" });
+      }
+
+      // Получаем активные заказы сотрудника для данной точки выдачи
+      const orders = await storage.getEmployeeOrdersForPickup(user.id, location as string);
+
+      res.json({
+        employee: {
+          fullName: user.fullName,
+          employeeId: user.employeeId,
+          qrCode: user.qrCode
+        },
+        orders
+      });
+    } catch (error) {
+      console.error("Error fetching employee orders:", error);
+      res.status(500).json({ message: "Ошибка получения заказов сотрудника" });
+    }
+  });
+
+  // Выдача заказа (обновление статуса)
+  app.post("/api/operator/issue-order/:orderId", async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.orderId);
+      
+      const order = await storage.getOrderById(orderId);
+      if (!order) {
+        return res.status(404).json({ message: "Заказ не найден" });
+      }
+
+      if (order.status === 'picked_up') {
+        return res.status(400).json({ message: "Заказ уже выдан" });
+      }
+
+      const updatedOrder = await storage.updateOrderStatus(orderId, 'picked_up');
+      
+      res.json({ 
+        message: "Заказ выдан успешно",
+        order: updatedOrder
+      });
+    } catch (error) {
+      console.error("Error issuing order:", error);
+      res.status(500).json({ message: "Ошибка выдачи заказа" });
+    }
+  });
+
   // Получение меню
   app.get("/api/menu", async (req, res) => {
     try {
