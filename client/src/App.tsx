@@ -18,14 +18,18 @@ import { AdminOrganizations } from "@/pages/AdminOrganizations";
 import { AdminReports } from "@/pages/AdminReports";
 import { AdminPickup } from "@/pages/AdminPickup";
 import { InitDatabase } from "@/pages/InitDatabase";
+import OperatorLogin from "@/pages/OperatorLogin";
+import OperatorOrders from "@/pages/OperatorOrders";
+import OperatorIssue from "@/pages/OperatorIssue";
 
 function AppContent() {
   const { isAuthenticated, user } = useAuth();
   
   return (
     <Switch>
-      {/* Public route for database initialization */}
+      {/* Public routes */}
       <Route path="/init-db" component={InitDatabase} />
+      <Route path="/operator/login" component={OperatorLogin} />
       
       {!isAuthenticated ? (
         <Route path="/" component={Screen} />
@@ -37,6 +41,12 @@ function AppContent() {
           <Route path="/admin/organizations" component={AdminOrganizations} />
           <Route path="/admin/reports" component={AdminReports} />
           <Route path="/admin/pickup" component={AdminPickup} />
+        </>
+      ) : user?.role === 'operator' ? (
+        <>
+          <Route path="/" component={OperatorOrders} />
+          <Route path="/operator/orders" component={OperatorOrders} />
+          <Route path="/operator/issue" component={OperatorIssue} />
         </>
       ) : (
         <>
