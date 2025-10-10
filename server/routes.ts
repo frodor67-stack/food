@@ -139,7 +139,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           role: user.role,
           organizationId: user.organizationId,
           fullName: user.fullName,
-          employeeId: user.employeeId
+          employeeId: user.employeeId,
+          qrCode: user.qrCode
         } 
       });
     } catch (error) {
@@ -248,11 +249,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Обновляем пароль
-      await storage.updateUser(user.id, { password: newPassword });
+      const updatedUser = await storage.updateUser(user.id, { password: newPassword });
 
       res.json({ 
         message: "Пароль установлен успешно",
-        user: { id: user.id, username: user.username, role: user.role }
+        user: { 
+          id: updatedUser.id, 
+          username: updatedUser.username, 
+          role: updatedUser.role,
+          organizationId: updatedUser.organizationId,
+          fullName: updatedUser.fullName,
+          employeeId: updatedUser.employeeId,
+          qrCode: updatedUser.qrCode
+        }
       });
     } catch (error) {
       res.status(500).json({ message: "Внутренняя ошибка сервера" });

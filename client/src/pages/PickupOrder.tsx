@@ -138,11 +138,35 @@ export const PickupOrder = (): JSX.Element => {
             Получение заказа
           </h1>
           <p className="text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif]">
-            Заполните все поля для активации сканера QR-кода
+            Покажите ваш QR-код сотруднику для получения заказа
           </p>
         </div>
 
         <div className="space-y-5 sm:space-y-6">
+          {/* Employee QR Code */}
+          {user?.qrCode && (
+            <Card className="border border-gray-200 bg-white">
+              <CardContent className="p-4 sm:p-6">
+                <div className="text-center">
+                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-4">
+                    Ваш QR-код
+                  </h3>
+                  <div className="w-48 h-48 sm:w-64 sm:h-64 mx-auto bg-white rounded-xl flex items-center justify-center p-4">
+                    <img 
+                      src={user.qrCode} 
+                      alt="Employee QR Code" 
+                      className="w-full h-full object-contain"
+                      data-testid="img-employee-qr"
+                    />
+                  </div>
+                  <div className="mt-4 space-y-2 text-sm [font-family:'Inter',sans-serif]">
+                    <p className="text-gray-900 font-medium">{user.fullName}</p>
+                    <p className="text-gray-600">Табельный номер: {user.employeeId}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
           {/* Order Date */}
           <Card className="border border-gray-200">
             <CardContent className="p-4 sm:p-6">
