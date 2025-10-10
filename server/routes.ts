@@ -6,6 +6,7 @@ import { fromZodError } from "zod-validation-error";
 import { z } from "zod";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
+import { generateEmployeeQRCode } from "./qr";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Validate database connection at startup
@@ -402,14 +403,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
             continue;
           }
 
+          // Генерируем QR код для сотрудника
+          const employeeId = ТабельныйНомер.split('-')[1] || ТабельныйНомер;
+          const qrCode = await generateEmployeeQRCode({
+            fullName: ФИО,
+            employeeId: employeeId,
+            organization: Организация
+          });
+
           await storage.createUser({
             username,
             password: "temp123", // Временный пароль
             fullName: ФИО,
             organizationId: organization.id,
-            employeeId: ТабельныйНомер.split('-')[1] || ТабельныйНомер,
+            employeeId: employeeId,
             email: null,
-            role: "user"
+            role: "user",
+            qrCode: qrCode
           });
 
           results.success++;
@@ -445,6 +455,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Некорректный ID пользователя" });
       }
 
+      // Получаем текущего пользователя
+      const currentUser = await storage.getUser(userId);
+      if (!currentUser) {
+        return res.status(404).json({ message: "Пользователь не найден" });
+      }
+
       // Проверяем только те поля, которые действительно обновляем
       const { username, ...requestData } = req.body;
       
@@ -455,6 +471,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (requestData.email !== undefined) updateData.email = requestData.email;
       if (requestData.employeeId) updateData.employeeId = requestData.employeeId;
       if (requestData.organizationId) updateData.organizationId = requestData.organizationId;
+      
+      // Если изменились критические данные для QR кода, генерируем новый
+      const needsNewQR = requestData.fullName || requestData.employeeId || requestData.organizationId;
+      
+      if (needsNewQR) {
+        const fullName = requestData.fullName || currentUser.fullName;
+        const employeeId = requestData.employeeId || currentUser.employeeId;
+        const orgId = requestData.organizationId || currentUser.organizationId;
+        
+        if (fullName && employeeId && orgId) {
+          const organization = await storage.getOrganizationById(orgId);
+          if (organization) {
+            const qrCode = await generateEmployeeQRCode({
+              fullName,
+              employeeId,
+              organization: organization.name
+            });
+            updateData.qrCode = qrCode;
+          }
+        }
+      }
       
       const user = await storage.updateUser(userId, updateData);
       res.json(user);
