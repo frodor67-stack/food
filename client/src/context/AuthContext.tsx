@@ -1,9 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { User } from '@shared/schema';
 
+// Расширенный тип пользователя с дополнительными полями для оператора
+export type ExtendedUser = User & {
+  pickupLocation?: string; // Для операторов - название точки выдачи
+};
+
 interface AuthContextType {
-  user: User | null;
-  login: (userData: User) => void;
+  user: ExtendedUser | null;
+  login: (userData: ExtendedUser) => void;
   logout: () => void;
   isAuthenticated: boolean;
 }
@@ -11,7 +16,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<ExtendedUser | null>(null);
 
   useEffect(() => {
     // Проверяем сохраненные данные пользователя
