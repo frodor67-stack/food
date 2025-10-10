@@ -7,6 +7,8 @@ import NotFound from "@/pages/not-found";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 
 import { Screen } from "@/pages/Screen";
+import { EmployeeLogin } from "@/pages/EmployeeLogin";
+import { AdminLogin } from "@/pages/AdminLogin";
 import { Dashboard } from "@/pages/Dashboard";
 import { CreateOrder } from "@/pages/CreateOrder";
 import { MyOrders } from "@/pages/MyOrders";
@@ -29,6 +31,8 @@ function AppContent() {
     <Switch>
       {/* Public routes */}
       <Route path="/init-db" component={InitDatabase} />
+      <Route path="/employee/login" component={EmployeeLogin} />
+      <Route path="/admin/login" component={AdminLogin} />
       <Route path="/operator/login" component={OperatorLogin} />
       
       {!isAuthenticated ? (
