@@ -233,16 +233,17 @@ export const CreateOrder = (): JSX.Element => {
                 {mealTypes.map((meal) => {
                   const IconComponent = meal.icon;
                   const isSelected = selectedMealTypes.includes(meal.id);
+                  const toggleMealType = () => {
+                    if (isSelected) {
+                      setSelectedMealTypes(selectedMealTypes.filter(id => id !== meal.id));
+                    } else {
+                      setSelectedMealTypes([...selectedMealTypes, meal.id]);
+                    }
+                  };
                   return (
                     <div
                       key={meal.id}
-                      onClick={() => {
-                        if (isSelected) {
-                          setSelectedMealTypes(selectedMealTypes.filter(id => id !== meal.id));
-                        } else {
-                          setSelectedMealTypes([...selectedMealTypes, meal.id]);
-                        }
-                      }}
+                      onClick={toggleMealType}
                       className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
                         isSelected
                           ? 'border-red-500 bg-red-50'
@@ -252,6 +253,7 @@ export const CreateOrder = (): JSX.Element => {
                       <div className="flex items-center space-x-3">
                         <Checkbox 
                           checked={isSelected}
+                          onCheckedChange={toggleMealType}
                           className="h-5 w-5"
                           data-testid={`checkbox-meal-${meal.id}`}
                         />
@@ -284,16 +286,17 @@ export const CreateOrder = (): JSX.Element => {
               <div className="space-y-2 sm:space-y-3">
                 {next7Days.map((day) => {
                   const isSelected = selectedDates.includes(day.date);
+                  const toggleDate = () => {
+                    if (isSelected) {
+                      setSelectedDates(selectedDates.filter(d => d !== day.date));
+                    } else {
+                      setSelectedDates([...selectedDates, day.date]);
+                    }
+                  };
                   return (
                     <div
                       key={day.date}
-                      onClick={() => {
-                        if (isSelected) {
-                          setSelectedDates(selectedDates.filter(d => d !== day.date));
-                        } else {
-                          setSelectedDates([...selectedDates, day.date]);
-                        }
-                      }}
+                      onClick={toggleDate}
                       className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 cursor-pointer ${
                         isSelected
                           ? 'border-red-500 bg-red-50'
@@ -303,6 +306,7 @@ export const CreateOrder = (): JSX.Element => {
                       <div className="flex items-center space-x-3">
                         <Checkbox 
                           checked={isSelected}
+                          onCheckedChange={toggleDate}
                           className="h-5 w-5"
                           data-testid={`checkbox-date-${day.date}`}
                         />
