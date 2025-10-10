@@ -121,7 +121,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Требуется имя пользователя и пароль" });
       }
 
-      const user = await storage.getUserByUsername(username);
+      let user = await storage.getUserByUsername(username);
       if (!user || user.password !== password) {
         return res.status(401).json({ message: "Неверные учетные данные" });
       }
@@ -129,6 +129,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Проверяем, что это обычный пользователь (не администратор)
       if (user.role === 'admin') {
         return res.status(401).json({ message: "Используйте вход для администраторов" });
+      }
+
+      // Генерируем QR код, если его нет
+      if (!user.qrCode && user.fullName && user.employeeId && user.organizationId) {
+        const organization = await storage.getOrganizationById(user.organizationId);
+        if (organization) {
+          const qrCode = await generateEmployeeQRCode({
+            fullName: user.fullName,
+            employeeId: user.employeeId,
+            organization: organization.name
+          });
+          user = await storage.updateUser(user.id, { qrCode });
+        }
       }
 
       res.json({ 
@@ -249,7 +262,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Обновляем пароль
-      const updatedUser = await storage.updateUser(user.id, { password: newPassword });
+      let updatedUser = await storage.updateUser(user.id, { password: newPassword });
+
+      // Генерируем QR код, если его нет
+      if (!updatedUser.qrCode && updatedUser.fullName && updatedUser.employeeId && updatedUser.organizationId) {
+        const organization = await storage.getOrganizationById(updatedUser.organizationId);
+        if (organization) {
+          const qrCode = await generateEmployeeQRCode({
+            fullName: updatedUser.fullName,
+            employeeId: updatedUser.employeeId,
+            organization: organization.name
+          });
+          updatedUser = await storage.updateUser(updatedUser.id, { qrCode });
+        }
+      }
 
       res.json({ 
         message: "Пароль установлен успешно",
@@ -675,6 +701,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Update order status error:", error);
       res.status(500).json({ message: "Ошибка обновления статуса заказа" });
+    }
+  });
+
+  // Генерация QR кодов для существующих пользователей
+  app.post("/api/admin/generate-qr-codes", async (req, res) => {
+    try {
+      console.log("Starting QR code generation...");
+      const users = await storage.getAllUsers();
+      const organizations = await storage.getAllOrganizations();
+      
+      console.log(`Found ${users.length} users and ${organizations.length} organizations`);
+      
+      let generated = 0;
+      let skipped = 0;
+      
+      for (const user of users) {
+        // Пропускаем пользователей, у которых уже есть QR код
+        if (user.qrCode) {
+          console.log(`User ${user.id} already has QR code, skipping...`);
+          skipped++;
+          continue;
+        }
+        
+        // Пропускаем, если нет необходимых данных
+        if (!user.fullName || !user.employeeId || !user.organizationId) {
+          console.log(`User ${user.id} missing required data, skipping...`);
+          skipped++;
+          continue;
+        }
+        
+        // Находим организацию
+        const organization = organizations.find(org => org.id === user.organizationId);
+        if (!organization) {
+          console.log(`Organization ${user.organizationId} not found for user ${user.id}, skipping...`);
+          skipped++;
+          continue;
+        }
+        
+        console.log(`Generating QR for user ${user.id}: ${user.fullName}, ${user.employeeId}, ${organization.name}`);
+        
+        // Генерируем QR код
+        const qrCode = await generateEmployeeQRCode({
+          fullName: user.fullName,
+          employeeId: user.employeeId,
+          organization: organization.name
+        });
+        
+        console.log(`QR code generated, updating user ${user.id}...`);
+        
+        // Обновляем пользователя
+        await storage.updateUser(user.id, { qrCode });
+        generated++;
+        console.log(`User ${user.id} updated successfully`);
+      }
+      
+      console.log(`QR generation complete: ${generated} generated, ${skipped} skipped`);
+      
+      res.json({
+        message: `Генерация завершена: создано ${generated}, пропущено ${skipped}`,
+        generated,
+        skipped,
+        total: users.length
+      });
+    } catch (error: any) {
+      console.error("Generate QR codes error:", error);
+      res.status(500).json({ message: "Ошибка генерации QR кодов", error: error.message });
     }
   });
 
