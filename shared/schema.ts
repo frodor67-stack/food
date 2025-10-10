@@ -27,8 +27,9 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
-  role: text("role").notNull().default("user"),
+  role: text("role").notNull().default("user"), // user, admin, operator
   organizationId: integer("organization_id").references(() => organizations.id),
+  pickupLocationId: integer("pickup_location_id"), // Для операторов - ID точки выдачи из массива locations
   employeeId: text("employee_id"),
   fullName: text("full_name"),
   email: text("email"),
