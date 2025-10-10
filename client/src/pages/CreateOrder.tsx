@@ -3,16 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar as CalendarComponent } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar, MapPin, Sun, Utensils, Moon, Star, CalendarIcon } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Calendar, MapPin, Sun, Utensils, Moon, Star, CheckCircle2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import type { Organization } from "@shared/schema";
-import { format } from "date-fns";
+import { format, addDays } from "date-fns";
 import { ru } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 
@@ -51,9 +50,9 @@ export const CreateOrder = (): JSX.Element => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { user, logout } = useAuth();
-  const [selectedMealType, setSelectedMealType] = React.useState<string>("");
+  const [selectedMealTypes, setSelectedMealTypes] = React.useState<string[]>([]);
   const [selectedLocation, setSelectedLocation] = React.useState<string>("");
-  const [selectedDate, setSelectedDate] = React.useState<Date | undefined>(new Date());
+  const [selectedDates, setSelectedDates] = React.useState<string[]>([]);
 
   // Получаем данные организации пользователя
   const { data: organization } = useQuery<Organization>({
@@ -61,39 +60,67 @@ export const CreateOrder = (): JSX.Element => {
     enabled: !!user?.organizationId,
   });
 
-  const canSubmit = selectedMealType && selectedLocation && selectedDate;
+  // Генерируем ближайшие 7 дней
+  const next7Days = React.useMemo(() => {
+    const days = [];
+    const today = new Date();
+    for (let i = 0; i < 7; i++) {
+      const date = addDays(today, i);
+      days.push({
+        date: format(date, 'yyyy-MM-dd'),
+        display: format(date, 'dd MMMM (EEEE)', { locale: ru }),
+        short: format(date, 'dd.MM', { locale: ru })
+      });
+    }
+    return days;
+  }, []);
+
+  const canSubmit = selectedMealTypes.length > 0 && selectedLocation && selectedDates.length > 0;
 
   const createOrderMutation = useMutation({
-    mutationFn: async (orderData: any) => {
-      return apiRequest("/api/orders", "POST", orderData);
+    mutationFn: async (orders: any[]) => {
+      // Создаем все заказы последовательно
+      const results = [];
+      for (const order of orders) {
+        const result = await apiRequest("/api/orders", "POST", order);
+        results.push(result);
+      }
+      return results;
     },
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
       toast({
-        title: "Заказ создан",
-        description: `Заказ #${data.orderId} успешно создан`,
+        title: "Заказы созданы",
+        description: `Создано ${data.length} ${data.length === 1 ? 'заказ' : data.length < 5 ? 'заказа' : 'заказов'}`,
       });
       setLocation("/my-orders");
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка создания заказа",
-        description: error.message || "Произошла ошибка при создании заказа",
+        title: "Ошибка создания заказов",
+        description: error.message || "Произошла ошибка при создании заказов",
         variant: "destructive",
       });
     },
   });
 
   const handleSubmit = () => {
-    if (canSubmit && selectedDate) {
-      const formattedDate = format(selectedDate, 'yyyy-MM-dd');
-      createOrderMutation.mutate({
-        userId: user?.id,
-        mealType: selectedMealType,
-        location: selectedLocation,
-        date: formattedDate,
-        notes: `Заказ ${mealTypes.find(m => m.id === selectedMealType)?.name} на ${format(selectedDate, 'dd.MM.yyyy', { locale: ru })}`
-      });
+    if (canSubmit) {
+      // Создаем массив заказов для каждой комбинации типа и даты
+      const orders = [];
+      for (const mealType of selectedMealTypes) {
+        for (const date of selectedDates) {
+          const mealName = mealTypes.find(m => m.id === mealType)?.name;
+          orders.push({
+            userId: user?.id,
+            mealType: mealType,
+            location: selectedLocation,
+            date: date,
+            notes: `Заказ ${mealName} на ${format(new Date(date), 'dd.MM.yyyy', { locale: ru })}`
+          });
+        }
+      }
+      createOrderMutation.mutate(orders);
     }
   };
 
@@ -199,76 +226,96 @@ export const CreateOrder = (): JSX.Element => {
               <div className="flex items-center space-x-2 mb-4 sm:mb-6">
                 <Utensils className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                  Вид заказа
+                  Виды заказов (можно выбрать несколько)
                 </Label>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 {mealTypes.map((meal) => {
                   const IconComponent = meal.icon;
+                  const isSelected = selectedMealTypes.includes(meal.id);
                   return (
-                    <button
+                    <div
                       key={meal.id}
-                      onClick={() => setSelectedMealType(meal.id)}
-                      className={`p-3 sm:p-4 rounded-xl border-2 transition-all duration-200 ${
-                        selectedMealType === meal.id
+                      onClick={() => {
+                        if (isSelected) {
+                          setSelectedMealTypes(selectedMealTypes.filter(id => id !== meal.id));
+                        } else {
+                          setSelectedMealTypes([...selectedMealTypes, meal.id]);
+                        }
+                      }}
+                      className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                        isSelected
                           ? 'border-red-500 bg-red-50'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
-                      <div className="text-center space-y-2 sm:space-y-3">
-                        <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl mx-auto flex items-center justify-center ${meal.color}`}>
-                          <IconComponent className="w-5 h-5 sm:w-6 sm:h-6" />
+                      <div className="flex items-center space-x-3">
+                        <Checkbox 
+                          checked={isSelected}
+                          className="h-5 w-5"
+                          data-testid={`checkbox-meal-${meal.id}`}
+                        />
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${meal.color}`}>
+                          <IconComponent className="w-5 h-5" />
                         </div>
-                        <div>
+                        <div className="flex-1">
                           <h3 className="text-sm sm:text-base font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
                             {meal.name}
                           </h3>
+                          <p className="text-xs text-gray-500">{meal.time}</p>
                         </div>
                       </div>
-                    </button>
+                    </div>
                   );
                 })}
               </div>
             </CardContent>
           </Card>
 
-          {/* Дата заказа */}
+          {/* Даты заказа */}
           <Card className="border border-gray-200">
             <CardContent className="p-4 sm:p-6">
-              <div className="flex items-center space-x-2 mb-3 sm:mb-4">
+              <div className="flex items-center space-x-2 mb-4 sm:mb-6">
                 <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                  Дата заказа
+                  Выберите дни (можно выбрать несколько)
                 </Label>
               </div>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full h-11 sm:h-12 justify-start text-left font-normal text-sm sm:text-base [font-family:'Inter',sans-serif]",
-                      !selectedDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {selectedDate ? (
-                      format(selectedDate, 'dd MMMM yyyy', { locale: ru })
-                    ) : (
-                      <span>Выберите дату</span>
-                    )}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <CalendarComponent
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={setSelectedDate}
-                    defaultMonth={selectedDate}
-                    locale={ru}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
+              <div className="space-y-2 sm:space-y-3">
+                {next7Days.map((day) => {
+                  const isSelected = selectedDates.includes(day.date);
+                  return (
+                    <div
+                      key={day.date}
+                      onClick={() => {
+                        if (isSelected) {
+                          setSelectedDates(selectedDates.filter(d => d !== day.date));
+                        } else {
+                          setSelectedDates([...selectedDates, day.date]);
+                        }
+                      }}
+                      className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 cursor-pointer ${
+                        isSelected
+                          ? 'border-red-500 bg-red-50'
+                          : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      <div className="flex items-center space-x-3">
+                        <Checkbox 
+                          checked={isSelected}
+                          className="h-5 w-5"
+                          data-testid={`checkbox-date-${day.date}`}
+                        />
+                        <div className="flex-1">
+                          <p className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                            {day.display}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </CardContent>
           </Card>
 
@@ -276,26 +323,48 @@ export const CreateOrder = (): JSX.Element => {
           <Card className="border border-gray-200 bg-gray-50">
             <CardContent className="p-4 sm:p-6">
               <h3 className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-3 sm:mb-4">
-                Сводка заказа
+                Сводка заказов
               </h3>
-              <div className="space-y-2 sm:space-y-3 text-sm [font-family:'Inter',sans-serif]">
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Место получения:</span>
-                  <span className="text-gray-900 text-right">
+              <div className="space-y-3 sm:space-y-4 text-sm [font-family:'Inter',sans-serif]">
+                <div>
+                  <span className="text-gray-600 font-medium">Место получения:</span>
+                  <p className="text-gray-900 mt-1">
                     {selectedLocation || "Не выбрано"}
-                  </span>
+                  </p>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Вид заказа:</span>
-                  <span className="text-gray-900 text-right">
-                    {selectedMealType ? mealTypes.find(m => m.id === selectedMealType)?.name : "Не выбрано"}
-                  </span>
+                <div>
+                  <span className="text-gray-600 font-medium">Виды заказов ({selectedMealTypes.length}):</span>
+                  <div className="mt-1 space-y-1">
+                    {selectedMealTypes.length > 0 ? (
+                      selectedMealTypes.map(id => (
+                        <div key={id} className="text-gray-900">
+                          • {mealTypes.find(m => m.id === id)?.name}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-gray-900">Не выбрано</p>
+                    )}
+                  </div>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-600">Дата:</span>
-                  <span className="text-gray-900 text-right">
-                    {selectedDate ? format(selectedDate, 'dd.MM.yyyy', { locale: ru }) : "Не выбрано"}
-                  </span>
+                <div>
+                  <span className="text-gray-600 font-medium">Дни ({selectedDates.length}):</span>
+                  <div className="mt-1 space-y-1">
+                    {selectedDates.length > 0 ? (
+                      selectedDates.map(date => (
+                        <div key={date} className="text-gray-900">
+                          • {format(new Date(date), 'dd.MM.yyyy (EEEE)', { locale: ru })}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-gray-900">Не выбрано</p>
+                    )}
+                  </div>
+                </div>
+                <div className="pt-2 border-t border-gray-300">
+                  <span className="text-gray-600 font-medium">Всего будет создано заказов:</span>
+                  <p className="text-xl font-bold text-red-600 mt-1">
+                    {selectedMealTypes.length * selectedDates.length}
+                  </p>
                 </div>
               </div>
             </CardContent>
