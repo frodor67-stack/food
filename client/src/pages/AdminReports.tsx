@@ -1,11 +1,12 @@
-import React from "react";
+import React, { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ShoppingCart, Users, Building2, FileText, Download, Eye, LogOut, Lock } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Download, Eye, LogOut, Lock, ChevronDown, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -17,8 +18,8 @@ import { z } from "zod";
 const reportSchema = z.object({
   startDate: z.string().min(1, "Выберите дату начала"),
   endDate: z.string().min(1, "Выберите дату окончания"),
-  organizationId: z.string().optional(),
-  location: z.string().optional(),
+  organizationIds: z.array(z.number()).optional(),
+  locationIds: z.array(z.string()).optional(),
   reportType: z.enum(["by_days", "by_organizations", "by_locations"]),
 });
 
@@ -27,6 +28,8 @@ type ReportForm = z.infer<typeof reportSchema>;
 export const AdminReports = (): JSX.Element => {
   const { user, logout } = useAuth();
   const [location] = useLocation();
+  const [selectedOrganizations, setSelectedOrganizations] = useState<number[]>([]);
+  const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
 
   const { data: organizations = [] } = useQuery({
     queryKey: ['/api/organizations'],
@@ -38,8 +41,8 @@ export const AdminReports = (): JSX.Element => {
     defaultValues: {
       startDate: "",
       endDate: "",
-      organizationId: "all",
-      location: "",
+      organizationIds: [],
+      locationIds: [],
       reportType: "by_days",
     },
   });
@@ -54,6 +57,74 @@ export const AdminReports = (): JSX.Element => {
     { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
     { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
   ];
+
+  // Get all unique locations from selected organizations
+  const availableLocations = useMemo(() => {
+    if (selectedOrganizations.length === 0) return [];
+    
+    const locations = new Set<string>();
+    (organizations as Organization[]).forEach(org => {
+      if (selectedOrganizations.includes(org.id)) {
+        if (Array.isArray(org.locations)) {
+          org.locations.forEach(loc => locations.add(loc));
+        }
+      }
+    });
+    
+    return Array.from(locations);
+  }, [organizations, selectedOrganizations]);
+
+  const handleOrganizationToggle = (orgId: number) => {
+    const newSelection = selectedOrganizations.includes(orgId)
+      ? selectedOrganizations.filter(id => id !== orgId)
+      : [...selectedOrganizations, orgId];
+    
+    setSelectedOrganizations(newSelection);
+    form.setValue('organizationIds', newSelection);
+    
+    // Reset location selection if organization is deselected
+    if (!newSelection.includes(orgId)) {
+      const org = (organizations as Organization[]).find(o => o.id === orgId);
+      if (org && Array.isArray(org.locations) && org.locations) {
+        const newLocations = selectedLocations.filter(loc => !org.locations!.includes(loc));
+        setSelectedLocations(newLocations);
+        form.setValue('locationIds', newLocations);
+      }
+    }
+  };
+
+  const handleLocationToggle = (location: string) => {
+    const newSelection = selectedLocations.includes(location)
+      ? selectedLocations.filter(loc => loc !== location)
+      : [...selectedLocations, location];
+    
+    setSelectedLocations(newSelection);
+    form.setValue('locationIds', newSelection);
+  };
+
+  const getSelectedOrganizationNames = () => {
+    if (selectedOrganizations.length === 0) return 'Все организации';
+    if (selectedOrganizations.length === (organizations as Organization[]).length) return 'Все организации';
+    
+    const names = selectedOrganizations
+      .map(id => (organizations as Organization[]).find(org => org.id === id)?.name)
+      .filter(Boolean);
+    
+    if (names.length > 2) {
+      return `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
+    }
+    return names.join(', ');
+  };
+
+  const getSelectedLocationNames = () => {
+    if (selectedLocations.length === 0) return 'Все места выдачи';
+    if (selectedLocations.length === availableLocations.length) return 'Все места выдачи';
+    
+    if (selectedLocations.length > 2) {
+      return `${selectedLocations.slice(0, 2).join(', ')} +${selectedLocations.length - 2}`;
+    }
+    return selectedLocations.join(', ');
+  };
 
   const mockReportData = [
     {
@@ -165,111 +236,247 @@ export const AdminReports = (): JSX.Element => {
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
               Отчеты
             </h1>
-            <p className="text-gray-600">
+            <p className="text-sm text-gray-600">
               Формирование и выгрузка отчетов по организациям и местам выдачи
             </p>
           </div>
 
           {/* Report Parameters */}
-          <Card className="border border-gray-200 mb-8">
+          <Card className="border border-gray-200 mb-6">
             <CardContent className="p-6">
-              <div className="flex items-center space-x-2 mb-6">
-                <div className="w-6 h-6 bg-red-600 rounded flex items-center justify-center">
-                  <span className="text-white text-xs">▼</span>
-                </div>
-                <h2 className="text-lg font-semibold text-gray-900">Параметры отчета</h2>
-              </div>
+              <h2 className="text-lg font-semibold text-gray-900 mb-6">Параметры отчета</h2>
 
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Period */}
-                  <div className="space-y-4">
-                    <Label className="text-sm font-medium text-gray-700">Период</Label>
-                    <div className="space-y-2">
-                      <div>
-                        <Label htmlFor="startDate" className="text-xs text-gray-600">Дата начала</Label>
-                        <Input
-                          id="startDate"
-                          type="date"
-                          className="w-full"
-                          {...form.register("startDate")}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="endDate" className="text-xs text-gray-600">Дата окончания</Label>
-                        <Input
-                          id="endDate"
-                          type="date"
-                          className="w-full"
-                          {...form.register("endDate")}
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Organization */}
+                {/* Period */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">Организация</Label>
-                    <Controller
-                      name="organizationId"
-                      control={form.control}
-                      render={({ field }) => (
-                        <Select value={field.value} onValueChange={field.onChange}>
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Выберите организацию" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">Все организации</SelectItem>
-                            {(organizations as Organization[]).map((org) => (
-                              <SelectItem key={org.id} value={org.id.toString()}>
-                                {org.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      )}
-                    />
-                  </div>
-
-                  {/* Location */}
-                  <div className="space-y-2">
-                    <Label className="text-sm font-medium text-gray-700">Место выдачи</Label>
+                    <Label htmlFor="startDate" className="text-sm font-medium text-gray-700">
+                      Дата начала
+                    </Label>
                     <Input
-                      placeholder="Выберите место выдачи"
+                      id="startDate"
+                      type="date"
                       className="w-full"
-                      {...form.register("location")}
+                      {...form.register("startDate")}
+                      data-testid="input-start-date"
                     />
                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="endDate" className="text-sm font-medium text-gray-700">
+                      Дата окончания
+                    </Label>
+                    <Input
+                      id="endDate"
+                      type="date"
+                      className="w-full"
+                      {...form.register("endDate")}
+                      data-testid="input-end-date"
+                    />
+                  </div>
+                </div>
+
+                {/* Organizations Multi-Select */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">
+                    Организации
+                  </Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-between text-left font-normal"
+                        data-testid="button-select-organizations"
+                      >
+                        <span className="truncate">{getSelectedOrganizationNames()}</span>
+                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[400px] p-4" align="start">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="font-medium text-sm">Выберите организации</h4>
+                          {selectedOrganizations.length > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedOrganizations([]);
+                                setSelectedLocations([]);
+                                form.setValue('organizationIds', []);
+                                form.setValue('locationIds', []);
+                              }}
+                              className="h-auto p-1 text-xs"
+                              data-testid="button-clear-organizations"
+                            >
+                              Очистить
+                            </Button>
+                          )}
+                        </div>
+                        <div className="max-h-[300px] overflow-y-auto space-y-2">
+                          {(organizations as Organization[]).map((org) => (
+                            <div
+                              key={org.id}
+                              className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
+                            >
+                              <Checkbox
+                                id={`org-${org.id}`}
+                                checked={selectedOrganizations.includes(org.id)}
+                                onCheckedChange={() => handleOrganizationToggle(org.id)}
+                                data-testid={`checkbox-org-${org.id}`}
+                              />
+                              <Label
+                                htmlFor={`org-${org.id}`}
+                                className="flex-1 cursor-pointer text-sm"
+                              >
+                                {org.name}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  {selectedOrganizations.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {selectedOrganizations.map(orgId => {
+                        const org = (organizations as Organization[]).find(o => o.id === orgId);
+                        return org ? (
+                          <div
+                            key={orgId}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-red-100 text-red-700 rounded-md text-xs"
+                          >
+                            <span>{org.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleOrganizationToggle(orgId)}
+                              className="hover:bg-red-200 rounded-full p-0.5"
+                              data-testid={`button-remove-org-${orgId}`}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : null;
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Locations Multi-Select */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">
+                    Места выдачи
+                  </Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-between text-left font-normal"
+                        disabled={selectedOrganizations.length === 0}
+                        data-testid="button-select-locations"
+                      >
+                        <span className="truncate">{getSelectedLocationNames()}</span>
+                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[400px] p-4" align="start">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="font-medium text-sm">Выберите места выдачи</h4>
+                          {selectedLocations.length > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedLocations([]);
+                                form.setValue('locationIds', []);
+                              }}
+                              className="h-auto p-1 text-xs"
+                              data-testid="button-clear-locations"
+                            >
+                              Очистить
+                            </Button>
+                          )}
+                        </div>
+                        {availableLocations.length === 0 ? (
+                          <p className="text-sm text-gray-500 text-center py-4">
+                            Сначала выберите организации
+                          </p>
+                        ) : (
+                          <div className="max-h-[300px] overflow-y-auto space-y-2">
+                            {availableLocations.map((loc) => (
+                              <div
+                                key={loc}
+                                className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
+                              >
+                                <Checkbox
+                                  id={`loc-${loc}`}
+                                  checked={selectedLocations.includes(loc)}
+                                  onCheckedChange={() => handleLocationToggle(loc)}
+                                  data-testid={`checkbox-location-${loc}`}
+                                />
+                                <Label
+                                  htmlFor={`loc-${loc}`}
+                                  className="flex-1 cursor-pointer text-sm"
+                                >
+                                  {loc}
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  {selectedLocations.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {selectedLocations.map(loc => (
+                        <div
+                          key={loc}
+                          className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs"
+                        >
+                          <span>{loc}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleLocationToggle(loc)}
+                            className="hover:bg-blue-200 rounded-full p-0.5"
+                            data-testid={`button-remove-location-${loc}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Report Type */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                   <Label className="text-sm font-medium text-gray-700">Тип отчета</Label>
                   <Controller
                     name="reportType"
                     control={form.control}
                     render={({ field }) => (
-                      <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
+                      <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
                           <RadioGroupItem value="by_days" id="by_days" />
-                          <div>
-                            <Label htmlFor="by_days" className="font-medium">По дням</Label>
-                            <p className="text-xs text-gray-600">Детализация по датам</p>
-                          </div>
+                          <Label htmlFor="by_days" className="cursor-pointer flex-1">
+                            <div className="font-medium text-sm">По дням</div>
+                            <p className="text-xs text-gray-500">Детализация по датам</p>
+                          </Label>
                         </div>
-                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
+                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
                           <RadioGroupItem value="by_organizations" id="by_organizations" />
-                          <div>
-                            <Label htmlFor="by_organizations" className="font-medium">По организациям</Label>
-                            <p className="text-xs text-gray-600">Группировка по компаниям</p>
-                          </div>
+                          <Label htmlFor="by_organizations" className="cursor-pointer flex-1">
+                            <div className="font-medium text-sm">По организациям</div>
+                            <p className="text-xs text-gray-500">Группировка по компаниям</p>
+                          </Label>
                         </div>
-                        <div className="flex items-center space-x-2 p-4 border rounded-lg">
+                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
                           <RadioGroupItem value="by_locations" id="by_locations" />
-                          <div>
-                            <Label htmlFor="by_locations" className="font-medium">По местам</Label>
-                            <p className="text-xs text-gray-600">Группировка по местам выдачи</p>
-                          </div>
+                          <Label htmlFor="by_locations" className="cursor-pointer flex-1">
+                            <div className="font-medium text-sm">По местам</div>
+                            <p className="text-xs text-gray-500">Группировка по местам выдачи</p>
+                          </Label>
                         </div>
                       </RadioGroup>
                     )}
@@ -277,11 +484,22 @@ export const AdminReports = (): JSX.Element => {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex space-x-4">
+                <div className="flex flex-wrap gap-3 pt-4 border-t">
+                  <Button 
+                    type="button"
+                    onClick={previewReport}
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                    data-testid="button-preview-report"
+                  >
+                    <Eye className="w-4 h-4 mr-2" />
+                    Предпросмотр
+                  </Button>
                   <Button 
                     type="button"
                     onClick={exportPDF}
-                    className="bg-red-600 hover:bg-red-700 text-white"
+                    variant="outline"
+                    className="border-red-600 text-red-600 hover:bg-red-50"
+                    data-testid="button-export-pdf"
                   >
                     <Download className="w-4 h-4 mr-2" />
                     Выгрузить PDF
@@ -289,18 +507,12 @@ export const AdminReports = (): JSX.Element => {
                   <Button 
                     type="button"
                     onClick={exportExcel}
-                    className="bg-green-600 hover:bg-green-700 text-white"
+                    variant="outline"
+                    className="border-green-600 text-green-600 hover:bg-green-50"
+                    data-testid="button-export-excel"
                   >
                     <Download className="w-4 h-4 mr-2" />
                     Выгрузить Excel
-                  </Button>
-                  <Button 
-                    type="button"
-                    onClick={previewReport}
-                    className="bg-red-600 hover:bg-red-700 text-white"
-                  >
-                    <Eye className="w-4 h-4 mr-2" />
-                    Предварительный просмотр
                   </Button>
                 </div>
               </form>
@@ -311,12 +523,7 @@ export const AdminReports = (): JSX.Element => {
           <Card className="border border-gray-200">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center space-x-2">
-                  <div className="w-6 h-6 bg-red-600 rounded flex items-center justify-center">
-                    <Eye className="w-4 h-4 text-white" />
-                  </div>
-                  <h2 className="text-lg font-semibold text-gray-900">Предварительный просмотр отчета</h2>
-                </div>
+                <h2 className="text-lg font-semibold text-gray-900">Предварительный просмотр</h2>
                 <span className="text-sm text-gray-500">Обновлено: 12.06.2025 11:58</span>
               </div>
 
@@ -324,21 +531,21 @@ export const AdminReports = (): JSX.Element => {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Наименование организации</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Организация</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Место выдачи</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Табельный номер</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Табельный №</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">ФИО сотрудника</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата выдачи</th>
                     </tr>
                   </thead>
                   <tbody>
                     {mockReportData.map((item, index) => (
-                      <tr key={index} className="border-b border-gray-100">
-                        <td className="py-4 px-4 text-sm text-gray-900">{item.organization}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{item.location}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{item.employeeId}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{item.employee}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">{item.pickupDate}</td>
+                      <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
+                        <td className="py-3 px-4 text-sm text-gray-900">{item.organization}</td>
+                        <td className="py-3 px-4 text-sm text-gray-600">{item.location}</td>
+                        <td className="py-3 px-4 text-sm text-gray-600">{item.employeeId}</td>
+                        <td className="py-3 px-4 text-sm text-gray-600">{item.employee}</td>
+                        <td className="py-3 px-4 text-sm text-gray-600">{item.pickupDate}</td>
                       </tr>
                     ))}
                   </tbody>
