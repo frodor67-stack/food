@@ -1185,6 +1185,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Формирование отчета
+  app.post('/api/admin/reports/generate', async (req, res) => {
+    try {
+      const { startDate, endDate, organizationIds, locationIds, reportType } = req.body;
+
+      if (!startDate || !endDate) {
+        return res.status(400).json({ message: "Укажите период для отчета" });
+      }
+
+      // Получаем все заказы
+      const allOrders = await storage.getAllOrders();
+
+      // Обогащаем заказы информацией о пользователях и организациях
+      const enrichedOrders = await Promise.all(
+        allOrders.map(async (order) => {
+          const user = await storage.getUser(order.userId);
+          const organization = user?.organizationId 
+            ? await storage.getOrganizationById(user.organizationId)
+            : null;
+          
+          return {
+            ...order,
+            user: user ? {
+              id: user.id,
+              fullName: user.fullName,
+              employeeId: user.employeeId,
+            } : null,
+            organization: organization ? {
+              id: organization.id,
+              name: organization.name,
+              code: organization.code,
+            } : null,
+          };
+        })
+      );
+
+      // Фильтруем заказы по параметрам
+      let filteredOrders = enrichedOrders.filter(order => {
+        const orderDate = new Date(order.date);
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        
+        // Фильтр по дате
+        if (orderDate < start || orderDate > end) {
+          return false;
+        }
+
+        // Фильтр по организациям
+        if (organizationIds && organizationIds.length > 0) {
+          if (!order.organization || !organizationIds.includes(order.organization.id)) {
+            return false;
+          }
+        }
+
+        // Фильтр по местам выдачи
+        if (locationIds && locationIds.length > 0) {
+          if (!locationIds.includes(order.location)) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+
+      // Формируем данные отчета
+      const reportData = filteredOrders.map(order => ({
+        id: order.id,
+        organization: order.organization?.name || 'Не указано',
+        organizationCode: order.organization?.code || '',
+        location: order.location,
+        employeeId: order.user?.employeeId || '',
+        employeeName: order.user?.fullName || '',
+        mealType: order.mealType,
+        date: order.date,
+        status: order.status,
+        totalAmount: order.totalAmount || '0',
+        createdAt: order.createdAt,
+      }));
+
+      // Формируем метаданные отчета
+      const reportMeta = {
+        generatedAt: new Date().toISOString(),
+        period: { startDate, endDate },
+        totalRecords: reportData.length,
+        filters: {
+          organizations: organizationIds,
+          locations: locationIds,
+          reportType,
+        },
+      };
+
+      res.json({
+        meta: reportMeta,
+        data: reportData,
+      });
+    } catch (error) {
+      console.error("Generate report error:", error);
+      res.status(500).json({ message: "Ошибка формирования отчета" });
+    }
+  });
+
   // Генерация QR кодов для существующих пользователей
   app.post("/api/admin/generate-qr-codes", async (req, res) => {
     try {
