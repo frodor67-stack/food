@@ -20,7 +20,7 @@ const profileSchema = z.object({
 type ProfileFormData = z.infer<typeof profileSchema>;
 
 export default function OperatorProfile() {
-  const { user, logout, updateUser } = useAuth();
+  const { user, logout, login } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
 
@@ -64,7 +64,7 @@ export default function OperatorProfile() {
     onSuccess: (response: any) => {
       // Обновляем пользователя в контексте
       if (response.user) {
-        updateUser(response.user);
+        login(response.user);
       }
       
       toast({
