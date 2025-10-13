@@ -13,12 +13,8 @@ import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 
 const statusTranslation: Record<string, string> = {
-  pending: "Ожидает",
   confirmed: "Подтвержден",
-  preparing: "Готовится",
-  ready: "Готов",
-  picked_up: "Получен",
-  cancelled: "Отменен"
+  picked_up: "Выдан"
 };
 
 const mealTypeTranslation: Record<string, string> = {
@@ -29,12 +25,8 @@ const mealTypeTranslation: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800",
   confirmed: "bg-blue-100 text-blue-800",
-  preparing: "bg-purple-100 text-purple-800",
-  ready: "bg-green-100 text-green-800",
-  picked_up: "bg-gray-100 text-gray-800",
-  cancelled: "bg-red-100 text-red-800"
+  picked_up: "bg-green-100 text-green-800"
 };
 
 export default function OperatorOrders() {
@@ -134,8 +126,7 @@ export default function OperatorOrders() {
                   <SelectContent>
                     <SelectItem value="all">Все статусы</SelectItem>
                     <SelectItem value="confirmed">Подтвержден</SelectItem>
-                    <SelectItem value="ready">Готов</SelectItem>
-                    <SelectItem value="picked_up">Получен</SelectItem>
+                    <SelectItem value="picked_up">Выдан</SelectItem>
                   </SelectContent>
                 </Select>
 

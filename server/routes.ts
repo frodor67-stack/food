@@ -472,7 +472,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mealType,
         location,
         date,
-        status: "pending",
+        status: "confirmed",
         totalAmount: "0",
         deliveryTime: new Date(date),
         notes: notes || null
@@ -817,9 +817,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Статус заказа обязателен" });
       }
 
-      const validStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'];
+      const validStatuses = ['confirmed', 'picked_up'];
       if (!validStatuses.includes(status)) {
-        return res.status(400).json({ message: "Некорректный статус заказа" });
+        return res.status(400).json({ message: "Некорректный статус заказа. Доступны: Подтвержден, Выдан" });
       }
 
       const order = await storage.updateOrderStatus(orderId, status);

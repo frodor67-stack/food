@@ -93,41 +93,6 @@ export const AdminOrders = (): JSX.Element => {
     }
   };
 
-  const mockOrders = [
-    {
-      id: 1,
-      userId: 1,
-      date: "12.06.2025",
-      time: "14:30",
-      mealType: "Обед",
-      organization: "ООО \"Технологии\"",
-      employee: "Иванов И.И.",
-      status: "ready",
-      items: ["Борщ", "Котлета", "Компот"]
-    },
-    {
-      id: 2,
-      userId: 2,
-      date: "12.06.2025",
-      time: "13:15",
-      mealType: "Обед",
-      organization: "АО \"Производство\"",
-      employee: "Петрова А.С.",
-      status: "preparing",
-      items: ["Суп", "Рыба", "Чай"]
-    },
-    {
-      id: 3,
-      userId: 3,
-      date: "12.06.2025",
-      time: "12:45",
-      mealType: "Завтрак",
-      organization: "ИП Сидоров",
-      employee: "Сидоров П.А.",
-      status: "completed",
-      items: ["Каша", "Яйцо", "Кофе"]
-    }
-  ];
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
