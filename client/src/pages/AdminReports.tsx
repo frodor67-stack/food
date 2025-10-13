@@ -16,6 +16,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+import * as XLSX from "xlsx";
 
 const reportSchema = z.object({
   startDate: z.string().min(1, "Выберите дату начала"),
@@ -197,11 +200,98 @@ export const AdminReports = (): JSX.Element => {
   };
 
   const exportPDF = () => {
-    console.log("Exporting PDF");
+    if (!reportResult) return;
+
+    const doc = new jsPDF();
+    
+    // Заголовок
+    doc.setFontSize(18);
+    doc.text("Отчет по заказам", 14, 20);
+    
+    // Информация о периоде
+    doc.setFontSize(11);
+    doc.text(`Период: ${new Date(reportResult.meta.period.startDate).toLocaleDateString('ru-RU')} - ${new Date(reportResult.meta.period.endDate).toLocaleDateString('ru-RU')}`, 14, 30);
+    doc.text(`Всего записей: ${reportResult.meta.totalRecords}`, 14, 37);
+    doc.text(`Сформирован: ${new Date(reportResult.meta.generatedAt).toLocaleString('ru-RU')}`, 14, 44);
+
+    // Таблица с данными
+    const tableData = reportResult.data.map(item => [
+      item.organization,
+      item.location,
+      item.employeeId,
+      item.employeeName,
+      item.mealType === 'breakfast' ? 'Завтрак' :
+      item.mealType === 'lunch' ? 'Обед' :
+      item.mealType === 'dinner' ? 'Ужин' : 'Ночной',
+      new Date(item.date).toLocaleDateString('ru-RU'),
+      item.status === 'confirmed' ? 'Подтвержден' : 'Выдан'
+    ]);
+
+    autoTable(doc, {
+      startY: 50,
+      head: [['Организация', 'Место выдачи', 'Таб. №', 'ФИО', 'Тип питания', 'Дата', 'Статус']],
+      body: tableData,
+      styles: { fontSize: 8 },
+      headStyles: { fillColor: [220, 38, 38] },
+    });
+
+    // Сохранение файла
+    const fileName = `report_${new Date(reportResult.meta.period.startDate).toISOString().split('T')[0]}_${new Date(reportResult.meta.period.endDate).toISOString().split('T')[0]}.pdf`;
+    doc.save(fileName);
+
+    toast({
+      title: "PDF файл сохранен",
+      description: fileName,
+    });
   };
 
   const exportExcel = () => {
-    console.log("Exporting Excel");
+    if (!reportResult) return;
+
+    // Подготовка данных для Excel
+    const excelData = reportResult.data.map(item => ({
+      'Организация': item.organization,
+      'Код организации': item.organizationCode,
+      'Место выдачи': item.location,
+      'Табельный №': item.employeeId,
+      'ФИО сотрудника': item.employeeName,
+      'Тип питания': item.mealType === 'breakfast' ? 'Завтрак' :
+                      item.mealType === 'lunch' ? 'Обед' :
+                      item.mealType === 'dinner' ? 'Ужин' : 'Ночной',
+      'Дата': new Date(item.date).toLocaleDateString('ru-RU'),
+      'Статус': item.status === 'confirmed' ? 'Подтвержден' : 'Выдан',
+      'Сумма': item.totalAmount,
+    }));
+
+    // Создание листа Excel
+    const ws = XLSX.utils.json_to_sheet(excelData);
+    
+    // Настройка ширины колонок
+    const columnWidths = [
+      { wch: 25 }, // Организация
+      { wch: 15 }, // Код организации
+      { wch: 20 }, // Место выдачи
+      { wch: 15 }, // Табельный №
+      { wch: 30 }, // ФИО сотрудника
+      { wch: 15 }, // Тип питания
+      { wch: 12 }, // Дата
+      { wch: 15 }, // Статус
+      { wch: 10 }, // Сумма
+    ];
+    ws['!cols'] = columnWidths;
+
+    // Создание книги Excel
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Отчет');
+
+    // Сохранение файла
+    const fileName = `report_${new Date(reportResult.meta.period.startDate).toISOString().split('T')[0]}_${new Date(reportResult.meta.period.endDate).toISOString().split('T')[0]}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+
+    toast({
+      title: "Excel файл сохранен",
+      description: fileName,
+    });
   };
 
   return (
