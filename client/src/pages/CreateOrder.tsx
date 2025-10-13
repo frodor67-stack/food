@@ -19,28 +19,24 @@ const mealTypes = [
   {
     id: "breakfast",
     name: "Завтрак",
-    time: "7:00 - 11:00",
     icon: Sun,
     color: "bg-yellow-100 text-yellow-600 border-yellow-200"
   },
   {
     id: "lunch", 
     name: "Обед",
-    time: "12:00 - 16:00",
     icon: Utensils,
     color: "bg-orange-100 text-orange-600 border-orange-200"
   },
   {
     id: "dinner",
     name: "Ужин", 
-    time: "18:00 - 22:00",
     icon: Moon,
     color: "bg-purple-100 text-purple-600 border-purple-200"
   },
   {
     id: "night",
     name: "Ночной обед",
-    time: "23:00 - 6:00",
     icon: Star,
     color: "bg-red-100 text-red-600 border-red-200"
   }
@@ -276,7 +272,6 @@ export const CreateOrder = (): JSX.Element => {
                           <h3 className="text-sm sm:text-base font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
                             {meal.name}
                           </h3>
-                          <p className="text-xs text-gray-500">{meal.time}</p>
                         </div>
                       </div>
                     </div>
