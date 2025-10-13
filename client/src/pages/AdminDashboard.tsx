@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Users, Building2, FileText, Truck, Download, BarChart3, Table, LogOut } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Truck, Download, BarChart3, Table, LogOut, Lock } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -47,7 +47,7 @@ export const AdminDashboard = (): JSX.Element => {
           <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
         </div>
         
-        <nav className="flex-1 px-4 space-y-2">
+        <nav className="flex-1 px-4 space-y-2 pb-24">
           {menuItems.map((item) => {
             const isActive = currentPage === item.id;
             const Icon = item.icon;
@@ -68,18 +68,6 @@ export const AdminDashboard = (): JSX.Element => {
             );
           })}
         </nav>
-
-        <div className="p-4 border-t border-gray-200">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={logout}
-            className="w-full justify-start text-gray-600 hover:text-gray-900"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            Выйти
-          </Button>
-        </div>
       </div>
 
       {/* Main Content */}
@@ -194,6 +182,25 @@ export const AdminDashboard = (): JSX.Element => {
             </CardContent>
           </Card>
         </main>
+      </div>
+
+      {/* Fixed Footer - Left Bottom Corner */}
+      <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
+        <Link
+          href="/admin/change-password"
+          className="flex items-center space-x-2 px-4 py-2 bg-white rounded-lg shadow-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          <Lock className="w-4 h-4" />
+          <span>Изменить пароль</span>
+        </Link>
+        <Button
+          onClick={logout}
+          className="flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-lg"
+          data-testid="button-logout"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Выйти</span>
+        </Button>
       </div>
     </div>
   );

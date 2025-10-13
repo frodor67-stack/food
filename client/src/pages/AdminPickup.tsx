@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Users, Building2, FileText, Truck, QrCode, Settings, Info, LogOut } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Truck, QrCode, Settings, Info, LogOut, Lock } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -89,7 +89,7 @@ export const AdminPickup = (): JSX.Element => {
           <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
         </div>
         
-        <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
+        <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2 pb-24">
           {menuItems.map((item) => {
             const isActive = currentPage === item.id;
             const Icon = item.icon;
@@ -110,18 +110,6 @@ export const AdminPickup = (): JSX.Element => {
             );
           })}
         </nav>
-
-        <div className="p-3 lg:p-4 border-t border-gray-200">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={logout}
-            className="w-full justify-start text-xs lg:text-sm text-gray-600 hover:text-gray-900"
-          >
-            <LogOut className="w-3 h-3 lg:w-4 lg:h-4 mr-2" />
-            Выйти
-          </Button>
-        </div>
       </div>
 
       {/* Mobile Navigation */}
@@ -319,6 +307,25 @@ export const AdminPickup = (): JSX.Element => {
             </CardContent>
           </Card>
         </main>
+      </div>
+
+      {/* Fixed Footer - Left Bottom Corner */}
+      <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
+        <Link
+          href="/admin/change-password"
+          className="flex items-center space-x-2 px-4 py-2 bg-white rounded-lg shadow-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          <Lock className="w-4 h-4" />
+          <span>Изменить пароль</span>
+        </Link>
+        <Button
+          onClick={logout}
+          className="flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-lg"
+          data-testid="button-logout"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Выйти</span>
+        </Button>
       </div>
     </div>
   );
