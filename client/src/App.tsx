@@ -14,6 +14,7 @@ import { Dashboard } from "@/pages/Dashboard";
 import { CreateOrder } from "@/pages/CreateOrder";
 import { MyOrders } from "@/pages/MyOrders";
 import { PickupOrder } from "@/pages/PickupOrder";
+import { UserProfile } from "@/pages/UserProfile";
 import { AdminOrders } from "@/pages/AdminOrders";
 import { AdminDashboard } from "@/pages/AdminDashboard";
 import { AdminUsers } from "@/pages/AdminUsers";
@@ -90,6 +91,7 @@ function AppContent() {
           <Route path="/create-order" component={CreateOrder} />
           <Route path="/my-orders" component={MyOrders} />
           <Route path="/pickup" component={PickupOrder} />
+          <Route path="/user/profile" component={UserProfile} />
           <Route path="/dashboard" component={Dashboard} />
         </>
       )}

@@ -159,6 +159,9 @@ export const CreateOrder = (): JSX.Element => {
               <Link href="/pickup" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
                 Получение заказа
               </Link>
+              <Link href="/user/profile" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
+                Профиль
+              </Link>
             </nav>
 
             <div className="flex items-center space-x-2 sm:space-x-3">
@@ -181,6 +184,9 @@ export const CreateOrder = (): JSX.Element => {
             </Link>
             <Link href="/pickup" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
               Получение заказа
+            </Link>
+            <Link href="/user/profile" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
+              Профиль
             </Link>
           </nav>
         </div>

@@ -360,6 +360,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Изменение пароля пользователя
+  app.post("/api/user/change-password", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!userId || userRole !== 'user') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль пользователя" });
+      }
+
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Требуются все поля" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Новый пароль должен быть не менее 6 символов" });
+      }
+
+      const user = await storage.getUser(parseInt(userId as string));
+      if (!user) {
+        return res.status(404).json({ message: "Пользователь не найден" });
+      }
+
+      if (user.password !== currentPassword) {
+        return res.status(401).json({ message: "Неверный текущий пароль" });
+      }
+
+      await storage.updateUser(user.id, { password: newPassword });
+
+      res.json({ 
+        success: true,
+        message: "Пароль успешно изменен" 
+      });
+    } catch (error) {
+      console.error("Change user password error:", error);
+      res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
   // Вход в систему для операторов
   app.post("/api/operator/login", async (req, res) => {
     try {
