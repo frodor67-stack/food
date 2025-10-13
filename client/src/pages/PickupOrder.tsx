@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { QrCode } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
+import { getInitials } from "@/lib/utils";
 
 export const PickupOrder = (): JSX.Element => {
   const { user, logout } = useAuth();
@@ -38,7 +39,7 @@ export const PickupOrder = (): JSX.Element => {
 
             <div className="flex items-center space-x-2 sm:space-x-3">
               <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
-                {user?.username?.slice(0, 2).toUpperCase()}
+                {getInitials(user?.fullName)}
               </div>
               <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
                 Выйти

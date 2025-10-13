@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import QRCode from "qrcode";
+import { getInitials } from "@/lib/utils";
 
 interface Order {
   id: number;
@@ -128,7 +129,7 @@ export const MyOrders = (): JSX.Element => {
 
             <div className="flex items-center space-x-2 sm:space-x-3">
               <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
-                {user?.username?.slice(0, 2).toUpperCase()}
+                {getInitials(user?.fullName)}
               </div>
               <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
                 Выйти
