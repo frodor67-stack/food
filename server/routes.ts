@@ -505,6 +505,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Все поля обязательны" });
       }
 
+      // Проверяем ограничение по времени для заказов на текущий день
+      const orderDate = new Date(date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      orderDate.setHours(0, 0, 0, 0);
+      
+      // Если заказ на сегодня
+      if (orderDate.getTime() === today.getTime()) {
+        const currentHour = new Date().getHours();
+        const currentMinute = new Date().getMinutes();
+        const currentTimeInMinutes = currentHour * 60 + currentMinute;
+        const cutoffTimeInMinutes = 8 * 60; // 8:00 утра
+        
+        if (currentTimeInMinutes >= cutoffTimeInMinutes) {
+          return res.status(400).json({ 
+            message: "Заказ на текущий день можно сделать только до 8:00 утра. Пожалуйста, выберите другую дату." 
+          });
+        }
+      }
+
       const order = await storage.createOrder({
         userId,
         mealType,

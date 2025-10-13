@@ -60,6 +60,16 @@ export const CreateOrder = (): JSX.Element => {
     enabled: !!user?.organizationId,
   });
 
+  // Проверяем, можно ли заказать на сегодня (до 8:00)
+  const canOrderToday = React.useMemo(() => {
+    const now = new Date();
+    const currentHour = now.getHours();
+    const currentMinute = now.getMinutes();
+    const currentTimeInMinutes = currentHour * 60 + currentMinute;
+    const cutoffTimeInMinutes = 8 * 60; // 8:00 утра
+    return currentTimeInMinutes < cutoffTimeInMinutes;
+  }, []);
+
   // Генерируем ближайшие 7 дней
   const next7Days = React.useMemo(() => {
     const days = [];
@@ -69,11 +79,13 @@ export const CreateOrder = (): JSX.Element => {
       days.push({
         date: format(date, 'yyyy-MM-dd'),
         display: format(date, 'dd MMMM (EEEE)', { locale: ru }),
-        short: format(date, 'dd.MM', { locale: ru })
+        short: format(date, 'dd.MM', { locale: ru }),
+        isToday: i === 0,
+        isDisabled: i === 0 && !canOrderToday
       });
     }
     return days;
-  }, []);
+  }, [canOrderToday]);
 
   const canSubmit = selectedMealTypes.length > 0 && selectedLocation && selectedDates.length > 0;
 
@@ -283,10 +295,18 @@ export const CreateOrder = (): JSX.Element => {
                   Выберите дни (можно выбрать несколько)
                 </Label>
               </div>
+              {!canOrderToday && (
+                <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <p className="text-sm text-yellow-800">
+                    ⏰ Заказ на сегодня недоступен. Заказы на текущий день принимаются только до 8:00 утра.
+                  </p>
+                </div>
+              )}
               <div className="space-y-2 sm:space-y-3">
                 {next7Days.map((day) => {
                   const isSelected = selectedDates.includes(day.date);
                   const toggleDate = () => {
+                    if (day.isDisabled) return;
                     if (isSelected) {
                       setSelectedDates(selectedDates.filter(d => d !== day.date));
                     } else {
@@ -297,10 +317,12 @@ export const CreateOrder = (): JSX.Element => {
                     <div
                       key={day.date}
                       onClick={toggleDate}
-                      className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 cursor-pointer ${
-                        isSelected
-                          ? 'border-red-500 bg-red-50'
-                          : 'border-gray-200 hover:border-gray-300'
+                      className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 ${
+                        day.isDisabled
+                          ? 'opacity-50 cursor-not-allowed bg-gray-100 border-gray-200'
+                          : isSelected
+                          ? 'border-red-500 bg-red-50 cursor-pointer'
+                          : 'border-gray-200 hover:border-gray-300 cursor-pointer'
                       }`}
                     >
                       <div className="flex items-center space-x-3">
@@ -308,11 +330,20 @@ export const CreateOrder = (): JSX.Element => {
                           checked={isSelected}
                           onCheckedChange={toggleDate}
                           className="h-5 w-5"
+                          disabled={day.isDisabled}
                           data-testid={`checkbox-date-${day.date}`}
                         />
                         <div className="flex-1">
-                          <p className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                          <p className={`text-sm sm:text-base font-medium [font-family:'Inter',sans-serif] ${
+                            day.isDisabled ? 'text-gray-400' : 'text-gray-900'
+                          }`}>
                             {day.display}
+                            {day.isToday && !day.isDisabled && (
+                              <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">Сегодня</span>
+                            )}
+                            {day.isDisabled && (
+                              <span className="ml-2 text-xs text-gray-500">(недоступно)</span>
+                            )}
                           </p>
                         </div>
                       </div>
