@@ -101,6 +101,8 @@ export default function SuperAdminUsers() {
       fullName: "",
       employeeId: "",
       email: "",
+      organizationId: null,
+      pickupLocationId: null,
     },
   });
 
@@ -108,6 +110,16 @@ export default function SuperAdminUsers() {
   useEffect(() => {
     form.setValue("role", activeTab);
   }, [activeTab, form]);
+
+  // Сбрасываем место выдачи при изменении организации в форме редактирования
+  useEffect(() => {
+    const subscription = editForm.watch((value, { name }) => {
+      if (name === "organizationId") {
+        editForm.setValue("pickupLocationId", null);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [editForm]);
 
   // Получаем всех пользователей
   const { data: users, isLoading } = useQuery<any[]>({
