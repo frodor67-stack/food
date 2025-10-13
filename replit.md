@@ -1,112 +1,60 @@
 # Система FoodOrder
 
-## Обзор
-FoodOrder — это full-stack веб-приложение для управления корпоративными заказами еды. Оно предоставляет отдельные интерфейсы для сотрудников для размещения заказов и для администраторов для управления заказами, пользователями и организациями. Система предназначена для оптимизации процесса заказа еды в корпоративной среде, предлагая управление доступом на основе ролей и комплексные функции управления.
+## Overview
+FoodOrder is a full-stack web application designed for corporate food order management. It provides distinct interfaces for employees to place orders and for administrators to manage orders, users, and organizations. The system aims to streamline the corporate food ordering process by offering role-based access control and comprehensive management functionalities. Its key capabilities include multi-step order creation, status tracking, user and organization management, and a specialized operator interface for order pickup. The project's ambition is to optimize corporate food logistics, enhancing efficiency and user experience in meal management.
 
-## Последние изменения (13.10.2025)
-- Упрощена система статусов заказов до двух состояний: "Подтвержден" и "Выдан"
-- Реализовано обогащение данных заказов информацией о пользователях и организациях через API
-- Добавлена динамическая статистика на странице администратора заказов
-- Создан интерфейс безопасного изменения пароля администратора (`/admin/change-password`)
-- Добавлен API endpoint `/api/admin/change-password` с валидацией текущего пароля
-- Обновлена навигация администратора с добавлением ссылки на изменение пароля
-- Исправлено отображение реальных данных (ФИО, организация, тип питания) в таблице заказов
-- **Изменен логотип пользователя на инициалы полного имени**:
-  - Создана утилита `getInitials` в `client/src/lib/utils.ts` для извлечения инициалов из fullName
-  - Логотип теперь отображает первые буквы имени и фамилии (например, "Иванов Иван" -> "ИИ")
-  - Обработаны все крайние случаи: двусловные имена, односложные имена, однобуквенные имена
-  - Обновлены все страницы пользователя: MyOrders, CreateOrder, PickupOrder
-- **Добавлено временное ограничение:** заказы на текущий день можно сделать только до 8:00 утра
-  - Backend валидация с понятным сообщением об ошибке
-  - Frontend визуально отключает текущий день после 8:00 с предупреждением
-- **Добавлен QR-сканер для операторов** на странице выдачи заказов (`/operator/issue`)
-  - Интеграция с библиотекой `html5-qrcode` для сканирования QR-кодов через камеру
-  - Автоматический поиск сотрудника после сканирования QR-кода
-  - Поддержка JSON-формата QR-кодов и простого текста (табельный номер)
-  - Корректный lifecycle управления камерой (запуск/остановка/очистка ресурсов)
-- **Добавлен выбор места выдачи для операторов**
-  - Оператор может выбрать точку выдачи из списка доступных мест организации
-  - Динамическая загрузка списка мест выдачи из организации оператора
-  - Валидация выбора места перед поиском сотрудника или сканированием
-  - Интеграция с существующим API для фильтрации заказов по месту выдачи
-- **Добавлена роль СуперАдмина**
-  - Новая роль `superadmin` для глобального управления системой
-  - Страница логина СуперАдмина (`/superadmin/login`)
-  - Интерфейс управления всеми пользователями системы (`/superadmin/users`)
-  - API endpoints для CRUD операций с пользователями любых ролей
-  - Возможность создания пользователей всех типов (user, admin, operator, superadmin)
-  - Просмотр полной информации о пользователях с данными об организациях
-  - Удаление пользователей с автоматическим удалением связанных заказов
-  - **Функционал редактирования пользователей**:
-    - Форма редактирования с полной поддержкой всех полей (имя пользователя, пароль, роль, организация, место выдачи, ФИО, табельный номер, email)
-    - Возможность изменения роли пользователя
-    - Опциональное изменение пароля (при пустом поле пароль не меняется)
-    - Динамический выбор организации и места выдачи
-    - Вкладочный интерфейс с разделением пользователей по ролям
-- **Добавлен профиль оператора**
-  - Новая страница профиля оператора (`/operator/profile`)
-  - Возможность выбора точки выдачи в профиле
-  - API endpoint PUT `/api/operator/profile` для обновления точки выдачи
-  - Навигация к профилю добавлена на всех страницах оператора (OperatorOrders, OperatorIssue)
-  - Автоматическое обновление контекста пользователя после изменения точки выдачи
+## User Preferences
+- **Communication Style**: Clear and direct.
+- **Coding Style**: Focus on maintainable and scalable solutions.
+- **Workflow**: Iterative development with clear objectives for each step.
+- **Interaction**: Provide comprehensive solutions; only ask for clarification if absolutely necessary.
+- **General Working Preferences**:
+    - Prioritize security improvements, especially regarding authentication.
+    - Implement robust validation on both frontend and backend.
+    - Ensure new features are integrated seamlessly without regressing existing functionality.
+    - Validate all changes and additions thoroughly.
 
+## System Architecture
 
-## Архитектура системы
+### UI/UX Decisions
+-   **Frontend Framework**: React with TypeScript.
+-   **Styling**: Tailwind CSS with `shadcn/ui` components for a modern and consistent look.
+-   **Forms**: React Hook Form with Zod for robust validation.
+-   **State Management**: TanStack React Query for server state, React Context for authentication.
+-   **Routing**: Wouter for client-side routing.
+-   **Icons**: Lucide React for consistent iconography.
+-   **User Avatars**: Initials from full name for user avatars.
 
-### UI/UX решения
--   **Фронтенд-фреймворк**: React с TypeScript.
--   **Стилизация**: Tailwind CSS с использованием компонентов `shadcn/ui` для современного и согласованного вида.
--   **Формы**: React Hook Form с Zod для надежной валидации форм.
--   **Управление состоянием**: TanStack React Query для серверного состояния, React Context для аутентификации.
--   **Маршрутизация**: Wouter для клиентской маршрутизации.
--   **Иконки**: Lucide React для согласованной иконографии.
+### Technical Implementations
+-   **Backend Framework**: Express.js with TypeScript.
+-   **Database**: PostgreSQL, managed via Drizzle ORM.
+-   **API Design**: RESTful endpoints, returning JSON.
+-   **Authentication**: Role-based access (user/admin/operator/superadmin), organization-based authentication, login via employee ID and password, session persistence via `localStorage`. Secure password change interfaces with current password validation.
+-   **User Management**: Hierarchical organizations with multiple pickup locations, employee registration, administrative interface for user management, bulk user operations via JSON upload, full CRUD for users of all roles, including SuperAdmin role for global user management.
+-   **Order Management**: Multi-step order creation, simplified order statuses ("Confirmed", "Issued"), admin order management panel, menu integration. Orders for the current day can only be placed until 8:00 AM.
+-   **Organization Management**: Creation and management of organizations, multiple pickup locations per organization, user assignment to organizations, location-based order routing.
+-   **QR Code System**: Generation of ISO/IEC 18004 QR codes for order verification, containing full order information. Each employee has a unique, permanent QR code with personal and organizational data. QR scanner for operators using `html5-qrcode`.
+-   **Operator Interface**: Dedicated interface for order pickup operators tied to specific pickup locations. Features include: viewing orders by pickup location with filtering, searching employees by ID or QR code, issuing orders with status updates, ability to select a pickup point in the operator profile.
+-   **User Profile**: User profile page with personal information and secure password change functionality.
 
-### Технические реализации
--   **Бэкенд-фреймворк**: Express.js с TypeScript.
--   **База данных**: PostgreSQL, управляемая через Drizzle ORM.
--   **Дизайн API**: RESTful endpoints, возвращающие JSON.
--   **Аутентификация**: Доступ на основе ролей (user/admin/operator/superadmin), аутентификация на основе организации, вход по ID сотрудника и паролю, сохранение сессии через `localStorage`. Безопасное изменение пароля администратора через специальный интерфейс с валидацией текущего пароля.
--   **Управление пользователями**: Иерархические организации с несколькими местами получения, регистрация сотрудников, административный интерфейс для управления пользователями, массовые операции с пользователями через загрузку JSON.
--   **Управление заказами**: Многошаговое создание заказа, отслеживание статусов заказа (подтвержден, выдан), панель управления заказами для администратора, интеграция меню. Упрощенная система статусов для удобства использования.
--   **Управление организациями**: Создание и управление организациями, несколько мест получения на организацию, назначение пользователей организациям, отправка заказов на основе местоположения.
--   **Система QR-кодов**: Генерация QR-кодов по стандарту ISO/IEC 18004 для проверки получения заказа, содержащих полную информацию о заказе. Каждый сотрудник имеет уникальный постоянный QR код с данными: ФИО, табельный номер, организация.
--   **Интерфейс оператора**: Специальный интерфейс для операторов выдачи заказов, привязанных к конкретной точке выдачи. Функционал включает: просмотр заказов по точке выдачи с фильтрацией, поиск сотрудника по табельному номеру или QR коду, выдачу заказов с обновлением статуса.
+### System Design Choices
+-   **Database ORM**: Drizzle ORM with PostgreSQL dialect, centralized schema definitions, Drizzle Kit for migrations.
+-   **Session Management**: Express sessions with PostgreSQL store (`connect-pg-simple`).
+-   **Validation**: Zod schemas for frontend and backend request validation.
+-   **Development Workflow**: Vite for frontend bundling, `tsx` for backend development with hot reloading, `esbuild` for production backend builds.
+-   **Deployment Strategy**: Node.js 20 runtime, PostgreSQL 16, Vite dev server with Express API proxy, full-stack hot reloading. Production builds include optimized static frontend assets and a backend bundle.
+-   **Configuration Management**: Environment variables for database connections, separate build scripts for dev/prod, secure session configuration.
+-   **Health Monitoring**: `/api/health` endpoint for application status, comprehensive server startup logging, database connection validation on startup.
 
-### Выбор системного дизайна
--   **ORM базы данных**: Drizzle ORM с диалектом PostgreSQL, централизованные определения схем, Drizzle Kit для миграций.
--   **Управление сессиями**: Express sessions с хранилищем PostgreSQL (`connect-pg-simple`).
--   **Валидация**: Схемы Zod для валидации запросов на фронтенде и бэкенде.
--   **Рабочий процесс разработки**: Vite для сборки фронтенда, `tsx` для разработки бэкенда с горячей перезагрузкой, `esbuild` для продакшен сборки бэкенда.
--   **Стратегия развертывания**: Рантайм Node.js 20, PostgreSQL 16, Vite dev сервер с прокси Express API, full-stack горячая перезагрузка. Продакшен сборки включают оптимизированные статические ассеты для фронтенда и бандл бэкенда.
--   **Управление конфигурацией**: Переменные окружения для подключений к базе данных, отдельные скрипты сборки для dev/prod, безопасная конфигурация сессий.
--   **Мониторинг работоспособности**: Endpoint `/api/health` для статуса приложения, комплексное логирование запуска сервера, валидация подключения к базе данных при старте.
+## External Dependencies
 
-### Важное замечание о безопасности
-⚠️ **ВНИМАНИЕ**: Текущая реализация аутентификации использует клиентское хранилище (localStorage) и не имеет серверных сессий или JWT-токенов. Это означает:
-- Роли и ID пользователей передаются через HTTP headers, которые можно подделать
-- Отсутствует серверная валидация подлинности пользователя
-- Система подходит для внутреннего корпоративного использования в доверенной среде
-- **Для продакшена настоятельно рекомендуется**:
-  - Внедрить серверные сессии или JWT-аутентификацию
-  - Добавить middleware для проверки аутентификации на всех защищенных endpoints
-  - Использовать signed cookies или токены для защиты от подделки
-
-## Внешние зависимости
-
-### Зависимости фронтенда
--   **UI компоненты**: Примитивы Radix UI.
--   **Работа с датами**: `date-fns`.
--   **HTTP клиент**: Fetch API, интегрированный с TanStack React Query.
--   **QR-сканер**: `html5-qrcode` для сканирования QR-кодов через камеру устройства.
-
-### Зависимости бэкенда
--   **Драйвер базы данных**: `@neondatabase/serverless` для подключений PostgreSQL.
+-   **UI Components**: Radix UI primitives.
+-   **Date Handling**: `date-fns`.
+-   **HTTP Client**: Fetch API, integrated with TanStack React Query.
+-   **QR Scanner**: `html5-qrcode`.
+-   **Database Driver**: `@neondatabase/serverless` (for PostgreSQL).
 -   **ORM**: `drizzle-orm`, `drizzle-kit`.
--   **Хранилище сессий**: `connect-pg-simple`.
--   **WebSocket**: библиотека `ws`.
-
-### Инструменты разработки
--   **Инструмент сборки**: Vite (с плагином React).
--   **TypeScript**: Строгая конфигурация.
--   **Линтинг**: Модульная система ESNext.
--   **Интеграция Replit**: Плагин Cartographer.
+-   **Session Store**: `connect-pg-simple`.
+-   **WebSocket**: `ws` library.
+-   **Build Tool**: Vite.
+-   **Replit Integration**: Cartographer plugin.
