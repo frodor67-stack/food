@@ -1,10 +1,11 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { useEffect } from "react";
 
 import { Screen } from "@/pages/Screen";
 import { EmployeeLogin } from "@/pages/EmployeeLogin";
@@ -26,6 +27,23 @@ import OperatorIssue from "@/pages/OperatorIssue";
 
 function AppContent() {
   const { isAuthenticated, user } = useAuth();
+  const [location, setLocation] = useLocation();
+  
+  // Перенаправление после входа
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      const loginPaths = ['/employee/login', '/admin/login', '/operator/login', '/'];
+      if (loginPaths.includes(location)) {
+        if (user.role === 'admin') {
+          setLocation('/admin/orders');
+        } else if (user.role === 'operator') {
+          setLocation('/operator/orders');
+        } else {
+          setLocation('/create-order');
+        }
+      }
+    }
+  }, [isAuthenticated, user, location, setLocation]);
   
   return (
     <Switch>
