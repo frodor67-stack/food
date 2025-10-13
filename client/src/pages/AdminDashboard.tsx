@@ -2,7 +2,7 @@ import React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Users, Building2, FileText, Truck, Download, BarChart3, Table, LogOut, Lock } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Download, BarChart3, Table, LogOut, Lock } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -28,15 +28,13 @@ export const AdminDashboard = (): JSX.Element => {
 
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
-                     location.includes('/admin/reports') ? 'reports' :
-                     location.includes('/admin/pickup') ? 'pickup' : 'orders';
+                     location.includes('/admin/reports') ? 'reports' : 'orders';
 
   const menuItems = [
     { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
     { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
     { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
     { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
-    { id: 'pickup', label: 'Выдача заказов', icon: Truck, href: '/admin/pickup' },
   ];
 
   return (

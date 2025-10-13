@@ -20,7 +20,6 @@ import { AdminDashboard } from "@/pages/AdminDashboard";
 import { AdminUsers } from "@/pages/AdminUsers";
 import { AdminOrganizations } from "@/pages/AdminOrganizations";
 import { AdminReports } from "@/pages/AdminReports";
-import { AdminPickup } from "@/pages/AdminPickup";
 import { AdminChangePassword } from "@/pages/AdminChangePassword";
 import { InitDatabase } from "@/pages/InitDatabase";
 import OperatorLogin from "@/pages/OperatorLogin";
@@ -75,7 +74,6 @@ function AppContent() {
           <Route path="/admin/users" component={AdminUsers} />
           <Route path="/admin/organizations" component={AdminOrganizations} />
           <Route path="/admin/reports" component={AdminReports} />
-          <Route path="/admin/pickup" component={AdminPickup} />
           <Route path="/admin/change-password" component={AdminChangePassword} />
         </>
       ) : user?.role === 'operator' ? (

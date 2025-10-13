@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Users, Building2, FileText, Truck, Search, Filter, Download, LogOut, Lock } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Search, Filter, Download, LogOut, Lock } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -54,15 +54,13 @@ export const AdminOrders = (): JSX.Element => {
 
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
-                     location.includes('/admin/reports') ? 'reports' :
-                     location.includes('/admin/pickup') ? 'pickup' : 'orders';
+                     location.includes('/admin/reports') ? 'reports' : 'orders';
 
   const menuItems = [
     { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
     { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
     { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
     { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
-    { id: 'pickup', label: 'Выдача заказов', icon: Truck, href: '/admin/pickup' },
   ];
 
   const getStatusColor = (status: string) => {

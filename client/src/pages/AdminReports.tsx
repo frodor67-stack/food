@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ShoppingCart, Users, Building2, FileText, Truck, Download, Eye, LogOut, Lock } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Download, Eye, LogOut, Lock } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
@@ -46,15 +46,13 @@ export const AdminReports = (): JSX.Element => {
 
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
-                     location.includes('/admin/reports') ? 'reports' :
-                     location.includes('/admin/pickup') ? 'pickup' : 'orders';
+                     location.includes('/admin/reports') ? 'reports' : 'orders';
 
   const menuItems = [
     { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
     { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
     { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
     { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
-    { id: 'pickup', label: 'Выдача заказов', icon: Truck, href: '/admin/pickup' },
   ];
 
   const mockReportData = [

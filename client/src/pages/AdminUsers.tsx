@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Users, Building2, FileText, Truck, Search, Upload, Trash2, Plus, LogOut, Edit, Lock } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Search, Upload, Trash2, Plus, LogOut, Edit, Lock } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -225,15 +225,13 @@ export const AdminUsers = (): JSX.Element => {
 
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
-                     location.includes('/admin/reports') ? 'reports' :
-                     location.includes('/admin/pickup') ? 'pickup' : 'orders';
+                     location.includes('/admin/reports') ? 'reports' : 'orders';
 
   const menuItems = [
     { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
     { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
     { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
     { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
-    { id: 'pickup', label: 'Выдача заказов', icon: Truck, href: '/admin/pickup' },
   ];
 
   const mockUsers = [
