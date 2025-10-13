@@ -533,7 +533,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
-      const user = await storage.getUserById(parseInt(userId as string));
+      const user = await storage.getUser(parseInt(userId as string));
       if (!user || user.role !== 'superadmin') {
         return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
       }
@@ -581,7 +581,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
-      const user = await storage.getUserById(parseInt(userId as string));
+      const user = await storage.getUser(parseInt(userId as string));
       if (!user || user.role !== 'superadmin') {
         return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
       }
@@ -622,7 +622,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
-      const user = await storage.getUserById(parseInt(requestUserId as string));
+      const user = await storage.getUser(parseInt(requestUserId as string));
       if (!user || user.role !== 'superadmin') {
         return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
       }
@@ -655,7 +655,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
-      const user = await storage.getUserById(parseInt(requestUserId as string));
+      const user = await storage.getUser(parseInt(requestUserId as string));
       if (!user || user.role !== 'superadmin') {
         return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
       }

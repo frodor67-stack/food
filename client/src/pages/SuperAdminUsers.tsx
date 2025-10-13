@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { LogOut, UserPlus, Pencil, Trash2, Users, Shield } from "lucide-react";
@@ -49,6 +50,7 @@ export default function SuperAdminUsers() {
   const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState<"user" | "operator" | "admin" | "superadmin">("user");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
@@ -70,12 +72,17 @@ export default function SuperAdminUsers() {
     defaultValues: {
       username: "",
       password: "",
-      role: "user",
+      role: activeTab,
       fullName: "",
       employeeId: "",
       email: "",
     },
   });
+
+  // Обновляем роль в форме при смене активной вкладки
+  useEffect(() => {
+    form.setValue("role", activeTab);
+  }, [activeTab, form]);
 
   // Получаем всех пользователей
   const { data: users, isLoading } = useQuery<any[]>({
@@ -98,7 +105,15 @@ export default function SuperAdminUsers() {
         description: "Новый пользователь успешно добавлен в систему",
       });
       setIsCreateDialogOpen(false);
-      form.reset();
+      // Сбрасываем форму, но сохраняем роль активной вкладки
+      form.reset({
+        username: "",
+        password: "",
+        role: activeTab,
+        fullName: "",
+        employeeId: "",
+        email: "",
+      });
     },
     onError: (error: any) => {
       toast({
@@ -234,9 +249,10 @@ export default function SuperAdminUsers() {
                       <Select 
                         value={form.watch("role")} 
                         onValueChange={(value) => form.setValue("role", value as any)}
+                        disabled
                       >
                         <SelectTrigger data-testid="select-role">
-                          <SelectValue />
+                          <SelectValue placeholder={roleTranslation[activeTab]} />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="user">Сотрудник</SelectItem>
@@ -245,6 +261,9 @@ export default function SuperAdminUsers() {
                           <SelectItem value="superadmin">СуперАдмин</SelectItem>
                         </SelectContent>
                       </Select>
+                      <p className="text-xs text-gray-500">
+                        Роль определяется выбранной вкладкой
+                      </p>
                     </div>
 
                     <div className="space-y-2">
@@ -292,65 +311,84 @@ export default function SuperAdminUsers() {
           </CardHeader>
           
           <CardContent>
-            {isLoading ? (
-              <div className="space-y-3">
-                {[...Array(5)].map((_, i) => (
-                  <Skeleton key={i} className="h-16 w-full" />
-                ))}
-              </div>
-            ) : users && users.length > 0 ? (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>ID</TableHead>
-                      <TableHead>Имя пользователя</TableHead>
-                      <TableHead>Полное имя</TableHead>
-                      <TableHead>Роль</TableHead>
-                      <TableHead>Организация</TableHead>
-                      <TableHead>Табельный №</TableHead>
-                      <TableHead>Действия</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {users.map((u: any) => (
-                      <TableRow key={u.id} data-testid={`row-user-${u.id}`}>
-                        <TableCell className="font-medium">#{u.id}</TableCell>
-                        <TableCell>{u.username}</TableCell>
-                        <TableCell>{u.fullName || "—"}</TableCell>
-                        <TableCell>
-                          <Badge className={roleColors[u.role] || "bg-gray-100 text-gray-800"}>
-                            {roleTranslation[u.role] || u.role}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>{u.organizationName || "—"}</TableCell>
-                        <TableCell>{u.employeeId || "—"}</TableCell>
-                        <TableCell>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => openDeleteDialog(u.id)}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                              data-testid={`button-delete-${u.id}`}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500 text-lg">
-                  Нет пользователей в системе
-                </p>
-              </div>
-            )}
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "user" | "operator" | "admin" | "superadmin")}>
+              <TabsList className="grid w-full grid-cols-4 mb-6">
+                <TabsTrigger value="user" data-testid="tab-employees">
+                  Сотрудники
+                </TabsTrigger>
+                <TabsTrigger value="operator" data-testid="tab-operators">
+                  Операторы
+                </TabsTrigger>
+                <TabsTrigger value="admin" data-testid="tab-admins">
+                  Администраторы
+                </TabsTrigger>
+                <TabsTrigger value="superadmin" data-testid="tab-superadmins">
+                  СуперАдмины
+                </TabsTrigger>
+              </TabsList>
+
+              {["user", "operator", "admin", "superadmin"].map((role) => {
+                const filteredUsers = users?.filter((u: any) => u.role === role) || [];
+                
+                return (
+                  <TabsContent key={role} value={role}>
+                    {isLoading ? (
+                      <div className="space-y-3">
+                        {[...Array(5)].map((_, i) => (
+                          <Skeleton key={i} className="h-16 w-full" />
+                        ))}
+                      </div>
+                    ) : filteredUsers.length > 0 ? (
+                      <div className="overflow-x-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>ID</TableHead>
+                              <TableHead>Имя пользователя</TableHead>
+                              <TableHead>Полное имя</TableHead>
+                              <TableHead>Организация</TableHead>
+                              <TableHead>Табельный №</TableHead>
+                              <TableHead>Действия</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {filteredUsers.map((u: any) => (
+                              <TableRow key={u.id} data-testid={`row-user-${u.id}`}>
+                                <TableCell className="font-medium">#{u.id}</TableCell>
+                                <TableCell>{u.username}</TableCell>
+                                <TableCell>{u.fullName || "—"}</TableCell>
+                                <TableCell>{u.organizationName || "—"}</TableCell>
+                                <TableCell>{u.employeeId || "—"}</TableCell>
+                                <TableCell>
+                                  <div className="flex gap-2">
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => openDeleteDialog(u.id)}
+                                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                      data-testid={`button-delete-${u.id}`}
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  </div>
+                                </TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    ) : (
+                      <div className="text-center py-12">
+                        <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                        <p className="text-gray-500 text-lg">
+                          Нет пользователей с ролью "{roleTranslation[role]}"
+                        </p>
+                      </div>
+                    )}
+                  </TabsContent>
+                );
+              })}
+            </Tabs>
           </CardContent>
         </Card>
 
