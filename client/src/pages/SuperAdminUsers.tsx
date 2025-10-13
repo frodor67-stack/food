@@ -52,8 +52,10 @@ export default function SuperAdminUsers() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState<"user" | "operator" | "admin" | "superadmin">("user");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [editingUser, setEditingUser] = useState<any | null>(null);
 
   // Если пользователь не СуперАдмин, перенаправляем
   useEffect(() => {
@@ -73,6 +75,29 @@ export default function SuperAdminUsers() {
       username: "",
       password: "",
       role: activeTab,
+      fullName: "",
+      employeeId: "",
+      email: "",
+    },
+  });
+
+  const editFormSchema = z.object({
+    username: z.string().min(1, "Введите имя пользователя"),
+    password: z.string().min(6, "Пароль должен быть не менее 6 символов").optional().or(z.literal("")),
+    role: z.enum(["user", "admin", "operator", "superadmin"]),
+    fullName: z.string().optional(),
+    employeeId: z.string().optional(),
+    email: z.string().email().optional().or(z.literal("")),
+    organizationId: z.coerce.number().optional().nullable(),
+    pickupLocationId: z.coerce.number().optional().nullable(),
+  });
+
+  const editForm = useForm<z.infer<typeof editFormSchema>>({
+    resolver: zodResolver(editFormSchema),
+    defaultValues: {
+      username: "",
+      password: "",
+      role: "user",
       fullName: "",
       employeeId: "",
       email: "",
@@ -124,6 +149,29 @@ export default function SuperAdminUsers() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      return await apiRequest(`/api/superadmin/users/${id}`, "PUT", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/superadmin/users"] });
+      toast({
+        title: "Пользователь обновлен",
+        description: "Данные пользователя успешно обновлены",
+      });
+      setIsEditDialogOpen(false);
+      setEditingUser(null);
+      editForm.reset();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка обновления",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
       return await apiRequest(`/api/superadmin/users/${id}`, "DELETE");
@@ -155,10 +203,36 @@ export default function SuperAdminUsers() {
     createMutation.mutate(data);
   };
 
+  const handleUpdateUser = (data: any) => {
+    if (editingUser) {
+      // Если пароль не указан, удаляем его из данных
+      const updateData = { ...data };
+      if (!updateData.password || updateData.password === "") {
+        delete updateData.password;
+      }
+      updateMutation.mutate({ id: editingUser.id, data: updateData });
+    }
+  };
+
   const handleDeleteUser = () => {
     if (selectedUserId) {
       deleteMutation.mutate(selectedUserId);
     }
+  };
+
+  const openEditDialog = (userData: any) => {
+    setEditingUser(userData);
+    editForm.reset({
+      username: userData.username || "",
+      password: "",
+      role: userData.role || "user",
+      fullName: userData.fullName || "",
+      employeeId: userData.employeeId || "",
+      email: userData.email || "",
+      organizationId: userData.organizationId || null,
+      pickupLocationId: userData.pickupLocationId || null,
+    });
+    setIsEditDialogOpen(true);
   };
 
   const openDeleteDialog = (userId: number) => {
@@ -364,6 +438,15 @@ export default function SuperAdminUsers() {
                                     <Button
                                       variant="ghost"
                                       size="sm"
+                                      onClick={() => openEditDialog(u)}
+                                      className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                                      data-testid={`button-edit-${u.id}`}
+                                    >
+                                      <Pencil className="w-4 h-4" />
+                                    </Button>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
                                       onClick={() => openDeleteDialog(u.id)}
                                       className="text-red-600 hover:text-red-700 hover:bg-red-50"
                                       data-testid={`button-delete-${u.id}`}
@@ -391,6 +474,150 @@ export default function SuperAdminUsers() {
             </Tabs>
           </CardContent>
         </Card>
+
+        {/* Edit User Dialog */}
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Редактировать пользователя</DialogTitle>
+              <DialogDescription>
+                Измените данные пользователя. Оставьте пароль пустым, чтобы не менять его.
+              </DialogDescription>
+            </DialogHeader>
+            <form onSubmit={editForm.handleSubmit(handleUpdateUser)} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-username">Имя пользователя*</Label>
+                <Input
+                  id="edit-username"
+                  {...editForm.register("username")}
+                  data-testid="input-edit-username"
+                />
+                {editForm.formState.errors.username && (
+                  <p className="text-sm text-red-600">{editForm.formState.errors.username.message}</p>
+                )}
+              </div>
+              
+              <div className="space-y-2">
+                <Label htmlFor="edit-password">Новый пароль (оставьте пустым, чтобы не менять)</Label>
+                <Input
+                  id="edit-password"
+                  type="password"
+                  {...editForm.register("password")}
+                  data-testid="input-edit-password"
+                />
+                {editForm.formState.errors.password && (
+                  <p className="text-sm text-red-600">{editForm.formState.errors.password.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-role">Роль*</Label>
+                <Select 
+                  value={editForm.watch("role")} 
+                  onValueChange={(value) => editForm.setValue("role", value as any)}
+                >
+                  <SelectTrigger data-testid="select-edit-role">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="user">Сотрудник</SelectItem>
+                    <SelectItem value="operator">Оператор</SelectItem>
+                    <SelectItem value="admin">Администратор</SelectItem>
+                    <SelectItem value="superadmin">СуперАдмин</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-fullName">Полное имя</Label>
+                <Input
+                  id="edit-fullName"
+                  {...editForm.register("fullName")}
+                  data-testid="input-edit-fullname"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-employeeId">Табельный номер</Label>
+                <Input
+                  id="edit-employeeId"
+                  {...editForm.register("employeeId")}
+                  data-testid="input-edit-employee-id"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-email">Email</Label>
+                <Input
+                  id="edit-email"
+                  type="email"
+                  {...editForm.register("email")}
+                  data-testid="input-edit-email"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-organizationId">Организация</Label>
+                <Select
+                  value={editForm.watch("organizationId")?.toString() || "none"}
+                  onValueChange={(value) => editForm.setValue("organizationId", value === "none" ? null : parseInt(value))}
+                >
+                  <SelectTrigger data-testid="select-edit-organization">
+                    <SelectValue placeholder="Выберите организацию" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Без организации</SelectItem>
+                    {organizations?.map((org: any) => (
+                      <SelectItem key={org.id} value={org.id.toString()}>
+                        {org.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-pickupLocationId">Место выдачи</Label>
+                <Select
+                  value={editForm.watch("pickupLocationId")?.toString() || "none"}
+                  onValueChange={(value) => editForm.setValue("pickupLocationId", value === "none" ? null : parseInt(value))}
+                  disabled={!editForm.watch("organizationId")}
+                >
+                  <SelectTrigger data-testid="select-edit-pickup-location">
+                    <SelectValue placeholder="Выберите место выдачи" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">Без места выдачи</SelectItem>
+                    {editForm.watch("organizationId") && organizations?.find((o: any) => o.id === editForm.watch("organizationId"))?.locations?.map((loc: any, idx: number) => (
+                      <SelectItem key={idx} value={idx.toString()}>
+                        {loc}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsEditDialogOpen(false)}
+                  data-testid="button-cancel-edit"
+                >
+                  Отмена
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={updateMutation.isPending}
+                  className="bg-purple-600 hover:bg-purple-700"
+                  data-testid="button-submit-edit"
+                >
+                  {updateMutation.isPending ? "Сохранение..." : "Сохранить"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
 
         {/* Delete Confirmation Dialog */}
         <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
