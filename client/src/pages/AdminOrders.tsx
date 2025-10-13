@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Users, Building2, FileText, Truck, Search, Filter, Download, LogOut } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Truck, Search, Filter, Download, LogOut, Lock } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -124,7 +124,14 @@ export const AdminOrders = (): JSX.Element => {
           })}
         </nav>
 
-        <div className="p-3 lg:p-4 border-t border-gray-200">
+        <div className="p-3 lg:p-4 border-t border-gray-200 space-y-1">
+          <Link
+            href="/admin/change-password"
+            className="flex items-center space-x-2 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+          >
+            <Lock className="w-3 h-3 lg:w-4 lg:h-4" />
+            <span>Изменить пароль</span>
+          </Link>
           <Button
             variant="ghost"
             size="sm"

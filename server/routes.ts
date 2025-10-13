@@ -322,6 +322,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Изменение пароля администратора
+  app.post("/api/admin/change-password", async (req, res) => {
+    try {
+      const { username, currentPassword, newPassword } = req.body;
+      
+      if (!username || !currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Требуются все поля" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Новый пароль должен быть не менее 6 символов" });
+      }
+
+      const user = await storage.getUserByUsername(username);
+      if (!user) {
+        return res.status(404).json({ message: "Пользователь не найден" });
+      }
+
+      if (user.role !== 'admin') {
+        return res.status(403).json({ message: "Доступ только для администраторов" });
+      }
+
+      if (user.password !== currentPassword) {
+        return res.status(401).json({ message: "Неверный текущий пароль" });
+      }
+
+      await storage.updateUser(user.id, { password: newPassword });
+
+      res.json({ 
+        success: true,
+        message: "Пароль успешно изменен" 
+      });
+    } catch (error) {
+      console.error("Change admin password error:", error);
+      res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
   // Вход в систему для операторов
   app.post("/api/operator/login", async (req, res) => {
     try {
