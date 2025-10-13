@@ -125,15 +125,14 @@ export const MyOrders = (): JSX.Element => {
               <Link href="/pickup" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
                 Получение заказа
               </Link>
-              <Link href="/user/profile" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                Профиль
-              </Link>
             </nav>
 
             <div className="flex items-center space-x-2 sm:space-x-3">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600">
-                {getInitials(user?.fullName)}
-              </div>
+              <Link href="/user/profile" aria-label="Открыть профиль">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600 hover:bg-gray-400 cursor-pointer transition-colors">
+                  {getInitials(user?.fullName)}
+                </div>
+              </Link>
               <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
                 Выйти
               </Button>
@@ -150,9 +149,6 @@ export const MyOrders = (): JSX.Element => {
             </Link>
             <Link href="/pickup" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
               Получение заказа
-            </Link>
-            <Link href="/user/profile" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
-              Профиль
             </Link>
           </nav>
         </div>
