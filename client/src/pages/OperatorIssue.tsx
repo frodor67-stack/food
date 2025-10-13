@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useState, useEffect, useRef } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -7,11 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Search, Package, CheckCircle, User, Calendar, ArrowLeft } from "lucide-react";
+import { Search, Package, CheckCircle, User, Calendar, ArrowLeft, Camera, ScanLine } from "lucide-react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
+import { Html5QrcodeScanner, Html5QrcodeScanType } from "html5-qrcode";
+import type { Organization } from "@shared/schema";
 
 const mealTypeTranslation: Record<string, string> = {
   breakfast: "Завтрак",
@@ -42,6 +45,9 @@ export default function OperatorIssue() {
   const [employeeId, setEmployeeId] = useState("");
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [selectedLocation, setSelectedLocation] = useState<string>("");
+  const [isScanning, setIsScanning] = useState(false);
+  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
 
   // Если пользователь не оператор, перенаправляем
   if (!user || user.role !== "operator") {
@@ -49,9 +55,120 @@ export default function OperatorIssue() {
     return null;
   }
 
+  // Получаем организацию для получения списка мест выдачи
+  const { data: organization } = useQuery<Organization>({
+    queryKey: ["/api/organizations", user.organizationId],
+    queryFn: async () => {
+      const response = await fetch(`/api/organizations/${user.organizationId}`);
+      if (!response.ok) throw new Error("Failed to fetch organization");
+      return response.json();
+    },
+    enabled: !!user.organizationId,
+  });
+
+  // Устанавливаем начальное место выдачи
+  useEffect(() => {
+    if (user.pickupLocation && !selectedLocation) {
+      setSelectedLocation(user.pickupLocation);
+    }
+  }, [user.pickupLocation, selectedLocation]);
+
+  // Инициализация сканера после монтирования контейнера
+  useEffect(() => {
+    if (!isScanning) return;
+
+    // Очищаем предыдущий сканер если есть
+    if (scannerRef.current) {
+      scannerRef.current.clear();
+      scannerRef.current = null;
+    }
+
+    const initScanner = async () => {
+      try {
+        const scanner = new Html5QrcodeScanner(
+          "qr-reader",
+          { 
+            fps: 10,
+            qrbox: { width: 250, height: 250 },
+            supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
+          },
+          false
+        );
+
+        scanner.render(
+          (decodedText) => {
+            // QR-код успешно отсканирован - сначала останавливаем сканер
+            scanner.clear();
+            scannerRef.current = null;
+            
+            try {
+              // Пробуем распарсить JSON из QR-кода
+              const qrData = JSON.parse(decodedText);
+              if (qrData.employeeId) {
+                setEmployeeId(qrData.employeeId);
+                searchMutation.mutate(qrData.employeeId);
+                setIsScanning(false);
+              }
+            } catch {
+              // Если не JSON, используем как табельный номер
+              setEmployeeId(decodedText);
+              searchMutation.mutate(decodedText);
+              setIsScanning(false);
+            }
+          },
+          (errorMessage) => {
+            // Игнорируем ошибки сканирования (они постоянные)
+          }
+        );
+
+        scannerRef.current = scanner;
+      } catch (err: any) {
+        toast({
+          title: "Ошибка сканера",
+          description: err.message || "Не удалось запустить сканер",
+          variant: "destructive",
+        });
+        setIsScanning(false);
+      }
+    };
+
+    initScanner();
+  }, [isScanning]);
+
+  // Очистка сканера при размонтировании или отключении
+  useEffect(() => {
+    return () => {
+      if (scannerRef.current) {
+        scannerRef.current.clear();
+        scannerRef.current = null;
+      }
+    };
+  }, []);
+
+  const startScanning = () => {
+    if (!selectedLocation) {
+      toast({
+        title: "Выберите место выдачи",
+        description: "Необходимо выбрать место выдачи перед сканированием",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsScanning(true);
+  };
+
+  const stopScanning = () => {
+    if (scannerRef.current) {
+      scannerRef.current.clear();
+      scannerRef.current = null;
+    }
+    setIsScanning(false);
+  };
+
   const searchMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`/api/operator/employee-orders/${id}?location=${encodeURIComponent(user.pickupLocation || '')}`);
+      const response = await fetch(`/api/operator/employee-orders/${id}?location=${encodeURIComponent(selectedLocation)}`);
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.message || "Ошибка поиска сотрудника");
@@ -102,6 +219,14 @@ export default function OperatorIssue() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedLocation) {
+      toast({
+        title: "Выберите место выдачи",
+        description: "Необходимо выбрать место выдачи перед поиском",
+        variant: "destructive",
+      });
+      return;
+    }
     if (employeeId.trim()) {
       searchMutation.mutate(employeeId.trim());
     }
@@ -116,6 +241,8 @@ export default function OperatorIssue() {
     setEmployee(null);
     setOrders([]);
   };
+
+  const availableLocations = organization?.locations || [];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -135,7 +262,7 @@ export default function OperatorIssue() {
             <div className="flex-1">
               <h1 className="text-2xl font-bold text-gray-900">Выдача заказов</h1>
               <p className="text-sm text-gray-600 mt-1">
-                Точка выдачи: {user.pickupLocation}
+                {user.fullName}
               </p>
             </div>
           </div>
@@ -144,6 +271,88 @@ export default function OperatorIssue() {
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Location Selector */}
+        <Card className="mb-6 border-red-200 bg-red-50">
+          <CardHeader>
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <Package className="w-5 h-5" />
+              Место выдачи
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2">
+              <Label htmlFor="location">Выберите точку выдачи</Label>
+              <Select 
+                value={selectedLocation} 
+                onValueChange={setSelectedLocation}
+              >
+                <SelectTrigger 
+                  id="location" 
+                  className="h-11 bg-white"
+                  data-testid="select-pickup-location"
+                >
+                  <SelectValue placeholder="Выберите место выдачи" />
+                </SelectTrigger>
+                <SelectContent>
+                  {availableLocations.map((location: string, index: number) => (
+                    <SelectItem key={index} value={location}>
+                      {location}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {!selectedLocation && (
+                <p className="text-sm text-red-600 mt-1">
+                  Выберите место выдачи для начала работы
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* QR Scanner */}
+        <Card className="mb-6 border-blue-200 bg-blue-50">
+          <CardHeader>
+            <CardTitle className="text-lg font-semibold flex items-center gap-2">
+              <ScanLine className="w-5 h-5" />
+              Сканер QR-кодов
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {!isScanning ? (
+                <Button
+                  onClick={startScanning}
+                  disabled={!selectedLocation}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12"
+                  data-testid="button-start-scanner"
+                >
+                  <Camera className="w-5 h-5 mr-2" />
+                  Включить сканер QR-кодов
+                </Button>
+              ) : (
+                <div className="space-y-3">
+                  <div 
+                    id="qr-reader" 
+                    className="w-full rounded-lg overflow-hidden"
+                  />
+                  <Button
+                    onClick={stopScanning}
+                    variant="outline"
+                    className="w-full border-blue-600 text-blue-600 hover:bg-blue-50"
+                    data-testid="button-stop-scanner"
+                  >
+                    Отключить сканер
+                  </Button>
+                </div>
+              )}
+              <p className="text-sm text-gray-600 text-center">
+                Наведите камеру на QR-код сотрудника для автоматического поиска
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
         {/* Search Form */}
         <Card className="mb-6">
           <CardHeader>
@@ -170,7 +379,7 @@ export default function OperatorIssue() {
                   />
                   <Button
                     type="submit"
-                    disabled={!employeeId.trim() || searchMutation.isPending}
+                    disabled={!employeeId.trim() || !selectedLocation || searchMutation.isPending}
                     className="bg-red-600 hover:bg-red-700 text-white"
                     data-testid="button-search"
                   >
@@ -179,7 +388,7 @@ export default function OperatorIssue() {
                 </div>
               </div>
               <p className="text-sm text-gray-500">
-                Или отсканируйте QR код сотрудника для автоматического поиска
+                Введите табельный номер вручную или используйте сканер QR-кода
               </p>
             </form>
           </CardContent>
@@ -187,10 +396,10 @@ export default function OperatorIssue() {
 
         {/* Employee Info */}
         {employee && (
-          <Card className="mb-6 border-blue-200 bg-blue-50">
+          <Card className="mb-6 border-green-200 bg-green-50">
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center">
+                <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center">
                   <User className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex-1">
