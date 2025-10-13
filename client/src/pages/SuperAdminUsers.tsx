@@ -579,7 +579,7 @@ export default function SuperAdminUsers() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Без организации</SelectItem>
-                    {organizations?.map((org: any) => (
+                    {Array.isArray(organizations) && organizations.map((org: any) => (
                       <SelectItem key={org.id} value={org.id.toString()}>
                         {org.name}
                       </SelectItem>
@@ -600,7 +600,7 @@ export default function SuperAdminUsers() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="none">Без места выдачи</SelectItem>
-                    {editForm.watch("organizationId") && organizations?.find((o: any) => o.id === editForm.watch("organizationId"))?.locations?.map((loc: any, idx: number) => (
+                    {editForm.watch("organizationId") && Array.isArray(organizations) && organizations.find((o: any) => o.id === editForm.watch("organizationId"))?.locations?.map((loc: any, idx: number) => (
                       <SelectItem key={idx} value={idx.toString()}>
                         {loc}
                       </SelectItem>

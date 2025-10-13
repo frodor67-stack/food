@@ -405,6 +405,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Обновление профиля оператора (точка выдачи)
+  app.put("/api/operator/profile", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'operator') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль оператора" });
+      }
+
+      const { pickupLocationId } = req.body;
+      
+      if (pickupLocationId === null || pickupLocationId === undefined) {
+        return res.status(400).json({ message: "Требуется указать точку выдачи" });
+      }
+
+      // Обновляем место выдачи оператора
+      const updatedUser = await storage.updateUser(parseInt(userId as string), { 
+        pickupLocationId: parseInt(pickupLocationId) 
+      });
+      
+      // Получаем информацию о новом месте выдачи
+      let pickupLocation = null;
+      if (updatedUser.organizationId && updatedUser.pickupLocationId !== null) {
+        const organization = await storage.getOrganizationById(updatedUser.organizationId);
+        if (organization && organization.locations && organization.locations[updatedUser.pickupLocationId]) {
+          pickupLocation = organization.locations[updatedUser.pickupLocationId];
+        }
+      }
+
+      res.json({ 
+        message: "Профиль обновлен успешно",
+        user: {
+          id: updatedUser.id,
+          username: updatedUser.username,
+          role: updatedUser.role,
+          organizationId: updatedUser.organizationId,
+          pickupLocationId: updatedUser.pickupLocationId,
+          pickupLocation: pickupLocation,
+          fullName: updatedUser.fullName
+        }
+      });
+    } catch (error) {
+      console.error("Error updating operator profile:", error);
+      res.status(500).json({ message: "Ошибка обновления профиля" });
+    }
+  });
+
   // Получение заказов по точке выдачи для оператора
   app.get("/api/operator/orders", async (req, res) => {
     try {
