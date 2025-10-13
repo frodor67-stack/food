@@ -25,6 +25,8 @@ import { InitDatabase } from "@/pages/InitDatabase";
 import OperatorLogin from "@/pages/OperatorLogin";
 import OperatorOrders from "@/pages/OperatorOrders";
 import OperatorIssue from "@/pages/OperatorIssue";
+import { SuperAdminLogin } from "@/pages/SuperAdminLogin";
+import SuperAdminUsers from "@/pages/SuperAdminUsers";
 
 function AppContent() {
   const { isAuthenticated, user } = useAuth();
@@ -33,9 +35,11 @@ function AppContent() {
   // Перенаправление после входа
   useEffect(() => {
     if (isAuthenticated && user) {
-      const loginPaths = ['/employee/login', '/admin/login', '/operator/login', '/'];
+      const loginPaths = ['/employee/login', '/admin/login', '/operator/login', '/superadmin/login', '/'];
       if (loginPaths.includes(location)) {
-        if (user.role === 'admin') {
+        if (user.role === 'superadmin') {
+          setLocation('/superadmin/users');
+        } else if (user.role === 'admin') {
           setLocation('/admin/orders');
         } else if (user.role === 'operator') {
           setLocation('/operator/orders');
@@ -53,9 +57,15 @@ function AppContent() {
       <Route path="/employee/login" component={EmployeeLogin} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/operator/login" component={OperatorLogin} />
+      <Route path="/superadmin/login" component={SuperAdminLogin} />
       
       {!isAuthenticated ? (
         <Route path="/" component={Screen} />
+      ) : user?.role === 'superadmin' ? (
+        <>
+          <Route path="/" component={SuperAdminUsers} />
+          <Route path="/superadmin/users" component={SuperAdminUsers} />
+        </>
       ) : user?.role === 'admin' ? (
         <>
           <Route path="/" component={AdminDashboard} />
