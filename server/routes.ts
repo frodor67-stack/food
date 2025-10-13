@@ -486,6 +486,136 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ==================== SuperAdmin Routes ====================
+  
+  // Вход в систему для СуперАдмина
+  app.post("/api/superadmin/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ message: "Требуется имя пользователя и пароль" });
+      }
+
+      const user = await storage.getUserByUsername(username);
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: "Неверные учетные данные" });
+      }
+
+      // Проверяем, что это СуперАдмин
+      if (user.role !== 'superadmin') {
+        return res.status(401).json({ message: "Доступ только для СуперАдминов" });
+      }
+
+      res.json({ 
+        message: "Успешный вход СуперАдмина", 
+        user: { 
+          id: user.id, 
+          username: user.username, 
+          role: user.role,
+          fullName: user.fullName 
+        } 
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Внутренняя ошибка сервера" });
+    }
+  });
+
+  // Получение всех пользователей системы
+  app.get("/api/superadmin/users", async (req, res) => {
+    try {
+      const allUsers = await storage.getAllUsers();
+      
+      // Обогащаем данные пользователей информацией об организациях
+      const usersWithOrgs = await Promise.all(
+        allUsers.map(async (user) => {
+          let organization = null;
+          let pickupLocation = null;
+          
+          if (user.organizationId) {
+            organization = await storage.getOrganizationById(user.organizationId);
+            
+            if (organization && user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
+              pickupLocation = organization.locations?.[user.pickupLocationId] || null;
+            }
+          }
+          
+          return {
+            ...user,
+            organizationName: organization?.name || null,
+            pickupLocation: pickupLocation
+          };
+        })
+      );
+      
+      res.json(usersWithOrgs);
+    } catch (error) {
+      console.error("Error fetching all users:", error);
+      res.status(500).json({ message: "Ошибка получения пользователей" });
+    }
+  });
+
+  // Создание нового пользователя (любого типа)
+  app.post("/api/superadmin/users", async (req, res) => {
+    try {
+      const userData = req.body;
+      
+      if (!userData.username || !userData.password || !userData.role) {
+        return res.status(400).json({ message: "Требуются username, password и role" });
+      }
+
+      // Проверяем, не существует ли пользователь
+      const existingUser = await storage.getUserByUsername(userData.username);
+      if (existingUser) {
+        return res.status(400).json({ message: "Пользователь с таким именем уже существует" });
+      }
+
+      const newUser = await storage.createUser(userData);
+      
+      res.json({ 
+        message: "Пользователь создан успешно",
+        user: newUser
+      });
+    } catch (error) {
+      console.error("Error creating user:", error);
+      res.status(500).json({ message: "Ошибка создания пользователя" });
+    }
+  });
+
+  // Обновление пользователя
+  app.put("/api/superadmin/users/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      const userData = req.body;
+      
+      // Обновляем пользователя
+      const updatedUser = await storage.updateUser(userId, userData);
+      
+      res.json({ 
+        message: "Пользователь обновлен успешно",
+        user: updatedUser
+      });
+    } catch (error) {
+      console.error("Error updating user:", error);
+      res.status(500).json({ message: "Ошибка обновления пользователя" });
+    }
+  });
+
+  // Удаление пользователя
+  app.delete("/api/superadmin/users/:id", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      // Удаляем пользователя вместе с его заказами
+      await storage.deleteUserWithOrders(userId);
+      
+      res.json({ message: "Пользователь удален успешно" });
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      res.status(500).json({ message: "Ошибка удаления пользователя" });
+    }
+  });
+
   // Получение меню
   app.get("/api/menu", async (req, res) => {
     try {
