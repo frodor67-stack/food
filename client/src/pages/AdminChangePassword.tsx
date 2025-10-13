@@ -9,7 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, Lock, LogOut } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 const changePasswordSchema = z.object({
   username: z.string().min(1, "Введите логин"),
@@ -26,6 +27,7 @@ type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
 export const AdminChangePassword = () => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { logout } = useAuth();
 
   const form = useForm<ChangePasswordForm>({
     resolver: zodResolver(changePasswordSchema),
@@ -66,8 +68,8 @@ export const AdminChangePassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-2xl mx-auto p-4 sm:p-6">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <div className="flex-1 max-w-2xl mx-auto p-4 sm:p-6 w-full pb-32">
         <Button
           variant="ghost"
           onClick={() => setLocation("/admin/orders")}
@@ -87,7 +89,7 @@ export const AdminChangePassword = () => {
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <form id="change-password-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                   control={form.control}
                   name="username"
@@ -162,15 +164,6 @@ export const AdminChangePassword = () => {
                     </FormItem>
                   )}
                 />
-
-                <Button
-                  type="submit"
-                  className="w-full bg-red-600 hover:bg-red-700 text-white"
-                  disabled={changePasswordMutation.isPending}
-                  data-testid="button-change-password"
-                >
-                  {changePasswordMutation.isPending ? "Изменение..." : "Изменить пароль"}
-                </Button>
               </form>
             </Form>
 
@@ -181,6 +174,31 @@ export const AdminChangePassword = () => {
             </div>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Fixed Footer */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg">
+        <div className="max-w-2xl mx-auto flex gap-3">
+          <Button
+            type="submit"
+            form="change-password-form"
+            className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+            disabled={changePasswordMutation.isPending}
+            data-testid="button-change-password"
+          >
+            <Lock className="h-4 w-4 mr-2" />
+            {changePasswordMutation.isPending ? "Изменение..." : "Изменить пароль"}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={logout}
+            className="flex-1"
+            data-testid="button-logout"
+          >
+            <LogOut className="h-4 w-4 mr-2" />
+            Выйти
+          </Button>
+        </div>
       </div>
     </div>
   );
