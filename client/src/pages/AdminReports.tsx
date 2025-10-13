@@ -9,11 +9,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ShoppingCart, Users, Building2, FileText, Download, Eye, LogOut, Lock, ChevronDown, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import type { Organization } from "@shared/schema";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 const reportSchema = z.object({
   startDate: z.string().min(1, "Выберите дату начала"),
@@ -25,11 +27,43 @@ const reportSchema = z.object({
 
 type ReportForm = z.infer<typeof reportSchema>;
 
+interface ReportData {
+  id: number;
+  organization: string;
+  organizationCode: string;
+  location: string;
+  employeeId: string;
+  employeeName: string;
+  mealType: string;
+  date: string;
+  status: string;
+  totalAmount: string;
+  createdAt: Date;
+}
+
+interface ReportMeta {
+  generatedAt: string;
+  period: { startDate: string; endDate: string };
+  totalRecords: number;
+  filters: {
+    organizations: number[] | undefined;
+    locations: string[] | undefined;
+    reportType: string;
+  };
+}
+
+interface ReportResponse {
+  meta: ReportMeta;
+  data: ReportData[];
+}
+
 export const AdminReports = (): JSX.Element => {
   const { user, logout } = useAuth();
+  const { toast } = useToast();
   const [location] = useLocation();
   const [selectedOrganizations, setSelectedOrganizations] = useState<number[]>([]);
   const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
+  const [reportResult, setReportResult] = useState<ReportResponse | null>(null);
 
   const { data: organizations = [] } = useQuery({
     queryKey: ['/api/organizations'],
@@ -126,32 +160,40 @@ export const AdminReports = (): JSX.Element => {
     return selectedLocations.join(', ');
   };
 
-  const mockReportData = [
-    {
-      organization: "ООО \"Технологии\"",
-      location: "Склад №1",
-      employeeId: "001234",
-      employee: "Иванов Иван Иванович",
-      pickupDate: "10.06.2025"
+  const generateReportMutation = useMutation({
+    mutationFn: async (data: ReportForm) => {
+      const response = await apiRequest('/api/admin/reports/generate', 'POST', data);
+      return response as ReportResponse;
     },
-    {
-      organization: "АО \"Производство\"", 
-      location: "Офис центральный",
-      employeeId: "002567",
-      employee: "Петрова Анна Сергеевна",
-      pickupDate: "11.06.2025"
+    onSuccess: (data) => {
+      setReportResult(data);
+      toast({
+        title: "Отчет сформирован",
+        description: `Найдено записей: ${data.meta.totalRecords}`,
+      });
     },
-    {
-      organization: "ИП Иванов",
-      location: "Филиал Север",
-      employeeId: "003891",
-      employee: "Сидоров Петр Александрович",
-      pickupDate: "12.06.2025"
-    }
-  ];
+    onError: (error: Error) => {
+      toast({
+        title: "Ошибка",
+        description: error.message || "Не удалось сформировать отчет",
+        variant: "destructive",
+      });
+    },
+  });
 
-  const onSubmit = (data: ReportForm) => {
-    console.log("Generating report:", data);
+  const handleGenerateReport = () => {
+    const formData = form.getValues();
+    
+    if (!formData.startDate || !formData.endDate) {
+      toast({
+        title: "Ошибка",
+        description: "Укажите период для отчета",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    generateReportMutation.mutate(formData);
   };
 
   const exportPDF = () => {
@@ -160,10 +202,6 @@ export const AdminReports = (): JSX.Element => {
 
   const exportExcel = () => {
     console.log("Exporting Excel");
-  };
-
-  const previewReport = () => {
-    console.log("Preview report");
   };
 
   return (
@@ -246,7 +284,7 @@ export const AdminReports = (): JSX.Element => {
             <CardContent className="p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-6">Параметры отчета</h2>
 
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form className="space-y-6">
                 {/* Period */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
@@ -487,18 +525,20 @@ export const AdminReports = (): JSX.Element => {
                 <div className="flex flex-wrap gap-3 pt-4 border-t">
                   <Button 
                     type="button"
-                    onClick={previewReport}
+                    onClick={handleGenerateReport}
+                    disabled={generateReportMutation.isPending}
                     className="bg-red-600 hover:bg-red-700 text-white"
-                    data-testid="button-preview-report"
+                    data-testid="button-generate-report"
                   >
-                    <Eye className="w-4 h-4 mr-2" />
-                    Предпросмотр
+                    <FileText className="w-4 h-4 mr-2" />
+                    {generateReportMutation.isPending ? "Формируется..." : "Сформировать"}
                   </Button>
                   <Button 
                     type="button"
                     onClick={exportPDF}
                     variant="outline"
-                    className="border-red-600 text-red-600 hover:bg-red-50"
+                    disabled={!reportResult}
+                    className="border-red-600 text-red-600 hover:bg-red-50 disabled:opacity-50"
                     data-testid="button-export-pdf"
                   >
                     <Download className="w-4 h-4 mr-2" />
@@ -508,7 +548,8 @@ export const AdminReports = (): JSX.Element => {
                     type="button"
                     onClick={exportExcel}
                     variant="outline"
-                    className="border-green-600 text-green-600 hover:bg-green-50"
+                    disabled={!reportResult}
+                    className="border-green-600 text-green-600 hover:bg-green-50 disabled:opacity-50"
                     data-testid="button-export-excel"
                   >
                     <Download className="w-4 h-4 mr-2" />
@@ -524,44 +565,93 @@ export const AdminReports = (): JSX.Element => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-semibold text-gray-900">Предварительный просмотр</h2>
-                <span className="text-sm text-gray-500">Обновлено: 12.06.2025 11:58</span>
+                {reportResult && (
+                  <span className="text-sm text-gray-500">
+                    Обновлено: {new Date(reportResult.meta.generatedAt).toLocaleString('ru-RU')}
+                  </span>
+                )}
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-b border-gray-200">
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Организация</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Место выдачи</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Табельный №</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">ФИО сотрудника</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата выдачи</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {mockReportData.map((item, index) => (
-                      <tr key={index} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-3 px-4 text-sm text-gray-900">{item.organization}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600">{item.location}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600">{item.employeeId}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600">{item.employee}</td>
-                        <td className="py-3 px-4 text-sm text-gray-600">{item.pickupDate}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="flex items-center justify-between mt-6">
-                <p className="text-sm text-gray-600">Показано 3 из 156 записей</p>
-                <div className="flex items-center space-x-2">
-                  <Button variant="outline" size="sm">Предыдущая</Button>
-                  <Button size="sm" className="bg-red-600 text-white">1</Button>
-                  <Button variant="outline" size="sm">2</Button>
-                  <Button variant="outline" size="sm">3</Button>
-                  <Button variant="outline" size="sm">Следующая</Button>
+              {!reportResult ? (
+                <div className="text-center py-12">
+                  <FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+                  <p className="text-gray-500">Нажмите "Сформировать" для создания отчета</p>
                 </div>
-              </div>
+              ) : (
+                <>
+                  {/* Report Meta Info */}
+                  <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <p className="text-xs text-gray-500">Период</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          {new Date(reportResult.meta.period.startDate).toLocaleDateString('ru-RU')} - {new Date(reportResult.meta.period.endDate).toLocaleDateString('ru-RU')}
+                        </p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500">Всего записей</p>
+                        <p className="text-sm font-medium text-gray-900">{reportResult.meta.totalRecords}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500">Тип отчета</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          {reportResult.meta.filters.reportType === 'by_days' && 'По дням'}
+                          {reportResult.meta.filters.reportType === 'by_organizations' && 'По организациям'}
+                          {reportResult.meta.filters.reportType === 'by_locations' && 'По местам выдачи'}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {reportResult.data.length === 0 ? (
+                    <div className="text-center py-8">
+                      <p className="text-gray-500">Нет данных по заданным параметрам</p>
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="border-b border-gray-200">
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Организация</th>
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Место выдачи</th>
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Табельный №</th>
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">ФИО сотрудника</th>
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Тип питания</th>
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата</th>
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Статус</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {reportResult.data.map((item) => (
+                            <tr key={item.id} className="border-b border-gray-100 hover:bg-gray-50">
+                              <td className="py-3 px-4 text-sm text-gray-900">{item.organization}</td>
+                              <td className="py-3 px-4 text-sm text-gray-600">{item.location}</td>
+                              <td className="py-3 px-4 text-sm text-gray-600">{item.employeeId}</td>
+                              <td className="py-3 px-4 text-sm text-gray-600">{item.employeeName}</td>
+                              <td className="py-3 px-4 text-sm text-gray-600">
+                                {item.mealType === 'breakfast' && 'Завтрак'}
+                                {item.mealType === 'lunch' && 'Обед'}
+                                {item.mealType === 'dinner' && 'Ужин'}
+                                {item.mealType === 'night' && 'Ночной'}
+                              </td>
+                              <td className="py-3 px-4 text-sm text-gray-600">
+                                {new Date(item.date).toLocaleDateString('ru-RU')}
+                              </td>
+                              <td className="py-3 px-4 text-sm">
+                                <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                                  item.status === 'confirmed' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
+                                }`}>
+                                  {item.status === 'confirmed' ? 'Подтвержден' : 'Выдан'}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </>
+              )}
             </CardContent>
           </Card>
         </main>
