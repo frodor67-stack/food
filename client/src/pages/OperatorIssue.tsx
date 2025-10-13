@@ -265,6 +265,15 @@ export default function OperatorIssue() {
                 {user.fullName}
               </p>
             </div>
+            <Button
+              onClick={() => setLocation("/operator/profile")}
+              variant="outline"
+              className="text-gray-700 border-gray-300"
+              data-testid="button-profile"
+            >
+              <User className="w-4 h-4 mr-2" />
+              Профиль
+            </Button>
           </div>
         </div>
       </header>

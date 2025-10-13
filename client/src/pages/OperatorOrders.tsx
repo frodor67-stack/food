@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LogOut, Package, Calendar } from "lucide-react";
+import { LogOut, Package, Calendar, User } from "lucide-react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 
@@ -87,6 +87,15 @@ export default function OperatorOrders() {
               </p>
             </div>
             <div className="flex gap-2">
+              <Button
+                onClick={() => setLocation("/operator/profile")}
+                variant="outline"
+                className="text-gray-700 border-gray-300"
+                data-testid="button-profile"
+              >
+                <User className="w-4 h-4 mr-2" />
+                Профиль
+              </Button>
               <Button
                 onClick={() => setLocation("/operator/issue")}
                 className="bg-red-600 hover:bg-red-700 text-white"
