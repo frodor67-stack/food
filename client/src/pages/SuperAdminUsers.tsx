@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
@@ -54,8 +54,14 @@ export default function SuperAdminUsers() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
 
   // Если пользователь не СуперАдмин, перенаправляем
+  useEffect(() => {
+    if (!user || user.role !== "superadmin") {
+      setLocation("/superadmin/login");
+    }
+  }, [user, setLocation]);
+
+  // Пока проверяем роль, не рендерим контент
   if (!user || user.role !== "superadmin") {
-    setLocation("/superadmin/login");
     return null;
   }
 

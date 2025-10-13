@@ -524,6 +524,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Получение всех пользователей системы
   app.get("/api/superadmin/users", async (req, res) => {
     try {
+      // Проверка роли из headers
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUserById(parseInt(userId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
+      }
+      
       const allUsers = await storage.getAllUsers();
       
       // Обогащаем данные пользователей информацией об организациях
@@ -558,6 +572,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Создание нового пользователя (любого типа)
   app.post("/api/superadmin/users", async (req, res) => {
     try {
+      // Проверка роли из headers
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUserById(parseInt(userId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
+      }
+      
       const userData = req.body;
       
       if (!userData.username || !userData.password || !userData.role) {
@@ -585,6 +613,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Обновление пользователя
   app.put("/api/superadmin/users/:id", async (req, res) => {
     try {
+      // Проверка роли из headers
+      const requestUserId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!requestUserId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUserById(parseInt(requestUserId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
+      }
+      
       const userId = parseInt(req.params.id);
       const userData = req.body;
       
@@ -604,6 +646,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Удаление пользователя
   app.delete("/api/superadmin/users/:id", async (req, res) => {
     try {
+      // Проверка роли из headers
+      const requestUserId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!requestUserId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUserById(parseInt(requestUserId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль СуперАдмина" });
+      }
+      
       const userId = parseInt(req.params.id);
       
       // Удаляем пользователя вместе с его заказами

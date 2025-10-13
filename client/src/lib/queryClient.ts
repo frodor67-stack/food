@@ -17,9 +17,19 @@ export async function apiRequest(
   method: string,
   data?: unknown | undefined,
 ): Promise<any> {
+  // Получаем пользователя из localStorage для добавления в headers
+  const savedUser = localStorage.getItem('user');
+  const user = savedUser ? JSON.parse(savedUser) : null;
+  
+  const headers: Record<string, string> = data ? { "Content-Type": "application/json" } : {};
+  if (user?.id) {
+    headers['X-User-Id'] = user.id.toString();
+    headers['X-User-Role'] = user.role || '';
+  }
+  
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -34,7 +44,18 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
+    // Получаем пользователя из localStorage для добавления в headers
+    const savedUser = localStorage.getItem('user');
+    const user = savedUser ? JSON.parse(savedUser) : null;
+    
+    const headers: Record<string, string> = {};
+    if (user?.id) {
+      headers['X-User-Id'] = user.id.toString();
+      headers['X-User-Role'] = user.role || '';
+    }
+    
     const res = await fetch(queryKey[0] as string, {
+      headers,
       credentials: "include",
     });
 
