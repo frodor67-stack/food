@@ -797,7 +797,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/orders', async (req, res) => {
     try {
       const orders = await storage.getAllOrders();
-      res.json(orders);
+      
+      // Обогащаем заказы информацией о пользователях и организациях
+      const enrichedOrders = await Promise.all(
+        orders.map(async (order) => {
+          const user = await storage.getUser(order.userId);
+          const organization = user?.organizationId 
+            ? await storage.getOrganizationById(user.organizationId)
+            : null;
+          
+          return {
+            ...order,
+            user: user ? {
+              fullName: user.fullName,
+              employeeId: user.employeeId,
+            } : null,
+            organization: organization ? {
+              name: organization.name,
+              code: organization.code,
+            } : null,
+          };
+        })
+      );
+      
+      res.json(enrichedOrders);
     } catch (error) {
       console.error("Get admin orders error:", error);
       res.status(500).json({ message: "Ошибка получения заказов" });

@@ -242,8 +242,26 @@ export const AdminOrders = (): JSX.Element => {
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs sm:text-sm font-medium text-gray-600">Готовых</p>
-                    <p className="text-xl sm:text-2xl font-bold text-green-600">34</p>
+                    <p className="text-xs sm:text-sm font-medium text-gray-600">Подтверждено</p>
+                    <p className="text-xl sm:text-2xl font-bold text-blue-600">
+                      {orders.filter(o => o.status === 'confirmed').length}
+                    </p>
+                  </div>
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <span className="text-blue-600 text-lg sm:text-xl font-bold">⏱</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border border-gray-200">
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs sm:text-sm font-medium text-gray-600">Выдано</p>
+                    <p className="text-xl sm:text-2xl font-bold text-green-600">
+                      {orders.filter(o => o.status === 'picked_up').length}
+                    </p>
                   </div>
                   <div className="w-10 h-10 sm:w-12 sm:h-12 bg-green-100 rounded-lg flex items-center justify-center">
                     <span className="text-green-600 text-lg sm:text-xl font-bold">✓</span>
@@ -256,25 +274,13 @@ export const AdminOrders = (): JSX.Element => {
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs sm:text-sm font-medium text-gray-600">В процессе</p>
-                    <p className="text-xl sm:text-2xl font-bold text-orange-600">67</p>
-                  </div>
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                    <span className="text-orange-600 text-lg sm:text-xl font-bold">⏱</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card className="border border-gray-200">
-              <CardContent className="p-4 sm:p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs sm:text-sm font-medium text-gray-600">Выданных</p>
-                    <p className="text-xl sm:text-2xl font-bold text-gray-600">1,146</p>
+                    <p className="text-xs sm:text-sm font-medium text-gray-600">За сегодня</p>
+                    <p className="text-xl sm:text-2xl font-bold text-gray-600">
+                      {orders.filter(o => o.date === new Date().toISOString().split('T')[0]).length}
+                    </p>
                   </div>
                   <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <span className="text-gray-600 text-lg sm:text-xl font-bold">📦</span>
+                    <span className="text-gray-600 text-lg sm:text-xl font-bold">📅</span>
                   </div>
                 </div>
               </CardContent>
@@ -287,7 +293,9 @@ export const AdminOrders = (): JSX.Element => {
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-2">
                 <h2 className="text-base sm:text-lg font-semibold text-gray-900">Список заказов</h2>
                 <div className="flex items-center space-x-2">
-                  <span className="text-xs sm:text-sm text-gray-600">Обновлено: 12.06.2025 11:58</span>
+                  <span className="text-xs sm:text-sm text-gray-600">
+                    Обновлено: {new Date().toLocaleDateString('ru-RU')} {new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                  </span>
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                 </div>
               </div>
@@ -329,9 +337,14 @@ export const AdminOrders = (): JSX.Element => {
                               <div className="text-xs text-gray-500">{order.deliveryTime ? new Date(order.deliveryTime).toLocaleTimeString() : order.createdAt && new Date(order.createdAt).toLocaleTimeString()}</div>
                             </div>
                           </td>
-                          <td className="py-4 px-4 text-sm text-gray-600">Питание</td>
-                          <td className="py-4 px-4 text-sm text-gray-600">Организация</td>
-                          <td className="py-4 px-4 text-sm text-gray-600">Пользователь {order.userId}</td>
+                          <td className="py-4 px-4 text-sm text-gray-600">
+                            {order.mealType === 'breakfast' && 'Завтрак'}
+                            {order.mealType === 'lunch' && 'Обед'}
+                            {order.mealType === 'dinner' && 'Ужин'}
+                            {order.mealType === 'night' && 'Ночной обед'}
+                          </td>
+                          <td className="py-4 px-4 text-sm text-gray-600">{(order as any).organization?.name || 'Не указано'}</td>
+                          <td className="py-4 px-4 text-sm text-gray-600">{(order as any).user?.fullName || `Пользователь ${order.userId}`}</td>
                           <td className="py-4 px-4">
                             <Select 
                               value={order.status} 
@@ -391,9 +404,22 @@ export const AdminOrders = (): JSX.Element => {
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div>
-                          <span className="text-gray-600">Пользователь:</span>
-                          <span className="ml-1 text-gray-900">ID {order.userId}</span>
+                          <span className="text-gray-600">Тип:</span>
+                          <span className="ml-1 text-gray-900">
+                            {order.mealType === 'breakfast' && 'Завтрак'}
+                            {order.mealType === 'lunch' && 'Обед'}
+                            {order.mealType === 'dinner' && 'Ужин'}
+                            {order.mealType === 'night' && 'Ночной обед'}
+                          </span>
                         </div>
+                        <div>
+                          <span className="text-gray-600">Организация:</span>
+                          <span className="ml-1 text-gray-900">{(order as any).organization?.name || 'Не указано'}</span>
+                        </div>
+                      </div>
+                      <div className="text-xs">
+                        <span className="text-gray-600">Сотрудник:</span>
+                        <span className="ml-1 text-gray-900">{(order as any).user?.fullName || `Пользователь ${order.userId}`}</span>
                       </div>
                       <div className="flex gap-2 pt-2">
                         <Select 
@@ -416,14 +442,9 @@ export const AdminOrders = (): JSX.Element => {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-4 sm:mt-6 gap-3">
-                <p className="text-xs sm:text-sm text-gray-600">Показано 3 из 1247 заказов</p>
-                <div className="flex items-center justify-center sm:justify-end space-x-1 sm:space-x-2">
-                  <Button variant="outline" size="sm" className="text-xs">Пред.</Button>
-                  <Button size="sm" className="bg-red-600 text-white text-xs">1</Button>
-                  <Button variant="outline" size="sm" className="text-xs">2</Button>
-                  <Button variant="outline" size="sm" className="text-xs">3</Button>
-                  <Button variant="outline" size="sm" className="text-xs">След.</Button>
-                </div>
+                <p className="text-xs sm:text-sm text-gray-600">
+                  Показано {filteredOrders.length} из {orders.length} заказов
+                </p>
               </div>
             </CardContent>
           </Card>
