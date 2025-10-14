@@ -16,8 +16,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import jsPDF from "jspdf";
-import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
 
 const reportSchema = z.object({
@@ -202,46 +200,107 @@ export const AdminReports = (): JSX.Element => {
   const exportPDF = () => {
     if (!reportResult) return;
 
-    const doc = new jsPDF();
-    
-    // Заголовок
-    doc.setFontSize(18);
-    doc.text("Отчет по заказам", 14, 20);
-    
-    // Информация о периоде
-    doc.setFontSize(11);
-    doc.text(`Период: ${new Date(reportResult.meta.period.startDate).toLocaleDateString('ru-RU')} - ${new Date(reportResult.meta.period.endDate).toLocaleDateString('ru-RU')}`, 14, 30);
-    doc.text(`Всего записей: ${reportResult.meta.totalRecords}`, 14, 37);
-    doc.text(`Сформирован: ${new Date(reportResult.meta.generatedAt).toLocaleString('ru-RU')}`, 14, 44);
+    // Создаем HTML таблицу для конвертации в PDF
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
 
-    // Таблица с данными
-    const tableData = reportResult.data.map(item => [
-      item.organization,
-      item.location,
-      item.employeeId,
-      item.employeeName,
-      item.mealType === 'breakfast' ? 'Завтрак' :
-      item.mealType === 'lunch' ? 'Обед' :
-      item.mealType === 'dinner' ? 'Ужин' : 'Ночной',
-      new Date(item.date).toLocaleDateString('ru-RU'),
-      item.status === 'confirmed' ? 'Подтвержден' : 'Выдан'
-    ]);
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Отчет по заказам</title>
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+          }
+          h1 {
+            color: #dc2626;
+            margin-bottom: 10px;
+          }
+          .meta {
+            margin-bottom: 20px;
+            color: #666;
+          }
+          table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+          }
+          th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+            font-size: 12px;
+          }
+          th {
+            background-color: #dc2626;
+            color: white;
+          }
+          tr:nth-child(even) {
+            background-color: #f9fafb;
+          }
+        </style>
+      </head>
+      <body>
+        <h1>Отчет по заказам</h1>
+        <div class="meta">
+          <p>Период: ${new Date(reportResult.meta.period.startDate).toLocaleDateString('ru-RU')} - ${new Date(reportResult.meta.period.endDate).toLocaleDateString('ru-RU')}</p>
+          <p>Всего записей: ${reportResult.meta.totalRecords}</p>
+          <p>Сформирован: ${new Date(reportResult.meta.generatedAt).toLocaleString('ru-RU')}</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Организация</th>
+              <th>Код</th>
+              <th>Место выдачи</th>
+              <th>Таб. №</th>
+              <th>ФИО</th>
+              <th>Тип питания</th>
+              <th>Дата</th>
+              <th>Статус</th>
+              <th>Сумма</th>
+              <th>Создан</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${reportResult.data.map(item => `
+              <tr>
+                <td>${item.organization}</td>
+                <td>${item.organizationCode}</td>
+                <td>${item.location}</td>
+                <td>${item.employeeId}</td>
+                <td>${item.employeeName}</td>
+                <td>${
+                  item.mealType === 'breakfast' ? 'Завтрак' :
+                  item.mealType === 'lunch' ? 'Обед' :
+                  item.mealType === 'dinner' ? 'Ужин' : 'Ночной'
+                }</td>
+                <td>${new Date(item.date).toLocaleDateString('ru-RU')}</td>
+                <td>${item.status === 'confirmed' ? 'Подтвержден' : 'Выдан'}</td>
+                <td>${item.totalAmount}</td>
+                <td>${new Date(item.createdAt).toLocaleString('ru-RU')}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </body>
+      </html>
+    `;
 
-    autoTable(doc, {
-      startY: 50,
-      head: [['Организация', 'Место выдачи', 'Таб. №', 'ФИО', 'Тип питания', 'Дата', 'Статус']],
-      body: tableData,
-      styles: { fontSize: 8 },
-      headStyles: { fillColor: [220, 38, 38] },
-    });
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
 
-    // Сохранение файла
-    const fileName = `report_${new Date(reportResult.meta.period.startDate).toISOString().split('T')[0]}_${new Date(reportResult.meta.period.endDate).toISOString().split('T')[0]}.pdf`;
-    doc.save(fileName);
+    // Даем время на загрузку, затем вызываем печать
+    setTimeout(() => {
+      printWindow.print();
+    }, 250);
 
     toast({
-      title: "PDF файл сохранен",
-      description: fileName,
+      title: "PDF готов к сохранению",
+      description: "Используйте диалог печати для сохранения в PDF",
     });
   };
 
@@ -261,6 +320,7 @@ export const AdminReports = (): JSX.Element => {
       'Дата': new Date(item.date).toLocaleDateString('ru-RU'),
       'Статус': item.status === 'confirmed' ? 'Подтвержден' : 'Выдан',
       'Сумма': item.totalAmount,
+      'Создан': new Date(item.createdAt).toLocaleString('ru-RU'),
     }));
 
     // Создание листа Excel
@@ -277,6 +337,7 @@ export const AdminReports = (): JSX.Element => {
       { wch: 12 }, // Дата
       { wch: 15 }, // Статус
       { wch: 10 }, // Сумма
+      { wch: 18 }, // Создан
     ];
     ws['!cols'] = columnWidths;
 
