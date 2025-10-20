@@ -847,21 +847,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Данные должны быть массивом" });
       }
 
+      // Фильтруем дубли по коду сотрудника, оставляем только первое вхождение
+      // Записи без кода оставляем для валидации
+      const seenCodes = new Set<string>();
+      const uniqueUsersData = usersData.filter((userData) => {
+        const code = userData.ФизическоеЛицоКод;
+        if (!code) {
+          return true; // Оставляем записи без кода для валидации
+        }
+        // Нормализуем код: trim + uppercase для корректного определения дублей
+        const normalizedCode = String(code).trim().toUpperCase();
+        if (seenCodes.has(normalizedCode)) {
+          return false; // Отфильтровываем дубль
+        }
+        seenCodes.add(normalizedCode);
+        return true;
+      });
+
       const results = {
         success: 0,
         errors: 0,
+        duplicates: usersData.length - uniqueUsersData.length,
         organizations: { created: 0, existing: 0 },
         details: [] as Array<{ user: string; error?: string; status?: string }>
       };
 
-      for (const userData of usersData) {
+      for (const userData of uniqueUsersData) {
         try {
-          const { ТабельныйНомер, Организация, ФИО, ФизическоеЛицоКод } = userData;
+          const { Организация, ФИО, ФизическоеЛицоКод } = userData;
           
-          if (!ТабельныйНомер || !Организация || !ФИО) {
+          if (!ФизическоеЛицоКод || !Организация || !ФИО) {
             results.errors++;
             (results.details as any[]).push({
-              user: ТабельныйНомер || "неизвестно",
+              user: ФизическоеЛицоКод || "неизвестно",
               error: "Отсутствуют обязательные поля"
             });
             continue;
@@ -883,13 +901,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             results.organizations.existing++;
           }
 
-          // Создаем пользователя
-          const username = ТабельныйНомер;
+          // Создаем пользователя с username на основе кода сотрудника
+          const username = ФизическоеЛицоКод;
           const existingUser = await storage.getUserByUsername(username);
           
           if (existingUser) {
             (results.details as any[]).push({
-              user: ТабельныйНомер,
+              user: ФизическоеЛицоКод,
               error: "Пользователь уже существует"
             });
             results.errors++;
@@ -897,7 +915,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
 
           // Генерируем QR код для сотрудника
-          const employeeId = ТабельныйНомер.split('-')[1] || ТабельныйНомер;
+          const employeeId = ФизическоеЛицоКод.split('-')[1] || ФизическоеЛицоКод;
           const qrCode = await generateEmployeeQRCode({
             fullName: ФИО,
             employeeId: employeeId,
@@ -910,7 +928,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             fullName: ФИО,
             organizationId: organization.id,
             employeeId: employeeId,
-            employeeCode: ФизическоеЛицоКод || null,
+            employeeCode: ФизическоеЛицоКод,
             email: null,
             role: "user",
             qrCode: qrCode
@@ -918,21 +936,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           results.success++;
           (results.details as any[]).push({
-            user: ТабельныйНомер,
+            user: ФизическоеЛицоКод,
             status: "создан"
           });
 
         } catch (error: any) {
           results.errors++;
           (results.details as any[]).push({
-            user: userData.ТабельныйНомер || "неизвестно",
+            user: userData.ФизическоеЛицоКод || "неизвестно",
             error: error.message
           });
         }
       }
 
+      const message = results.duplicates > 0 
+        ? `Загрузка завершена: ${results.success} успешно, ${results.errors} ошибок, ${results.duplicates} дублей пропущено`
+        : `Загрузка завершена: ${results.success} успешно, ${results.errors} ошибок`;
+      
       res.json({
-        message: `Загрузка завершена: ${results.success} успешно, ${results.errors} ошибок`,
+        message,
         results
       });
 
