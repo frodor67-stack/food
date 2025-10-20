@@ -308,9 +308,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Неверные учетные данные" });
       }
 
-      // Проверяем, что это администратор
-      if (user.role !== 'admin') {
-        return res.status(401).json({ message: "Доступ только для администраторов" });
+      // Проверяем, что это администратор или поставщик
+      if (user.role !== 'admin' && user.role !== 'supplier') {
+        return res.status(401).json({ message: "Доступ только для администраторов и поставщиков" });
       }
 
       res.json({ 

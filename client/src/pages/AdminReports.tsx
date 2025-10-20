@@ -70,7 +70,7 @@ export const AdminReports = (): JSX.Element => {
 
   const { data: organizations = [] } = useQuery({
     queryKey: ['/api/organizations'],
-    enabled: user?.role === 'admin',
+    enabled: user?.role === 'admin' || user?.role === 'supplier',
   });
 
   const form = useForm<ReportForm>({
@@ -392,68 +392,75 @@ export const AdminReports = (): JSX.Element => {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
       {/* Sidebar - Desktop */}
-      <div className="hidden md:flex md:w-64 bg-white border-r border-gray-200 flex-col">
-        <div className="p-4 lg:p-6">
-          <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
+      {user?.role === 'admin' && (
+        <div className="hidden md:flex md:w-64 bg-white border-r border-gray-200 flex-col">
+          <div className="p-4 lg:p-6">
+            <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
+          </div>
+          
+          <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2 pb-24">
+            {menuItems.map((item) => {
+              const isActive = currentPage === item.id;
+              const Icon = item.icon;
+              
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
+                    isActive 
+                      ? 'bg-red-600 text-white' 
+                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
         </div>
-        
-        <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2 pb-24">
-          {menuItems.map((item) => {
-            const isActive = currentPage === item.id;
-            const Icon = item.icon;
-            
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
-                  isActive 
-                    ? 'bg-red-600 text-white' 
-                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                }`}
-              >
-                <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+      )}
 
-      {/* Mobile Navigation */}
-      <div className="md:hidden bg-white border-b border-gray-200">
-        <div className="flex items-center justify-between p-4">
-          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
-          <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
-            <LogOut className="w-4 h-4 mr-1" />
-            Выйти
-          </Button>
-        </div>
-        <nav className="flex overflow-x-auto pb-2 px-4 space-x-2">
-          {menuItems.map((item) => {
-            const isActive = currentPage === item.id;
-            const Icon = item.icon;
-            
-            return (
-              <Link
-                key={item.id}
-                href={item.href}
-                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-                  isActive 
-                    ? 'bg-red-600 text-white' 
-                    : 'text-gray-600 bg-gray-100'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-
-      {/* Main Content */}
+      {/* Content Wrapper */}
       <div className="flex-1 flex flex-col">
+        {/* Mobile Navigation */}
+        <div className="md:hidden bg-white border-b border-gray-200">
+          <div className="flex items-center justify-between p-4">
+            <h1 className="text-lg font-semibold text-gray-900">
+              {user?.role === 'supplier' ? 'Отчеты' : 'Управление'}
+            </h1>
+            <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
+              <LogOut className="w-4 h-4 mr-1" />
+              Выйти
+            </Button>
+          </div>
+          {user?.role === 'admin' && (
+            <nav className="flex overflow-x-auto pb-2 px-4 space-x-2">
+              {menuItems.map((item) => {
+                const isActive = currentPage === item.id;
+                const Icon = item.icon;
+                
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                      isActive 
+                        ? 'bg-red-600 text-white' 
+                        : 'text-gray-600 bg-gray-100'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+        </div>
+
+        {/* Main Content */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           <div className="mb-6 sm:mb-8">
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
@@ -924,25 +931,27 @@ export const AdminReports = (): JSX.Element => {
             </CardContent>
           </Card>
         </main>
-      </div>
 
-      {/* Fixed Footer - Left Bottom Corner */}
-      <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
-        <Link
-          href="/admin/change-password"
-          className="flex items-center space-x-2 px-4 py-2 bg-white rounded-lg shadow-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-        >
-          <Lock className="w-4 h-4" />
-          <span>Изменить пароль</span>
-        </Link>
-        <Button
-          onClick={logout}
-          className="flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-lg"
-          data-testid="button-logout"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Выйти</span>
-        </Button>
+        {/* Fixed Footer - Left Bottom Corner */}
+        <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
+          {user?.role === 'admin' && (
+            <Link
+              href="/admin/change-password"
+              className="flex items-center space-x-2 px-4 py-2 bg-white rounded-lg shadow-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <Lock className="w-4 h-4" />
+              <span>Изменить пароль</span>
+            </Link>
+          )}
+          <Button
+            onClick={logout}
+            className="flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-lg"
+            data-testid="button-logout"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Выйти</span>
+          </Button>
+        </div>
       </div>
     </div>
   );
