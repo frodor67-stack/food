@@ -295,6 +295,7 @@ export const AdminReports = (): JSX.Element => {
               <th>ФИО</th>
               <th>Тип питания</th>
               <th>Дата</th>
+              ${reportResult.meta.filters.reportType === 'issued_orders' ? '<th>Время выдачи</th>' : ''}
               <th>Статус</th>
               <th>Сумма</th>
               <th>Создан</th>
@@ -314,6 +315,15 @@ export const AdminReports = (): JSX.Element => {
                   item.mealType === 'dinner' ? 'Ужин' : 'Ночной'
                 }</td>
                 <td>${new Date(item.date).toLocaleDateString('ru-RU')}</td>
+                ${reportResult.meta.filters.reportType === 'issued_orders' ? 
+                  `<td>${item.deliveryTime ? new Date(item.deliveryTime).toLocaleString('ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  }) : '—'}</td>` : ''
+                }
                 <td>${item.status === 'confirmed' ? 'Подтвержден' : 'Выдан'}</td>
                 <td>${item.totalAmount}</td>
                 <td>${new Date(item.createdAt).toLocaleString('ru-RU')}</td>
@@ -343,26 +353,56 @@ export const AdminReports = (): JSX.Element => {
     if (!reportResult) return;
 
     // Подготовка данных для Excel
-    const excelData = reportResult.data.map(item => ({
-      'Организация': item.organization,
-      'Код организации': item.organizationCode,
-      'Место выдачи': item.location,
-      'Табельный №': item.employeeId,
-      'ФИО сотрудника': item.employeeName,
-      'Тип питания': item.mealType === 'breakfast' ? 'Завтрак' :
-                      item.mealType === 'lunch' ? 'Обед' :
-                      item.mealType === 'dinner' ? 'Ужин' : 'Ночной',
-      'Дата': new Date(item.date).toLocaleDateString('ru-RU'),
-      'Статус': item.status === 'confirmed' ? 'Подтвержден' : 'Выдан',
-      'Сумма': item.totalAmount,
-      'Создан': new Date(item.createdAt).toLocaleString('ru-RU'),
-    }));
+    const excelData = reportResult.data.map(item => {
+      const rowData: any = {
+        'Организация': item.organization,
+        'Код организации': item.organizationCode,
+        'Место выдачи': item.location,
+        'Табельный №': item.employeeId,
+        'ФИО сотрудника': item.employeeName,
+        'Тип питания': item.mealType === 'breakfast' ? 'Завтрак' :
+                        item.mealType === 'lunch' ? 'Обед' :
+                        item.mealType === 'dinner' ? 'Ужин' : 'Ночной',
+        'Дата': new Date(item.date).toLocaleDateString('ru-RU'),
+      };
+      
+      // Добавляем время выдачи только для отчета по выдаче
+      if (reportResult.meta.filters.reportType === 'issued_orders') {
+        rowData['Время выдачи'] = item.deliveryTime 
+          ? new Date(item.deliveryTime).toLocaleString('ru-RU', {
+              day: '2-digit',
+              month: '2-digit',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : '—';
+      }
+      
+      rowData['Статус'] = item.status === 'confirmed' ? 'Подтвержден' : 'Выдан';
+      rowData['Сумма'] = item.totalAmount;
+      rowData['Создан'] = new Date(item.createdAt).toLocaleString('ru-RU');
+      
+      return rowData;
+    });
 
     // Создание листа Excel
     const ws = XLSX.utils.json_to_sheet(excelData);
     
-    // Настройка ширины колонок
-    const columnWidths = [
+    // Настройка ширины колонок (динамическая в зависимости от типа отчета)
+    const columnWidths = reportResult.meta.filters.reportType === 'issued_orders' ? [
+      { wch: 25 }, // Организация
+      { wch: 15 }, // Код организации
+      { wch: 20 }, // Место выдачи
+      { wch: 15 }, // Табельный №
+      { wch: 30 }, // ФИО сотрудника
+      { wch: 15 }, // Тип питания
+      { wch: 12 }, // Дата
+      { wch: 18 }, // Время выдачи
+      { wch: 15 }, // Статус
+      { wch: 10 }, // Сумма
+      { wch: 18 }, // Создан
+    ] : [
       { wch: 25 }, // Организация
       { wch: 15 }, // Код организации
       { wch: 20 }, // Место выдачи
@@ -771,7 +811,7 @@ export const AdminReports = (): JSX.Element => {
                     name="reportType"
                     control={form.control}
                     render={({ field }) => (
-                      <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                      <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
                           <RadioGroupItem value="by_days" id="by_days" />
                           <Label htmlFor="by_days" className="cursor-pointer flex-1">
@@ -791,6 +831,13 @@ export const AdminReports = (): JSX.Element => {
                           <Label htmlFor="by_locations" className="cursor-pointer flex-1">
                             <div className="font-medium text-sm">По местам</div>
                             <p className="text-xs text-gray-500">Группировка по местам выдачи</p>
+                          </Label>
+                        </div>
+                        <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                          <RadioGroupItem value="issued_orders" id="issued_orders" />
+                          <Label htmlFor="issued_orders" className="cursor-pointer flex-1">
+                            <div className="font-medium text-sm">Отчет по выдаче</div>
+                            <p className="text-xs text-gray-500">Только выданные заказы с временем выдачи</p>
                           </Label>
                         </div>
                       </RadioGroup>
@@ -875,6 +922,7 @@ export const AdminReports = (): JSX.Element => {
                           {reportResult.meta.filters.reportType === 'by_days' && 'По дням'}
                           {reportResult.meta.filters.reportType === 'by_organizations' && 'По организациям'}
                           {reportResult.meta.filters.reportType === 'by_locations' && 'По местам выдачи'}
+                          {reportResult.meta.filters.reportType === 'issued_orders' && 'Отчет по выдаче'}
                         </p>
                       </div>
                     </div>
@@ -895,6 +943,9 @@ export const AdminReports = (): JSX.Element => {
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">ФИО сотрудника</th>
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Тип питания</th>
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата</th>
+                            {reportResult.meta.filters.reportType === 'issued_orders' && (
+                              <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Время выдачи</th>
+                            )}
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Статус</th>
                           </tr>
                         </thead>
@@ -914,6 +965,20 @@ export const AdminReports = (): JSX.Element => {
                               <td className="py-3 px-4 text-sm text-gray-600">
                                 {new Date(item.date).toLocaleDateString('ru-RU')}
                               </td>
+                              {reportResult.meta.filters.reportType === 'issued_orders' && (
+                                <td className="py-3 px-4 text-sm text-gray-600">
+                                  {item.deliveryTime 
+                                    ? new Date(item.deliveryTime).toLocaleString('ru-RU', {
+                                        day: '2-digit',
+                                        month: '2-digit',
+                                        year: 'numeric',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                      })
+                                    : '—'
+                                  }
+                                </td>
+                              )}
                               <td className="py-3 px-4 text-sm">
                                 <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
                                   item.status === 'confirmed' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'
