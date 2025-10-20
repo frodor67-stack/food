@@ -23,20 +23,22 @@ const roleTranslation: Record<string, string> = {
   user: "Сотрудник",
   admin: "Администратор",
   operator: "Оператор",
-  superadmin: "СуперАдмин"
+  superadmin: "СуперАдмин",
+  supplier: "Поставщик"
 };
 
 const roleColors: Record<string, string> = {
   user: "bg-blue-100 text-blue-800",
   admin: "bg-red-100 text-red-800",
   operator: "bg-green-100 text-green-800",
-  superadmin: "bg-purple-100 text-purple-800"
+  superadmin: "bg-purple-100 text-purple-800",
+  supplier: "bg-orange-100 text-orange-800"
 };
 
 const userFormSchema = z.object({
   username: z.string().min(1, "Введите имя пользователя"),
   password: z.string().min(6, "Пароль должен быть не менее 6 символов"),
-  role: z.enum(["user", "admin", "operator", "superadmin"]),
+  role: z.enum(["user", "admin", "operator", "superadmin", "supplier"]),
   fullName: z.string().optional(),
   employeeId: z.string().optional(),
   email: z.string().email().optional().or(z.literal("")),
@@ -50,7 +52,7 @@ export default function SuperAdminUsers() {
   const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<"user" | "operator" | "admin" | "superadmin">("user");
+  const [activeTab, setActiveTab] = useState<"user" | "operator" | "admin" | "superadmin" | "supplier">("user");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -84,7 +86,7 @@ export default function SuperAdminUsers() {
   const editFormSchema = z.object({
     username: z.string().min(1, "Введите имя пользователя"),
     password: z.string().min(6, "Пароль должен быть не менее 6 символов").optional().or(z.literal("")),
-    role: z.enum(["user", "admin", "operator", "superadmin"]),
+    role: z.enum(["user", "admin", "operator", "superadmin", "supplier"]),
     fullName: z.string().optional(),
     employeeId: z.string().optional(),
     email: z.string().email().optional().or(z.literal("")),
@@ -345,6 +347,7 @@ export default function SuperAdminUsers() {
                           <SelectItem value="operator">Оператор</SelectItem>
                           <SelectItem value="admin">Администратор</SelectItem>
                           <SelectItem value="superadmin">СуперАдмин</SelectItem>
+                          <SelectItem value="supplier">Поставщик</SelectItem>
                         </SelectContent>
                       </Select>
                       <p className="text-xs text-gray-500">
@@ -397,8 +400,8 @@ export default function SuperAdminUsers() {
           </CardHeader>
           
           <CardContent>
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "user" | "operator" | "admin" | "superadmin")}>
-              <TabsList className="grid w-full grid-cols-4 mb-6">
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "user" | "operator" | "admin" | "superadmin" | "supplier")}>
+              <TabsList className="grid w-full grid-cols-5 mb-6">
                 <TabsTrigger value="user" data-testid="tab-employees">
                   Сотрудники
                 </TabsTrigger>
@@ -411,9 +414,12 @@ export default function SuperAdminUsers() {
                 <TabsTrigger value="superadmin" data-testid="tab-superadmins">
                   СуперАдмины
                 </TabsTrigger>
+                <TabsTrigger value="supplier" data-testid="tab-suppliers">
+                  Поставщики
+                </TabsTrigger>
               </TabsList>
 
-              {["user", "operator", "admin", "superadmin"].map((role) => {
+              {["user", "operator", "admin", "superadmin", "supplier"].map((role) => {
                 const filteredUsers = users?.filter((u: any) => u.role === role) || [];
                 
                 return (
@@ -536,6 +542,7 @@ export default function SuperAdminUsers() {
                     <SelectItem value="operator">Оператор</SelectItem>
                     <SelectItem value="admin">Администратор</SelectItem>
                     <SelectItem value="superadmin">СуперАдмин</SelectItem>
+                    <SelectItem value="supplier">Поставщик</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
