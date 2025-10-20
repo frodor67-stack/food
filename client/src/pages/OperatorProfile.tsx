@@ -48,12 +48,23 @@ export default function OperatorProfile() {
     },
   });
 
-  // Обновляем форму при загрузке пользователя
+  // Обновляем форму при загрузке пользователя и организации
   useEffect(() => {
     if (user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
       form.setValue("pickupLocationId", user.pickupLocationId);
+      console.log("Setting pickupLocationId from user:", user.pickupLocationId);
     }
   }, [user, form]);
+
+  // Дополнительный эффект для обновления формы когда организация загружена
+  useEffect(() => {
+    if (organization && user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
+      console.log("Organization loaded, resetting form with pickupLocationId:", user.pickupLocationId);
+      form.reset({
+        pickupLocationId: user.pickupLocationId
+      });
+    }
+  }, [organization, user.pickupLocationId, form]);
 
   const updateMutation = useMutation({
     mutationFn: async (data: ProfileFormData) => {
@@ -165,27 +176,35 @@ export default function OperatorProfile() {
                 <Controller
                   name="pickupLocationId"
                   control={form.control}
-                  render={({ field }) => (
-                    <Select
-                      value={field.value?.toString() ?? ""}
-                      onValueChange={(value) => field.onChange(parseInt(value))}
-                    >
-                      <SelectTrigger 
-                        id="pickupLocationId" 
-                        data-testid="select-pickup-location"
-                        className={form.formState.errors.pickupLocationId ? "border-red-500" : ""}
+                  render={({ field }) => {
+                    console.log("Controller render - field.value:", field.value, "organization:", organization);
+                    const selectValue = field.value !== null && field.value !== undefined ? field.value.toString() : "";
+                    console.log("Select value:", selectValue);
+                    return (
+                      <Select
+                        value={selectValue}
+                        onValueChange={(value) => {
+                          console.log("Select onValueChange:", value);
+                          field.onChange(parseInt(value));
+                        }}
                       >
-                        <SelectValue placeholder="Выберите точку выдачи" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {organization?.locations?.map((location: string, idx: number) => (
-                          <SelectItem key={idx} value={idx.toString()}>
-                            {location}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
+                        <SelectTrigger 
+                          id="pickupLocationId" 
+                          data-testid="select-pickup-location"
+                          className={form.formState.errors.pickupLocationId ? "border-red-500" : ""}
+                        >
+                          <SelectValue placeholder="Выберите точку выдачи" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {organization?.locations?.map((location: string, idx: number) => (
+                            <SelectItem key={idx} value={idx.toString()}>
+                              {location}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    );
+                  }}
                 />
                 {form.formState.errors.pickupLocationId && (
                   <p className="text-sm text-red-600">
