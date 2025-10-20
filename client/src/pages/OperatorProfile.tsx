@@ -171,6 +171,17 @@ export default function OperatorProfile() {
                 <Label htmlFor="pickupLocationId">
                   Точка выдачи <span className="text-red-600">*</span>
                 </Label>
+                
+                {/* Debug info */}
+                {!isLoadingOrg && (
+                  <div className="text-xs text-gray-500 bg-gray-100 p-2 rounded">
+                    Доступно точек: {organization?.locations?.length || 0}
+                    {organization?.locations && organization.locations.length > 0 && (
+                      <div>Первая точка: {organization.locations[0]}</div>
+                    )}
+                  </div>
+                )}
+                
                 <Controller
                   name="pickupLocationId"
                   control={form.control}
