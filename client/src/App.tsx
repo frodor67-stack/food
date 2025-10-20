@@ -42,6 +42,8 @@ function AppContent() {
           setLocation('/superadmin/users');
         } else if (user.role === 'admin') {
           setLocation('/admin/orders');
+        } else if (user.role === 'supplier') {
+          setLocation('/supplier/reports');
         } else if (user.role === 'operator') {
           setLocation('/operator/orders');
         } else {
@@ -75,6 +77,11 @@ function AppContent() {
           <Route path="/admin/organizations" component={AdminOrganizations} />
           <Route path="/admin/reports" component={AdminReports} />
           <Route path="/admin/change-password" component={AdminChangePassword} />
+        </>
+      ) : user?.role === 'supplier' ? (
+        <>
+          <Route path="/" component={AdminReports} />
+          <Route path="/supplier/reports" component={AdminReports} />
         </>
       ) : user?.role === 'operator' ? (
         <>
