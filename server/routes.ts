@@ -1269,6 +1269,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return false;
         }
 
+        // Для отчета по выдаче - только выданные заказы
+        if (reportType === 'issued_orders' && order.status !== 'picked_up') {
+          return false;
+        }
+
         // Фильтр по организациям
         if (organizationIds && organizationIds.length > 0) {
           if (!order.organization || !organizationIds.includes(order.organization.id)) {
@@ -1306,6 +1311,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         status: order.status,
         totalAmount: order.totalAmount || '0',
         createdAt: order.createdAt,
+        deliveryTime: order.deliveryTime,
       }));
 
       // Формируем метаданные отчета

@@ -24,7 +24,7 @@ const reportSchema = z.object({
   organizationIds: z.array(z.number()).optional(),
   locationIds: z.array(z.string()).optional(),
   mealTypes: z.array(z.string()).optional(),
-  reportType: z.enum(["by_days", "by_organizations", "by_locations"]),
+  reportType: z.enum(["by_days", "by_organizations", "by_locations", "issued_orders"]),
 });
 
 type ReportForm = z.infer<typeof reportSchema>;
@@ -41,6 +41,7 @@ interface ReportData {
   status: string;
   totalAmount: string;
   createdAt: Date;
+  deliveryTime?: Date | null;
 }
 
 interface ReportMeta {

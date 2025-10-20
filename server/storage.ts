@@ -199,12 +199,19 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateOrderStatus(orderId: number, status: string): Promise<Order> {
+    const updateData: any = {
+      status,
+      updatedAt: new Date()
+    };
+    
+    // Устанавливаем время выдачи при выдаче заказа
+    if (status === 'picked_up') {
+      updateData.deliveryTime = new Date();
+    }
+    
     const [updatedOrder] = await db
       .update(orders)
-      .set({ 
-        status,
-        updatedAt: new Date()
-      })
+      .set(updateData)
       .where(eq(orders.id, orderId))
       .returning();
     return updatedOrder;
