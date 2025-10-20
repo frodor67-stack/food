@@ -31,7 +31,7 @@ export default function OperatorProfile() {
   }
 
   // Получаем организацию оператора
-  const { data: organization } = useQuery({
+  const { data: organization, isLoading: isLoadingOrg } = useQuery({
     queryKey: ["/api/organizations", user.organizationId],
     enabled: !!user.organizationId,
     queryFn: async () => {
@@ -52,14 +52,12 @@ export default function OperatorProfile() {
   useEffect(() => {
     if (user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
       form.setValue("pickupLocationId", user.pickupLocationId);
-      console.log("Setting pickupLocationId from user:", user.pickupLocationId);
     }
   }, [user, form]);
 
   // Дополнительный эффект для обновления формы когда организация загружена
   useEffect(() => {
     if (organization && user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
-      console.log("Organization loaded, resetting form with pickupLocationId:", user.pickupLocationId);
       form.reset({
         pickupLocationId: user.pickupLocationId
       });
@@ -177,30 +175,36 @@ export default function OperatorProfile() {
                   name="pickupLocationId"
                   control={form.control}
                   render={({ field }) => {
-                    console.log("Controller render - field.value:", field.value, "organization:", organization);
                     const selectValue = field.value !== null && field.value !== undefined ? field.value.toString() : "";
-                    console.log("Select value:", selectValue);
+                    const locations = organization?.locations || [];
+                    
                     return (
                       <Select
                         value={selectValue}
                         onValueChange={(value) => {
-                          console.log("Select onValueChange:", value);
                           field.onChange(parseInt(value));
                         }}
+                        disabled={isLoadingOrg}
                       >
                         <SelectTrigger 
                           id="pickupLocationId" 
                           data-testid="select-pickup-location"
                           className={form.formState.errors.pickupLocationId ? "border-red-500" : ""}
                         >
-                          <SelectValue placeholder="Выберите точку выдачи" />
+                          <SelectValue placeholder={isLoadingOrg ? "Загрузка..." : "Выберите точку выдачи"} />
                         </SelectTrigger>
                         <SelectContent>
-                          {organization?.locations?.map((location: string, idx: number) => (
-                            <SelectItem key={idx} value={idx.toString()}>
-                              {location}
-                            </SelectItem>
-                          ))}
+                          {locations.length === 0 && !isLoadingOrg ? (
+                            <div className="px-2 py-1.5 text-sm text-gray-500">
+                              Нет доступных точек выдачи
+                            </div>
+                          ) : (
+                            locations.map((location: string, idx: number) => (
+                              <SelectItem key={idx} value={idx.toString()}>
+                                {location}
+                              </SelectItem>
+                            ))
+                          )}
                         </SelectContent>
                       </Select>
                     );
