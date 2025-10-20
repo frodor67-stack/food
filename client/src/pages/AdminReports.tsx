@@ -23,6 +23,7 @@ const reportSchema = z.object({
   endDate: z.string().min(1, "Выберите дату окончания"),
   organizationIds: z.array(z.number()).optional(),
   locationIds: z.array(z.string()).optional(),
+  mealTypes: z.array(z.string()).optional(),
   reportType: z.enum(["by_days", "by_organizations", "by_locations"]),
 });
 
@@ -64,6 +65,7 @@ export const AdminReports = (): JSX.Element => {
   const [location] = useLocation();
   const [selectedOrganizations, setSelectedOrganizations] = useState<number[]>([]);
   const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
+  const [selectedMealTypes, setSelectedMealTypes] = useState<string[]>([]);
   const [reportResult, setReportResult] = useState<ReportResponse | null>(null);
 
   const { data: organizations = [] } = useQuery({
@@ -78,6 +80,7 @@ export const AdminReports = (): JSX.Element => {
       endDate: "",
       organizationIds: [],
       locationIds: [],
+      mealTypes: [],
       reportType: "by_days",
     },
   });
@@ -137,6 +140,22 @@ export const AdminReports = (): JSX.Element => {
     form.setValue('locationIds', newSelection);
   };
 
+  const handleMealTypeToggle = (mealType: string) => {
+    const newSelection = selectedMealTypes.includes(mealType)
+      ? selectedMealTypes.filter(type => type !== mealType)
+      : [...selectedMealTypes, mealType];
+    
+    setSelectedMealTypes(newSelection);
+    form.setValue('mealTypes', newSelection);
+  };
+
+  const mealTypeOptions = [
+    { value: 'breakfast', label: 'Завтрак' },
+    { value: 'lunch', label: 'Обед' },
+    { value: 'dinner', label: 'Ужин' },
+    { value: 'night', label: 'Ночной обед' },
+  ];
+
   const getSelectedOrganizationNames = () => {
     if (selectedOrganizations.length === 0) return 'Все организации';
     if (selectedOrganizations.length === (organizations as Organization[]).length) return 'Все организации';
@@ -159,6 +178,21 @@ export const AdminReports = (): JSX.Element => {
       return `${selectedLocations.slice(0, 2).join(', ')} +${selectedLocations.length - 2}`;
     }
     return selectedLocations.join(', ');
+  };
+
+  const getSelectedMealTypeNames = () => {
+    if (selectedMealTypes.length === 0) return 'Все типы заказов';
+    if (selectedMealTypes.length === mealTypeOptions.length) return 'Все типы заказов';
+    
+    const names = selectedMealTypes.map(value => {
+      const option = mealTypeOptions.find(opt => opt.value === value);
+      return option?.label;
+    }).filter(Boolean);
+    
+    if (names.length > 2) {
+      return `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
+    }
+    return names.join(', ');
   };
 
   const generateReportMutation = useMutation({
@@ -634,6 +668,90 @@ export const AdminReports = (): JSX.Element => {
                           </button>
                         </div>
                       ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Meal Types Multi-Select */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">
+                    Тип заказа
+                  </Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full justify-between text-left font-normal"
+                        data-testid="button-select-meal-types"
+                      >
+                        <span className="truncate">{getSelectedMealTypeNames()}</span>
+                        <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[400px] p-4" align="start">
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between mb-3">
+                          <h4 className="font-medium text-sm">Выберите типы заказов</h4>
+                          {selectedMealTypes.length > 0 && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedMealTypes([]);
+                                form.setValue('mealTypes', []);
+                              }}
+                              className="h-auto p-1 text-xs"
+                              data-testid="button-clear-meal-types"
+                            >
+                              Очистить
+                            </Button>
+                          )}
+                        </div>
+                        <div className="max-h-[300px] overflow-y-auto space-y-2">
+                          {mealTypeOptions.map((option) => (
+                            <div
+                              key={option.value}
+                              className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
+                            >
+                              <Checkbox
+                                id={`meal-${option.value}`}
+                                checked={selectedMealTypes.includes(option.value)}
+                                onCheckedChange={() => handleMealTypeToggle(option.value)}
+                                data-testid={`checkbox-meal-${option.value}`}
+                              />
+                              <Label
+                                htmlFor={`meal-${option.value}`}
+                                className="flex-1 cursor-pointer text-sm"
+                              >
+                                {option.label}
+                              </Label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                  {selectedMealTypes.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {selectedMealTypes.map(mealType => {
+                        const option = mealTypeOptions.find(opt => opt.value === mealType);
+                        return option ? (
+                          <div
+                            key={mealType}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-green-100 text-green-700 rounded-md text-xs"
+                          >
+                            <span>{option.label}</span>
+                            <button
+                              type="button"
+                              onClick={() => handleMealTypeToggle(mealType)}
+                              className="hover:bg-green-200 rounded-full p-0.5"
+                              data-testid={`button-remove-meal-${mealType}`}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ) : null;
+                      })}
                     </div>
                   )}
                 </div>

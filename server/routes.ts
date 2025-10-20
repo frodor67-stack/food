@@ -1225,7 +1225,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Формирование отчета
   app.post('/api/admin/reports/generate', async (req, res) => {
     try {
-      const { startDate, endDate, organizationIds, locationIds, reportType } = req.body;
+      const { startDate, endDate, organizationIds, locationIds, mealTypes, reportType } = req.body;
 
       if (!startDate || !endDate) {
         return res.status(400).json({ message: "Укажите период для отчета" });
@@ -1283,6 +1283,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }
 
+        // Фильтр по типам заказов
+        if (mealTypes && mealTypes.length > 0) {
+          if (!mealTypes.includes(order.mealType)) {
+            return false;
+          }
+        }
+
         return true;
       });
 
@@ -1309,6 +1316,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         filters: {
           organizations: organizationIds,
           locations: locationIds,
+          mealTypes: mealTypes,
           reportType,
         },
       };
