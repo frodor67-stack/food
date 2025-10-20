@@ -16,6 +16,7 @@ export interface IStorage {
   updateUser(id: number, userData: Partial<InsertUser>): Promise<User>;
   deleteUser(id: number): Promise<void>;
   deleteUserWithOrders(id: number): Promise<void>;
+  deleteAllEmployees(): Promise<number>;
   getAllUsers(): Promise<User[]>;
   
   // Organizations
@@ -93,6 +94,18 @@ export class DatabaseStorage implements IStorage {
     
     // И наконец удаляем пользователя
     await db.delete(users).where(eq(users.id, id));
+  }
+
+  async deleteAllEmployees(): Promise<number> {
+    // Получаем всех пользователей с ролью 'user' (сотрудники)
+    const employees = await db.select().from(users).where(eq(users.role, 'user'));
+    
+    // Удаляем каждого сотрудника вместе с его заказами
+    for (const employee of employees) {
+      await this.deleteUserWithOrders(employee.id);
+    }
+    
+    return employees.length;
   }
 
   async getAllUsers(): Promise<User[]> {

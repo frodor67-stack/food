@@ -1030,6 +1030,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Массовое удаление всех сотрудников
+  app.delete("/api/users/bulk/employees", async (req, res) => {
+    try {
+      const deletedCount = await storage.deleteAllEmployees();
+      res.json({ 
+        message: `Удалено сотрудников: ${deletedCount}`,
+        deletedCount 
+      });
+    } catch (error) {
+      console.error("Bulk delete employees error:", error);
+      res.status(500).json({ message: "Ошибка массового удаления сотрудников" });
+    }
+  });
+
   // Organizations
   app.get('/api/organizations', async (req, res) => {
     try {

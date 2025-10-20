@@ -152,6 +152,26 @@ export const AdminUsers = (): JSX.Element => {
     },
   });
 
+  const deleteAllEmployeesMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("/api/users/bulk/employees", "DELETE");
+    },
+    onSuccess: (data: any) => {
+      toast({
+        title: "Сотрудники удалены",
+        description: `Успешно удалено сотрудников: ${data.deletedCount}`,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка массового удаления",
+        description: error.message || "Не удалось удалить сотрудников",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Мутация для массовой загрузки пользователей
   const bulkUploadMutation = useMutation({
     mutationFn: async (usersData: any[]) => {
@@ -288,6 +308,23 @@ export const AdminUsers = (): JSX.Element => {
     const confirmMessage = "Вы уверены, что хотите удалить этого пользователя?\n\nВНИМАНИЕ: Если у пользователя есть заказы, они также будут удалены.";
     if (window.confirm(confirmMessage)) {
       deleteUserMutation.mutate({ id, force: true });
+    }
+  };
+
+  const handleDeleteAllEmployees = () => {
+    const employeesCount = users.filter((u: User) => u.role === 'user').length;
+    if (employeesCount === 0) {
+      toast({
+        title: "Нет сотрудников",
+        description: "В системе нет сотрудников для удаления",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    const confirmMessage = `Вы уверены, что хотите удалить ВСЕХ сотрудников?\n\nБудет удалено: ${employeesCount} сотрудников\n\nВНИМАНИЕ: Это действие необратимо! Все сотрудники и их заказы будут безвозвратно удалены.\n\nАдминистраторы и операторы НЕ будут удалены.`;
+    if (window.confirm(confirmMessage)) {
+      deleteAllEmployeesMutation.mutate();
     }
   };
 
@@ -528,6 +565,17 @@ export const AdminUsers = (): JSX.Element => {
                       <SelectItem value="inactive">Неактивные</SelectItem>
                     </SelectContent>
                   </Select>
+                  <Button
+                    variant="destructive"
+                    size="sm"
+                    onClick={handleDeleteAllEmployees}
+                    disabled={deleteAllEmployeesMutation.isPending || users.filter((u: User) => u.role === 'user').length === 0}
+                    className="w-full sm:w-auto text-sm"
+                    data-testid="button-delete-all-employees"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    {deleteAllEmployeesMutation.isPending ? "Удаление..." : "Удалить всех сотрудников"}
+                  </Button>
                 </div>
               </div>
 
