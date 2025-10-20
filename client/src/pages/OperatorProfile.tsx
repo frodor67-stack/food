@@ -175,13 +175,22 @@ export default function OperatorProfile() {
                   name="pickupLocationId"
                   control={form.control}
                   render={({ field }) => {
-                    const selectValue = field.value !== null && field.value !== undefined ? field.value.toString() : "";
                     const locations = organization?.locations || [];
+                    console.log("=== Controller Render Debug ===");
+                    console.log("field.value:", field.value);
+                    console.log("organization:", organization);
+                    console.log("locations:", locations);
+                    console.log("locations.length:", locations.length);
+                    console.log("isLoadingOrg:", isLoadingOrg);
+                    
+                    const selectValue = field.value !== null && field.value !== undefined ? field.value.toString() : "";
+                    console.log("selectValue:", selectValue);
                     
                     return (
                       <Select
                         value={selectValue}
                         onValueChange={(value) => {
+                          console.log("onValueChange called with:", value);
                           field.onChange(parseInt(value));
                         }}
                         disabled={isLoadingOrg}
@@ -199,11 +208,14 @@ export default function OperatorProfile() {
                               Нет доступных точек выдачи
                             </div>
                           ) : (
-                            locations.map((location: string, idx: number) => (
-                              <SelectItem key={idx} value={idx.toString()}>
-                                {location}
-                              </SelectItem>
-                            ))
+                            locations.map((location: string, idx: number) => {
+                              console.log(`Rendering SelectItem ${idx}: ${location}`);
+                              return (
+                                <SelectItem key={idx} value={idx.toString()}>
+                                  {location}
+                                </SelectItem>
+                              );
+                            })
                           )}
                         </SelectContent>
                       </Select>
