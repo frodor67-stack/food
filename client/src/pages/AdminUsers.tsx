@@ -519,7 +519,7 @@ export const AdminUsers = (): JSX.Element => {
                     Загрузите JSON файл с пользователями
                   </p>
                   <p className="text-xs text-gray-500 mb-4">
-                    Формат: [{'{"ТабельныйНомер": "СЛЗК-00036", "Организация": "Тест", "ФИО": "Иванов И.И."}'}]
+                    Формат: [{'{"ТабельныйНомер": "ТИЗК-01118", "Организация": "Филиал ООО \\"ИнСетКом\\" в Турции", "ФИО": "ADILBEK ABUOV", "ФизическоеЛицоКод": "ЗК-0003018"}'}]
                   </p>
                   <Button 
                     variant="outline"
@@ -587,6 +587,7 @@ export const AdminUsers = (): JSX.Element => {
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">ФИО</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Организация</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Табельный №</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Код сотрудника</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Email</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Статус</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Действия</th>
@@ -595,13 +596,13 @@ export const AdminUsers = (): JSX.Element => {
                   <tbody>
                     {isLoading ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-gray-500">
+                        <td colSpan={7} className="py-8 text-center text-gray-500">
                           Загрузка пользователей...
                         </td>
                       </tr>
                     ) : filteredUsers.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-gray-500">
+                        <td colSpan={7} className="py-8 text-center text-gray-500">
                           Пользователи не найдены
                         </td>
                       </tr>
@@ -618,6 +619,9 @@ export const AdminUsers = (): JSX.Element => {
                             </td>
                             <td className="py-4 px-4 text-sm text-gray-600">
                               {user.employeeId || '-'}
+                            </td>
+                            <td className="py-4 px-4 text-sm text-gray-600">
+                              {user.employeeCode || '-'}
                             </td>
                             <td className="py-4 px-4 text-sm text-gray-600">
                               {user.email || '-'}
@@ -687,6 +691,10 @@ export const AdminUsers = (): JSX.Element => {
                             <span className="ml-1 text-gray-900">{user.employeeId || '-'}</span>
                           </div>
                           <div>
+                            <span className="text-gray-600">Код сотрудника:</span>
+                            <span className="ml-1 text-gray-900">{user.employeeCode || '-'}</span>
+                          </div>
+                          <div className="col-span-2">
                             <span className="text-gray-600">Email:</span>
                             <span className="ml-1 text-gray-900 truncate block">{user.email || '-'}</span>
                           </div>

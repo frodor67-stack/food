@@ -31,6 +31,7 @@ export const users = pgTable("users", {
   organizationId: integer("organization_id").references(() => organizations.id),
   pickupLocationId: integer("pickup_location_id"), // Для операторов - ID точки выдачи из массива locations
   employeeId: text("employee_id"),
+  employeeCode: text("employee_code"), // Код физического лица
   fullName: text("full_name"),
   email: text("email"),
   qrCode: text("qr_code"),

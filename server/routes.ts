@@ -856,7 +856,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       for (const userData of usersData) {
         try {
-          const { ТабельныйНомер, Организация, ФИО } = userData;
+          const { ТабельныйНомер, Организация, ФИО, ФизическоеЛицоКод } = userData;
           
           if (!ТабельныйНомер || !Организация || !ФИО) {
             results.errors++;
@@ -910,6 +910,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             fullName: ФИО,
             organizationId: organization.id,
             employeeId: employeeId,
+            employeeCode: ФизическоеЛицоКод || null,
             email: null,
             role: "user",
             qrCode: qrCode
