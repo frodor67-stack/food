@@ -172,20 +172,25 @@ export default function OperatorProfile() {
                   Точка выдачи <span className="text-red-600">*</span>
                 </Label>
 
-                {/* Временная отладка для production */}
-                {organization && (
-                  <div className="p-2 bg-blue-50 border border-blue-200 rounded text-xs">
-                    <div className="font-semibold">Данные организации загружены:</div>
-                    <div>ID: {organization.id}, Название: {organization.name}</div>
-                    <div>Тип locations: {Array.isArray(organization.locations) ? 'массив' : typeof organization.locations}</div>
-                    <div>Количество: {organization.locations?.length || 0}</div>
-                    {organization.locations && organization.locations.length > 0 && (
-                      <div className="mt-1 text-green-700">
-                        Список: {organization.locations.join(', ')}
-                      </div>
-                    )}
-                  </div>
-                )}
+                {/* ПОЛНАЯ отладка для production */}
+                <div className="p-3 bg-yellow-50 border border-yellow-300 rounded text-xs space-y-1">
+                  <div className="font-bold text-yellow-900">🔍 DEBUG INFO:</div>
+                  <div>user.organizationId: {user.organizationId || 'НЕТ!'}</div>
+                  <div>isLoadingOrg: {String(isLoadingOrg)}</div>
+                  <div>organization: {organization ? 'ЕСТЬ' : 'НЕТ'}</div>
+                  {organization && (
+                    <>
+                      <div className="text-green-700">✓ Организация загружена: {organization.name}</div>
+                      <div>Тип locations: {Array.isArray(organization.locations) ? 'массив' : typeof organization.locations}</div>
+                      <div>Количество точек: {organization.locations?.length || 0}</div>
+                      {organization.locations && organization.locations.length > 0 && (
+                        <div className="font-semibold text-green-800">
+                          Точки: {organization.locations.join(', ')}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
                 
                 <Controller
                   name="pickupLocationId"
