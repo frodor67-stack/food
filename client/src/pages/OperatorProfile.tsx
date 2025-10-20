@@ -172,15 +172,26 @@ export default function OperatorProfile() {
                   Точка выдачи <span className="text-red-600">*</span>
                 </Label>
                 
-                {/* Debug info */}
-                {!isLoadingOrg && (
-                  <div className="text-xs text-gray-500 bg-gray-100 p-2 rounded">
-                    Доступно точек: {organization?.locations?.length || 0}
-                    {organization?.locations && organization.locations.length > 0 && (
-                      <div>Первая точка: {organization.locations[0]}</div>
-                    )}
-                  </div>
-                )}
+                {/* Debug info - ALWAYS VISIBLE */}
+                <div className="text-xs text-gray-700 bg-yellow-100 border border-yellow-300 p-3 rounded">
+                  <div>🔍 Debug Info:</div>
+                  <div>isLoadingOrg: {String(isLoadingOrg)}</div>
+                  <div>user.organizationId: {user.organizationId || 'не указан'}</div>
+                  <div>organization: {organization ? 'загружена' : 'не загружена'}</div>
+                  {organization && (
+                    <>
+                      <div>organization.id: {organization.id}</div>
+                      <div>organization.name: {organization.name}</div>
+                      <div>organization.locations тип: {Array.isArray(organization.locations) ? 'массив' : typeof organization.locations}</div>
+                      <div>Количество точек: {organization.locations?.length || 0}</div>
+                      {organization.locations && organization.locations.length > 0 && (
+                        <div className="mt-1 text-green-700 font-semibold">
+                          Точки: {JSON.stringify(organization.locations)}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
                 
                 <Controller
                   name="pickupLocationId"
