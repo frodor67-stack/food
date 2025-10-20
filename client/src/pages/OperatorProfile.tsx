@@ -172,47 +172,17 @@ export default function OperatorProfile() {
                   Точка выдачи <span className="text-red-600">*</span>
                 </Label>
                 
-                {/* Debug info - ALWAYS VISIBLE */}
-                <div className="text-xs text-gray-700 bg-yellow-100 border border-yellow-300 p-3 rounded">
-                  <div>🔍 Debug Info:</div>
-                  <div>isLoadingOrg: {String(isLoadingOrg)}</div>
-                  <div>user.organizationId: {user.organizationId || 'не указан'}</div>
-                  <div>organization: {organization ? 'загружена' : 'не загружена'}</div>
-                  {organization && (
-                    <>
-                      <div>organization.id: {organization.id}</div>
-                      <div>organization.name: {organization.name}</div>
-                      <div>organization.locations тип: {Array.isArray(organization.locations) ? 'массив' : typeof organization.locations}</div>
-                      <div>Количество точек: {organization.locations?.length || 0}</div>
-                      {organization.locations && organization.locations.length > 0 && (
-                        <div className="mt-1 text-green-700 font-semibold">
-                          Точки: {JSON.stringify(organization.locations)}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-                
                 <Controller
                   name="pickupLocationId"
                   control={form.control}
                   render={({ field }) => {
                     const locations = organization?.locations || [];
-                    console.log("=== Controller Render Debug ===");
-                    console.log("field.value:", field.value);
-                    console.log("organization:", organization);
-                    console.log("locations:", locations);
-                    console.log("locations.length:", locations.length);
-                    console.log("isLoadingOrg:", isLoadingOrg);
-                    
                     const selectValue = field.value !== null && field.value !== undefined ? field.value.toString() : "";
-                    console.log("selectValue:", selectValue);
                     
                     return (
                       <Select
                         value={selectValue}
                         onValueChange={(value) => {
-                          console.log("onValueChange called with:", value);
                           field.onChange(parseInt(value));
                         }}
                         disabled={isLoadingOrg}
@@ -230,14 +200,11 @@ export default function OperatorProfile() {
                               Нет доступных точек выдачи
                             </div>
                           ) : (
-                            locations.map((location: string, idx: number) => {
-                              console.log(`Rendering SelectItem ${idx}: ${location}`);
-                              return (
-                                <SelectItem key={idx} value={idx.toString()}>
-                                  {location}
-                                </SelectItem>
-                              );
-                            })
+                            locations.map((location: string, idx: number) => (
+                              <SelectItem key={idx} value={idx.toString()}>
+                                {location}
+                              </SelectItem>
+                            ))
                           )}
                         </SelectContent>
                       </Select>
