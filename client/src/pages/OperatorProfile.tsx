@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -162,25 +162,31 @@ export default function OperatorProfile() {
                 <Label htmlFor="pickupLocationId">
                   Точка выдачи <span className="text-red-600">*</span>
                 </Label>
-                <Select
-                  value={form.watch("pickupLocationId")?.toString()}
-                  onValueChange={(value) => form.setValue("pickupLocationId", parseInt(value))}
-                >
-                  <SelectTrigger 
-                    id="pickupLocationId" 
-                    data-testid="select-pickup-location"
-                    className={form.formState.errors.pickupLocationId ? "border-red-500" : ""}
-                  >
-                    <SelectValue placeholder="Выберите точку выдачи" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {organization?.locations?.map((location: string, idx: number) => (
-                      <SelectItem key={idx} value={idx.toString()}>
-                        {location}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Controller
+                  name="pickupLocationId"
+                  control={form.control}
+                  render={({ field }) => (
+                    <Select
+                      value={field.value?.toString() ?? ""}
+                      onValueChange={(value) => field.onChange(parseInt(value))}
+                    >
+                      <SelectTrigger 
+                        id="pickupLocationId" 
+                        data-testid="select-pickup-location"
+                        className={form.formState.errors.pickupLocationId ? "border-red-500" : ""}
+                      >
+                        <SelectValue placeholder="Выберите точку выдачи" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {organization?.locations?.map((location: string, idx: number) => (
+                          <SelectItem key={idx} value={idx.toString()}>
+                            {location}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
                 {form.formState.errors.pickupLocationId && (
                   <p className="text-sm text-red-600">
                     {form.formState.errors.pickupLocationId.message}
