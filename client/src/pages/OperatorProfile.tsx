@@ -171,6 +171,21 @@ export default function OperatorProfile() {
                 <Label htmlFor="pickupLocationId">
                   Точка выдачи <span className="text-red-600">*</span>
                 </Label>
+
+                {/* Временная отладка для production */}
+                {organization && (
+                  <div className="p-2 bg-blue-50 border border-blue-200 rounded text-xs">
+                    <div className="font-semibold">Данные организации загружены:</div>
+                    <div>ID: {organization.id}, Название: {organization.name}</div>
+                    <div>Тип locations: {Array.isArray(organization.locations) ? 'массив' : typeof organization.locations}</div>
+                    <div>Количество: {organization.locations?.length || 0}</div>
+                    {organization.locations && organization.locations.length > 0 && (
+                      <div className="mt-1 text-green-700">
+                        Список: {organization.locations.join(', ')}
+                      </div>
+                    )}
+                  </div>
+                )}
                 
                 <Controller
                   name="pickupLocationId"
