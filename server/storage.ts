@@ -7,6 +7,29 @@ import {
 import { db } from "./db";
 import { eq, desc, and, gte } from "drizzle-orm";
 
+export function getCurrentMealType(): string {
+  const now = new Date();
+  const hours = now.getHours();
+  
+  if (hours >= 7 && hours < 11) {
+    return 'breakfast';
+  } else if (hours >= 11 && hours < 17) {
+    return 'lunch';
+  } else if (hours >= 17 && hours < 22) {
+    return 'dinner';
+  } else {
+    return 'night';
+  }
+}
+
+export function getTodayDate(): string {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export interface IStorage {
   // Users
   getUser(id: number): Promise<User | undefined>;
@@ -36,7 +59,7 @@ export interface IStorage {
   getUserOrders(userId: number): Promise<Order[]>;
   getAllOrders(): Promise<Order[]>;
   getOrderById(orderId: number): Promise<Order | undefined>;
-  getOrdersByLocation(location: string, status?: string, date?: string): Promise<Order[]>;
+  getOrdersByLocation(location: string, status?: string, date?: string, mealType?: string): Promise<Order[]>;
   getEmployeeOrdersForPickup(userId: number, location: string): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(orderId: number, status: string): Promise<Order>;
@@ -239,7 +262,7 @@ export class DatabaseStorage implements IStorage {
     return order || undefined;
   }
 
-  async getOrdersByLocation(location: string, status?: string, date?: string): Promise<Order[]> {
+  async getOrdersByLocation(location: string, status?: string, date?: string, mealType?: string): Promise<Order[]> {
     const conditions = [eq(orders.location, location)];
     
     if (status) {
@@ -248,6 +271,10 @@ export class DatabaseStorage implements IStorage {
     
     if (date) {
       conditions.push(eq(orders.date, date));
+    }
+    
+    if (mealType) {
+      conditions.push(eq(orders.mealType, mealType));
     }
     
     return await db
