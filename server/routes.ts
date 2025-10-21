@@ -496,16 +496,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Получение заказов по точке выдачи для оператора
   app.get("/api/operator/orders", async (req, res) => {
     try {
-      const { location, status, date } = req.query;
+      const { location, status } = req.query;
       
       if (!location) {
         return res.status(400).json({ message: "Требуется указать точку выдачи" });
       }
 
+      // Автоматически фильтруем только по текущей дате и текущему типу питания
+      const { getCurrentMealType, getTodayDate } = await import('./storage');
+      const currentDate = getTodayDate();
+      const currentMealType = getCurrentMealType();
+
       const orders = await storage.getOrdersByLocation(
         location as string,
         status as string | undefined,
-        date as string | undefined
+        currentDate,
+        currentMealType
       );
 
       res.json(orders);
