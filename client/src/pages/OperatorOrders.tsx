@@ -29,11 +29,27 @@ const statusColors: Record<string, string> = {
   picked_up: "bg-green-100 text-green-800"
 };
 
+function getCurrentMealTypeInfo(): { type: string; label: string; timeRange: string } {
+  const now = new Date();
+  const hours = now.getHours();
+  
+  if (hours >= 7 && hours < 11) {
+    return { type: 'breakfast', label: 'Завтрак', timeRange: '7:00 - 11:00' };
+  } else if (hours >= 11 && hours < 17) {
+    return { type: 'lunch', label: 'Обед', timeRange: '11:00 - 17:00' };
+  } else if (hours >= 17 && hours < 22) {
+    return { type: 'dinner', label: 'Ужин', timeRange: '17:00 - 22:00' };
+  } else {
+    return { type: 'night', label: 'Ночной обед', timeRange: '22:00 - 7:00' };
+  }
+}
+
 export default function OperatorOrders() {
   const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [dateFilter, setDateFilter] = useState<string>("all");
+  
+  const currentMealInfo = getCurrentMealTypeInfo();
 
   // Если пользователь не оператор, перенаправляем
   if (!user || user.role !== "operator") {
@@ -43,7 +59,7 @@ export default function OperatorOrders() {
 
   // Получаем заказы для точки выдачи оператора
   const { data: orders, isLoading } = useQuery({
-    queryKey: ["/api/operator/orders", user.pickupLocation, statusFilter, dateFilter],
+    queryKey: ["/api/operator/orders", user.pickupLocation, statusFilter],
     enabled: !!user.pickupLocation,
     queryFn: async () => {
       const params = new URLSearchParams({
@@ -54,20 +70,11 @@ export default function OperatorOrders() {
         params.append("status", statusFilter);
       }
       
-      if (dateFilter !== "all") {
-        params.append("date", dateFilter);
-      }
-      
       const response = await fetch(`/api/operator/orders?${params}`);
       if (!response.ok) throw new Error("Failed to fetch orders");
       return response.json();
     },
   });
-
-  // Генерация доступных дат из заказов
-  const availableDates: string[] = orders 
-    ? Array.from<string>(new Set(orders.map((order: any) => order.date as string))).sort()
-    : [];
 
   const handleLogout = () => {
     logout();
@@ -122,36 +129,34 @@ export default function OperatorOrders() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Card>
           <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <CardTitle className="text-xl font-semibold">
-                Список заказов
-              </CardTitle>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <CardTitle className="text-xl font-semibold">
+                  Список заказов
+                </CardTitle>
+                
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-full sm:w-48" data-testid="select-status-filter">
+                      <SelectValue placeholder="Фильтр по статусу" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Все статусы</SelectItem>
+                      <SelectItem value="confirmed">Подтвержден</SelectItem>
+                      <SelectItem value="picked_up">Выдан</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
               
-              <div className="flex flex-col sm:flex-row gap-2">
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full sm:w-48" data-testid="select-status-filter">
-                    <SelectValue placeholder="Фильтр по статусу" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Все статусы</SelectItem>
-                    <SelectItem value="confirmed">Подтвержден</SelectItem>
-                    <SelectItem value="picked_up">Выдан</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select value={dateFilter} onValueChange={setDateFilter}>
-                  <SelectTrigger className="w-full sm:w-48" data-testid="select-date-filter">
-                    <SelectValue placeholder="Фильтр по дате" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Все даты</SelectItem>
-                    {availableDates.map((date: string) => (
-                      <SelectItem key={date} value={date}>
-                        {format(new Date(date), "d MMMM yyyy", { locale: ru })}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <div className="flex items-center gap-2 text-sm">
+                  <Calendar className="w-4 h-4 text-blue-600" />
+                  <span className="font-medium text-blue-900">Текущий период выдачи:</span>
+                  <span className="text-blue-700">{currentMealInfo.label}</span>
+                  <span className="text-blue-600">({currentMealInfo.timeRange})</span>
+                  <span className="text-blue-600 ml-2">• {format(new Date(), "d MMMM yyyy", { locale: ru })}</span>
+                </div>
               </div>
             </div>
           </CardHeader>
