@@ -1,8 +1,8 @@
 import { 
-  users, organizations, menuItems, orders, orderItems,
+  users, organizations, menuItems, orders, orderItems, pickupLocations,
   type User, type InsertUser, type Organization, type InsertOrganization,
   type MenuItem, type InsertMenuItem, type Order, type InsertOrder, 
-  type OrderItem, type InsertOrderItem
+  type OrderItem, type InsertOrderItem, type PickupLocation, type InsertPickupLocation
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte } from "drizzle-orm";
@@ -51,6 +51,14 @@ export interface IStorage {
   updateOrganization(id: number, org: Partial<InsertOrganization>): Promise<Organization>;
   deleteOrganization(id: number): Promise<void>;
   
+  // Pickup Locations
+  getAllPickupLocations(): Promise<PickupLocation[]>;
+  getPickupLocationsByOrganization(organizationId: number): Promise<PickupLocation[]>;
+  getPickupLocationById(id: number): Promise<PickupLocation | undefined>;
+  createPickupLocation(location: InsertPickupLocation): Promise<PickupLocation>;
+  updatePickupLocation(id: number, location: Partial<InsertPickupLocation>): Promise<PickupLocation>;
+  deletePickupLocation(id: number): Promise<void>;
+  
   // Menu Items
   getAllMenuItems(): Promise<MenuItem[]>;
   getMenuItemsByCategory(category: string): Promise<MenuItem[]>;
@@ -60,8 +68,8 @@ export interface IStorage {
   getUserOrders(userId: number): Promise<Order[]>;
   getAllOrders(): Promise<Order[]>;
   getOrderById(orderId: number): Promise<Order | undefined>;
-  getOrdersByLocation(location: string, status?: string, date?: string, mealType?: string): Promise<Order[]>;
-  getEmployeeOrdersForPickup(userId: number, location: string): Promise<Order[]>;
+  getOrdersByPickupLocation(pickupLocationId: number, status?: string, date?: string, mealType?: string): Promise<Order[]>;
+  getEmployeeOrdersForPickup(userId: number, pickupLocationId: number): Promise<Order[]>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(orderId: number, status: string): Promise<Order>;
   addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
@@ -182,8 +190,51 @@ export class DatabaseStorage implements IStorage {
       await this.deleteUserWithOrders(user.id);
     }
     
-    // Теперь можно безопасно удалить организацию
+    // Теперь можно безопасно удалить организацию (pickup_locations удалятся автоматически из-за CASCADE)
     await db.delete(organizations).where(eq(organizations.id, id));
+  }
+
+  // Pickup Locations
+  async getAllPickupLocations(): Promise<PickupLocation[]> {
+    return await db.select().from(pickupLocations).where(eq(pickupLocations.active, true));
+  }
+
+  async getPickupLocationsByOrganization(organizationId: number): Promise<PickupLocation[]> {
+    return await db
+      .select()
+      .from(pickupLocations)
+      .where(
+        and(
+          eq(pickupLocations.organizationId, organizationId),
+          eq(pickupLocations.active, true)
+        )
+      );
+  }
+
+  async getPickupLocationById(id: number): Promise<PickupLocation | undefined> {
+    const [location] = await db.select().from(pickupLocations).where(eq(pickupLocations.id, id));
+    return location;
+  }
+
+  async createPickupLocation(locationData: InsertPickupLocation): Promise<PickupLocation> {
+    const [location] = await db
+      .insert(pickupLocations)
+      .values(locationData)
+      .returning();
+    return location;
+  }
+
+  async updatePickupLocation(id: number, locationData: Partial<InsertPickupLocation>): Promise<PickupLocation> {
+    const [location] = await db
+      .update(pickupLocations)
+      .set(locationData)
+      .where(eq(pickupLocations.id, id))
+      .returning();
+    return location;
+  }
+
+  async deletePickupLocation(id: number): Promise<void> {
+    await db.delete(pickupLocations).where(eq(pickupLocations.id, id));
   }
 
   async getAllMenuItems(): Promise<MenuItem[]> {
@@ -268,8 +319,8 @@ export class DatabaseStorage implements IStorage {
     return order || undefined;
   }
 
-  async getOrdersByLocation(location: string, status?: string, date?: string, mealType?: string): Promise<Order[]> {
-    const conditions = [eq(orders.location, location)];
+  async getOrdersByPickupLocation(pickupLocationId: number, status?: string, date?: string, mealType?: string): Promise<Order[]> {
+    const conditions = [eq(orders.pickupLocationId, pickupLocationId)];
     
     if (status) {
       conditions.push(eq(orders.status, status));
@@ -290,7 +341,7 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(orders.createdAt));
   }
 
-  async getEmployeeOrdersForPickup(userId: number, location: string): Promise<Order[]> {
+  async getEmployeeOrdersForPickup(userId: number, pickupLocationId: number): Promise<Order[]> {
     const currentDate = getTodayDate();
     const currentMealType = getCurrentMealType();
     
@@ -300,7 +351,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(orders.userId, userId),
-          eq(orders.location, location),
+          eq(orders.pickupLocationId, pickupLocationId),
           eq(orders.status, 'confirmed'),
           eq(orders.date, currentDate),
           eq(orders.mealType, currentMealType)

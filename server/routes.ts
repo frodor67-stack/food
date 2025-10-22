@@ -417,12 +417,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Доступ только для операторов" });
       }
 
-      // Получаем информацию об организации и месте выдачи
+      // Получаем информацию о месте выдачи
       let pickupLocation = null;
-      if (user.organizationId && user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
-        const organization = await storage.getOrganizationById(user.organizationId);
-        if (organization && organization.locations && organization.locations[user.pickupLocationId]) {
-          pickupLocation = organization.locations[user.pickupLocationId];
+      if (user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
+        const location = await storage.getPickupLocationById(user.pickupLocationId);
+        if (location) {
+          pickupLocation = location.name;
         }
       }
 
@@ -466,10 +466,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Получаем информацию о новом месте выдачи
       let pickupLocation = null;
-      if (updatedUser.organizationId && updatedUser.pickupLocationId !== null) {
-        const organization = await storage.getOrganizationById(updatedUser.organizationId);
-        if (organization && organization.locations && organization.locations[updatedUser.pickupLocationId]) {
-          pickupLocation = organization.locations[updatedUser.pickupLocationId];
+      if (updatedUser.pickupLocationId !== null) {
+        const location = await storage.getPickupLocationById(updatedUser.pickupLocationId);
+        if (location) {
+          pickupLocation = location.name;
         }
       }
 
@@ -494,9 +494,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Получение заказов по точке выдачи для оператора
   app.get("/api/operator/orders", async (req, res) => {
     try {
-      const { location, status } = req.query;
+      const { pickupLocationId, status } = req.query;
       
-      if (!location) {
+      if (!pickupLocationId) {
         return res.status(400).json({ message: "Требуется указать точку выдачи" });
       }
 
@@ -505,8 +505,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const currentDate = getTodayDate();
       const currentMealType = getCurrentMealType();
 
-      const orders = await storage.getOrdersByLocation(
-        location as string,
+      const orders = await storage.getOrdersByPickupLocation(
+        parseInt(pickupLocationId as string),
         status as string | undefined,
         currentDate,
         currentMealType
@@ -523,9 +523,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/operator/employee-orders/:employeeId", async (req, res) => {
     try {
       const { employeeId } = req.params;
-      const { location } = req.query;
+      const { pickupLocationId } = req.query;
       
-      if (!employeeId || !location) {
+      if (!employeeId || !pickupLocationId) {
         return res.status(400).json({ message: "Требуется ID сотрудника и точка выдачи" });
       }
 
@@ -536,7 +536,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Получаем активные заказы сотрудника для данной точки выдачи
-      const orders = await storage.getEmployeeOrdersForPickup(user.id, location as string);
+      const orders = await storage.getEmployeeOrdersForPickup(user.id, parseInt(pickupLocationId as string));
 
       res.json({
         employee: {
@@ -641,8 +641,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (user.organizationId) {
             organization = await storage.getOrganizationById(user.organizationId);
             
-            if (organization && user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
-              pickupLocation = organization.locations?.[user.pickupLocationId] || null;
+            if (user.pickupLocationId !== null && user.pickupLocationId !== undefined) {
+              const location = await storage.getPickupLocationById(user.pickupLocationId);
+              pickupLocation = location?.name || null;
             }
           }
           
@@ -777,9 +778,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Создание заказа
   app.post("/api/orders", async (req, res) => {
     try {
-      const { userId, mealType, location, date, notes } = req.body;
+      const { userId, mealType, pickupLocationId, date, notes } = req.body;
       
-      if (!userId || !mealType || !location || !date) {
+      if (!userId || !mealType || !pickupLocationId || !date) {
         return res.status(400).json({ message: "Все поля обязательны" });
       }
 
@@ -806,7 +807,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const order = await storage.createOrder({
         userId,
         mealType,
-        location,
+        pickupLocationId,
         date,
         status: "confirmed",
         totalAmount: "0",
@@ -897,7 +898,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
             organization = await storage.createOrganization({
               name: Организация,
               code: orgCode,
-              locations: ["Основная"],
+              active: true
+            });
+            // Создаем дефолтное место выдачи для новой организации
+            await storage.createPickupLocation({
+              organizationId: organization.id,
+              name: "Основная",
               active: true
             });
             results.organizations.created++;
@@ -1107,7 +1113,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/organizations', async (req, res) => {
     try {
-      const { name, code, locations } = req.body;
+      const { name, code } = req.body;
       
       if (!name || !code) {
         return res.status(400).json({ message: "Название и код организации обязательны" });
@@ -1116,7 +1122,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const organization = await storage.createOrganization({
         name,
         code,
-        locations: Array.isArray(locations) ? locations : [locations].filter(Boolean)
+        active: true
+      });
+
+      // Создаем дефолтное место выдачи
+      await storage.createPickupLocation({
+        organizationId: organization.id,
+        name: "Основная",
+        active: true
       });
       
       res.status(201).json(organization);
@@ -1129,7 +1142,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/organizations/:id', async (req, res) => {
     try {
       const organizationId = parseInt(req.params.id);
-      const { name, code, locations } = req.body;
+      const { name, code } = req.body;
       
       if (isNaN(organizationId)) {
         return res.status(400).json({ message: "Некорректный ID организации" });
@@ -1141,8 +1154,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const organization = await storage.updateOrganization(organizationId, {
         name,
-        code,
-        locations: Array.isArray(locations) ? locations : [locations].filter(Boolean)
+        code
       });
       
       res.json(organization);
@@ -1165,6 +1177,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Delete organization error:", error);
       res.status(500).json({ message: "Ошибка удаления организации" });
+    }
+  });
+
+  // Pickup Locations routes
+  app.get('/api/pickup-locations', async (req, res) => {
+    try {
+      const { organizationId } = req.query;
+      
+      if (organizationId) {
+        const locations = await storage.getPickupLocationsByOrganization(parseInt(organizationId as string));
+        return res.json(locations);
+      }
+      
+      const locations = await storage.getAllPickupLocations();
+      res.json(locations);
+    } catch (error) {
+      console.error("Get pickup locations error:", error);
+      res.status(500).json({ message: "Ошибка получения мест выдачи" });
+    }
+  });
+
+  app.post('/api/pickup-locations', async (req, res) => {
+    try {
+      const { organizationId, name } = req.body;
+      
+      if (!organizationId || !name) {
+        return res.status(400).json({ message: "ID организации и название обязательны" });
+      }
+
+      const location = await storage.createPickupLocation({
+        organizationId,
+        name,
+        active: true
+      });
+      
+      res.status(201).json(location);
+    } catch (error) {
+      console.error("Create pickup location error:", error);
+      res.status(500).json({ message: "Ошибка создания места выдачи" });
+    }
+  });
+
+  app.put('/api/pickup-locations/:id', async (req, res) => {
+    try {
+      const locationId = parseInt(req.params.id);
+      const { name, active } = req.body;
+      
+      if (isNaN(locationId)) {
+        return res.status(400).json({ message: "Некорректный ID места выдачи" });
+      }
+
+      const location = await storage.updatePickupLocation(locationId, { name, active });
+      res.json(location);
+    } catch (error) {
+      console.error("Update pickup location error:", error);
+      res.status(500).json({ message: "Ошибка обновления места выдачи" });
+    }
+  });
+
+  app.delete('/api/pickup-locations/:id', async (req, res) => {
+    try {
+      const locationId = parseInt(req.params.id);
+      
+      if (isNaN(locationId)) {
+        return res.status(400).json({ message: "Некорректный ID места выдачи" });
+      }
+
+      await storage.deletePickupLocation(locationId);
+      res.json({ message: "Место выдачи удалено" });
+    } catch (error) {
+      console.error("Delete pickup location error:", error);
+      res.status(500).json({ message: "Ошибка удаления места выдачи" });
     }
   });
 
@@ -1240,13 +1324,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Получаем все заказы
       const allOrders = await storage.getAllOrders();
 
-      // Обогащаем заказы информацией о пользователях и организациях
+      // Обогащаем заказы информацией о пользователях, организациях и местах выдачи
       const enrichedOrders = await Promise.all(
         allOrders.map(async (order) => {
           const user = await storage.getUser(order.userId);
           const organization = user?.organizationId 
             ? await storage.getOrganizationById(user.organizationId)
             : null;
+          const pickupLocation = await storage.getPickupLocationById(order.pickupLocationId);
           
           return {
             ...order,
@@ -1260,6 +1345,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               name: organization.name,
               code: organization.code,
             } : null,
+            pickupLocationName: pickupLocation?.name || null,
           };
         })
       );
@@ -1289,7 +1375,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Фильтр по местам выдачи
         if (locationIds && locationIds.length > 0) {
-          if (!locationIds.includes(order.location)) {
+          if (!locationIds.includes(order.pickupLocationId)) {
             return false;
           }
         }
@@ -1309,7 +1395,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         id: order.id,
         organization: order.organization?.name || 'Не указано',
         organizationCode: order.organization?.code || '',
-        location: order.location,
+        location: order.pickupLocationName || 'Не указано',
         employeeId: order.user?.employeeId || '',
         employeeName: order.user?.fullName || '',
         mealType: order.mealType,
