@@ -14,7 +14,7 @@ import { Search, Package, CheckCircle, User, Calendar, ArrowLeft, Camera, ScanLi
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Html5QrcodeScanner, Html5QrcodeScanType } from "html5-qrcode";
-import type { Organization } from "@shared/schema";
+import type { PickupLocation } from "@shared/schema";
 
 const mealTypeTranslation: Record<string, string> = {
   breakfast: "Завтрак",
@@ -48,7 +48,7 @@ interface Order {
   id: number;
   userId: number;
   mealType: string;
-  location: string;
+  pickupLocationId: number;
   date: string;
   status: string;
 }
@@ -60,7 +60,7 @@ export default function OperatorIssue() {
   const [employeeId, setEmployeeId] = useState("");
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
-  const [selectedLocation, setSelectedLocation] = useState<string>("");
+  const [selectedPickupLocationId, setSelectedPickupLocationId] = useState<string>("");
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
   
@@ -72,12 +72,12 @@ export default function OperatorIssue() {
     return null;
   }
 
-  // Получаем организацию для получения списка мест выдачи
-  const { data: organization } = useQuery<Organization>({
-    queryKey: ["/api/organizations", user.organizationId],
+  // Получаем места выдачи для организации
+  const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
+    queryKey: ['/api/pickup-locations', { organizationId: user.organizationId }],
     queryFn: async () => {
-      const response = await fetch(`/api/organizations/${user.organizationId}`);
-      if (!response.ok) throw new Error("Failed to fetch organization");
+      const response = await fetch(`/api/pickup-locations?organizationId=${user.organizationId}`);
+      if (!response.ok) throw new Error("Failed to fetch pickup locations");
       return response.json();
     },
     enabled: !!user.organizationId,
@@ -85,10 +85,10 @@ export default function OperatorIssue() {
 
   // Устанавливаем начальное место выдачи
   useEffect(() => {
-    if (user.pickupLocation && !selectedLocation) {
-      setSelectedLocation(user.pickupLocation);
+    if (user.pickupLocationId && !selectedPickupLocationId && pickupLocations.length > 0) {
+      setSelectedPickupLocationId(user.pickupLocationId.toString());
     }
-  }, [user.pickupLocation, selectedLocation]);
+  }, [user.pickupLocationId, selectedPickupLocationId, pickupLocations]);
 
   // Инициализация сканера после монтирования контейнера
   useEffect(() => {
@@ -163,7 +163,7 @@ export default function OperatorIssue() {
   }, []);
 
   const startScanning = () => {
-    if (!selectedLocation) {
+    if (!selectedPickupLocationId) {
       toast({
         title: "Выберите место выдачи",
         description: "Необходимо выбрать место выдачи перед сканированием",
@@ -185,7 +185,7 @@ export default function OperatorIssue() {
 
   const searchMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`/api/operator/employee-orders/${id}?location=${encodeURIComponent(selectedLocation)}`);
+      const response = await fetch(`/api/operator/employee-orders/${id}?pickupLocationId=${selectedPickupLocationId}`);
       if (!response.ok) {
         const error = await response.json();
         throw new Error(error.message || "Ошибка поиска сотрудника");
@@ -236,7 +236,7 @@ export default function OperatorIssue() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedLocation) {
+    if (!selectedPickupLocationId) {
       toast({
         title: "Выберите место выдачи",
         description: "Необходимо выбрать место выдачи перед поиском",
@@ -259,7 +259,7 @@ export default function OperatorIssue() {
     setOrders([]);
   };
 
-  const availableLocations = organization?.locations || [];
+  const activePickupLocations = pickupLocations.filter(loc => loc.active);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -309,8 +309,8 @@ export default function OperatorIssue() {
             <div className="space-y-2">
               <Label htmlFor="location">Выберите точку выдачи</Label>
               <Select 
-                value={selectedLocation} 
-                onValueChange={setSelectedLocation}
+                value={selectedPickupLocationId} 
+                onValueChange={setSelectedPickupLocationId}
               >
                 <SelectTrigger 
                   id="location" 
@@ -320,14 +320,14 @@ export default function OperatorIssue() {
                   <SelectValue placeholder="Выберите место выдачи" />
                 </SelectTrigger>
                 <SelectContent>
-                  {availableLocations.map((location: string, index: number) => (
-                    <SelectItem key={index} value={location}>
-                      {location}
+                  {activePickupLocations.map((location) => (
+                    <SelectItem key={location.id} value={location.id.toString()}>
+                      {location.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
-              {!selectedLocation && (
+              {!selectedPickupLocationId && (
                 <p className="text-sm text-red-600 mt-1">
                   Выберите место выдачи для начала работы
                 </p>
@@ -362,7 +362,7 @@ export default function OperatorIssue() {
               {!isScanning ? (
                 <Button
                   onClick={startScanning}
-                  disabled={!selectedLocation}
+                  disabled={!selectedPickupLocationId}
                   className="w-full bg-blue-600 hover:bg-blue-700 text-white h-12"
                   data-testid="button-start-scanner"
                 >
@@ -418,7 +418,7 @@ export default function OperatorIssue() {
                   />
                   <Button
                     type="submit"
-                    disabled={!employeeId.trim() || !selectedLocation || searchMutation.isPending}
+                    disabled={!employeeId.trim() || !selectedPickupLocationId || searchMutation.isPending}
                     className="bg-red-600 hover:bg-red-700 text-white"
                     data-testid="button-search"
                   >

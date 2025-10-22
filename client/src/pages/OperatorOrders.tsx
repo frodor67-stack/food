@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LogOut, Package, Calendar, User } from "lucide-react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
+import type { PickupLocation } from "@shared/schema";
 
 const statusTranslation: Record<string, string> = {
   confirmed: "Подтвержден",
@@ -57,13 +58,25 @@ export default function OperatorOrders() {
     return null;
   }
 
+  // Получаем информацию о месте выдачи оператора
+  const { data: pickupLocation } = useQuery<PickupLocation>({
+    queryKey: ['/api/pickup-locations', user.pickupLocationId],
+    queryFn: async () => {
+      const response = await fetch(`/api/pickup-locations`);
+      if (!response.ok) throw new Error('Failed to fetch pickup locations');
+      const locations = await response.json();
+      return locations.find((loc: PickupLocation) => loc.id === user.pickupLocationId);
+    },
+    enabled: !!user.pickupLocationId,
+  });
+
   // Получаем заказы для точки выдачи оператора
   const { data: orders, isLoading } = useQuery({
-    queryKey: ["/api/operator/orders", user.pickupLocation, statusFilter],
-    enabled: !!user.pickupLocation,
+    queryKey: ["/api/operator/orders", user.pickupLocationId, statusFilter],
+    enabled: !!user.pickupLocationId,
     queryFn: async () => {
       const params = new URLSearchParams({
-        location: user.pickupLocation || "",
+        pickupLocationId: user.pickupLocationId?.toString() || "",
       });
       
       if (statusFilter !== "all") {
@@ -90,7 +103,7 @@ export default function OperatorOrders() {
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Панель оператора</h1>
               <p className="text-sm text-gray-600 mt-1">
-                {user.fullName} • Точка выдачи: {user.pickupLocation}
+                {user.fullName} • Точка выдачи: {pickupLocation?.name || 'Загрузка...'}
               </p>
             </div>
             <div className="flex gap-2">
