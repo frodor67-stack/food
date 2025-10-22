@@ -65,21 +65,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ON CONFLICT (code) DO NOTHING
       `);
 
-      // Insert pickup locations for each organization
-      await db.execute(sql`
-        INSERT INTO pickup_locations (organization_id, name, active, created_at)
-        SELECT o.id, loc.name, true, NOW()
-        FROM organizations o
-        CROSS JOIN LATERAL (
-          SELECT unnest(CASE 
-            WHEN o.code = 'ОООИСК' THEN ARRAY['90VJA', 'Silifke OSB', '10UMX']
-            WHEN o.code = 'OOOVEG' THEN ARRAY['Silifke OSB']
-            WHEN o.code = 'ТЕСТСТРОЙЛ' THEN ARRAY['Основная']
-            ELSE ARRAY[]::text[]
-          END) as name
-        ) loc
-        ON CONFLICT DO NOTHING
-      `);
+      // Insert global pickup locations only if they don't exist
+      const locationNames = ['90VJA', 'Silifke OSB', '10UMX', 'Основная'];
+      for (const locName of locationNames) {
+        await db.execute(sql`
+          INSERT INTO pickup_locations (name, active, created_at)
+          SELECT ${locName}, true, NOW()
+          WHERE NOT EXISTS (
+            SELECT 1 FROM pickup_locations WHERE name = ${locName}
+          )
+        `);
+      }
 
       // Insert test user
       await db.execute(sql`
