@@ -164,17 +164,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Проверка существования пользователя для автоматического переключения кнопок
   app.post("/api/check-user-exists", async (req, res) => {
     try {
-      const { employeeId, organizationId } = req.body;
+      const { employeeId } = req.body;
       
-      if (!employeeId || !organizationId) {
+      if (!employeeId) {
         return res.json({ exists: false, needsPasswordSetup: false });
       }
 
-      const users = await storage.getAllUsers();
-      const user = users.find(u => 
-        u.employeeId === employeeId && 
-        u.organizationId === parseInt(organizationId)
-      );
+      // Ищем пользователя по username (теперь username = employeeId)
+      const user = await storage.getUserByUsername(employeeId);
 
       if (!user) {
         return res.json({ exists: false, needsPasswordSetup: false });

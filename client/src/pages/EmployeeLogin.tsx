@@ -2,21 +2,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
-import type { Organization } from "@shared/schema";
 import { ArrowLeft } from "lucide-react";
 import { useState, useEffect } from "react";
 
 const employeeLoginSchema = z.object({
-  organizationId: z.string().min(1, "Выберите организацию"),
   employeeId: z.string().min(1, "Введите табельный номер"),
   password: z.string().min(1, "Введите пароль"),
 });
@@ -45,15 +42,9 @@ export const EmployeeLogin = (): JSX.Element => {
     user?: any;
   } | null>(null);
   
-  // Загружаем список организаций
-  const { data: organizations = [] } = useQuery({
-    queryKey: ['/api/organizations'],
-  });
-
   const employeeForm = useForm<EmployeeLoginForm>({
     resolver: zodResolver(employeeLoginSchema),
     defaultValues: {
-      organizationId: "",
       employeeId: "",
       password: "",
     },
@@ -70,7 +61,7 @@ export const EmployeeLogin = (): JSX.Element => {
 
   // Мутация для автоматической проверки статуса пользователя
   const checkUserExistsMutation = useMutation({
-    mutationFn: async (data: { employeeId: string; organizationId: string }) => {
+    mutationFn: async (data: { employeeId: string }) => {
       return await apiRequest("/api/check-user-exists", "POST", data);
     },
     onSuccess: (data: any) => {
@@ -83,14 +74,12 @@ export const EmployeeLogin = (): JSX.Element => {
 
   // Автоматическая проверка при изменении данных в форме
   const watchedEmployeeId = employeeForm.watch("employeeId");
-  const watchedOrganizationId = employeeForm.watch("organizationId");
 
   useEffect(() => {
-    if (watchedEmployeeId && watchedOrganizationId && watchedEmployeeId.length >= 3) {
+    if (watchedEmployeeId && watchedEmployeeId.length >= 3) {
       const timeoutId = setTimeout(() => {
         checkUserExistsMutation.mutate({
-          employeeId: watchedEmployeeId,
-          organizationId: watchedOrganizationId
+          employeeId: watchedEmployeeId
         });
       }, 500);
 
@@ -98,14 +87,12 @@ export const EmployeeLogin = (): JSX.Element => {
     } else {
       setUserStatus(null);
     }
-  }, [watchedEmployeeId, watchedOrganizationId]);
+  }, [watchedEmployeeId]);
 
   const employeeLoginMutation = useMutation({
     mutationFn: async (data: EmployeeLoginForm) => {
-      const org = (organizations as Organization[]).find((o) => o.id.toString() === data.organizationId);
-      const username = `${org?.code}-${data.employeeId}`;
       return await apiRequest("/api/login", "POST", { 
-        username, 
+        username: data.employeeId, 
         password: data.password 
       });
     },
@@ -294,30 +281,6 @@ export const EmployeeLogin = (): JSX.Element => {
             ) : (
               // Employee Login Form
               <form onSubmit={employeeForm.handleSubmit(onEmployeeSubmit)} className="w-full space-y-4 sm:space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="organizationId" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
-                    Организация
-                  </Label>
-                  <Select 
-                    value={employeeForm.watch("organizationId")} 
-                    onValueChange={(value) => employeeForm.setValue("organizationId", value)}
-                  >
-                    <SelectTrigger data-testid="select-organization" className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]">
-                      <SelectValue placeholder="Выберите вашу организацию" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(organizations as Organization[]).map((org) => (
-                        <SelectItem key={org.id} value={org.id.toString()}>
-                          {org.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {employeeForm.formState.errors.organizationId && (
-                    <p className="text-sm text-red-600">{employeeForm.formState.errors.organizationId.message}</p>
-                  )}
-                </div>
-
                 <div className="space-y-2">
                   <Label htmlFor="employeeId" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                     Табельный номер
