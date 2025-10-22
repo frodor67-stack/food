@@ -10,7 +10,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
-import type { Organization } from "@shared/schema";
+import type { PickupLocation } from "@shared/schema";
 import { format, addDays } from "date-fns";
 import { ru } from "date-fns/locale";
 import { cn, getInitials } from "@/lib/utils";
@@ -47,12 +47,17 @@ export const CreateOrder = (): JSX.Element => {
   const { toast } = useToast();
   const { user, logout } = useAuth();
   const [selectedMealTypes, setSelectedMealTypes] = React.useState<string[]>([]);
-  const [selectedLocation, setSelectedLocation] = React.useState<string>("");
+  const [selectedPickupLocationId, setSelectedPickupLocationId] = React.useState<string>("");
   const [selectedDates, setSelectedDates] = React.useState<string[]>([]);
 
-  // Получаем данные организации пользователя
-  const { data: organization } = useQuery<Organization>({
-    queryKey: [`/api/organizations/${user?.organizationId}`],
+  // Получаем места выдачи для организации пользователя
+  const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
+    queryKey: ['/api/pickup-locations', { organizationId: user?.organizationId }],
+    queryFn: async () => {
+      const response = await fetch(`/api/pickup-locations?organizationId=${user?.organizationId}`);
+      if (!response.ok) throw new Error('Failed to fetch pickup locations');
+      return response.json();
+    },
     enabled: !!user?.organizationId,
   });
 
@@ -83,7 +88,7 @@ export const CreateOrder = (): JSX.Element => {
     return days;
   }, [canOrderToday]);
 
-  const canSubmit = selectedMealTypes.length > 0 && selectedLocation && selectedDates.length > 0;
+  const canSubmit = selectedMealTypes.length > 0 && selectedPickupLocationId && selectedDates.length > 0;
 
   const createOrderMutation = useMutation({
     mutationFn: async (orders: any[]) => {
@@ -122,7 +127,7 @@ export const CreateOrder = (): JSX.Element => {
           orders.push({
             userId: user?.id,
             mealType: mealType,
-            location: selectedLocation,
+            pickupLocationId: parseInt(selectedPickupLocationId),
             date: date,
             notes: `Заказ ${mealName} на ${format(new Date(date), 'dd.MM.yyyy', { locale: ru })}`
           });
@@ -131,6 +136,12 @@ export const CreateOrder = (): JSX.Element => {
       createOrderMutation.mutate(orders);
     }
   };
+
+  const selectedLocationName = React.useMemo(() => {
+    if (!selectedPickupLocationId) return "Не выбрано";
+    const location = pickupLocations.find(loc => loc.id.toString() === selectedPickupLocationId);
+    return location?.name || "Не выбрано";
+  }, [selectedPickupLocationId, pickupLocations]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -209,15 +220,15 @@ export const CreateOrder = (): JSX.Element => {
                   Место получения заказа
                 </Label>
               </div>
-              <Select value={selectedLocation} onValueChange={setSelectedLocation}>
+              <Select value={selectedPickupLocationId} onValueChange={setSelectedPickupLocationId}>
                 <SelectTrigger className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]">
                   <SelectValue placeholder="Выберите место получения" />
                 </SelectTrigger>
                 <SelectContent>
-                  {organization?.locations && organization.locations.length > 0 ? (
-                    organization.locations.map((location, index) => (
-                      <SelectItem key={index} value={location}>
-                        {location}
+                  {pickupLocations && pickupLocations.length > 0 ? (
+                    pickupLocations.filter(loc => loc.active).map((location) => (
+                      <SelectItem key={location.id} value={location.id.toString()}>
+                        {location.name}
                       </SelectItem>
                     ))
                   ) : (
@@ -361,7 +372,7 @@ export const CreateOrder = (): JSX.Element => {
                 <div>
                   <span className="text-gray-600 font-medium">Место получения:</span>
                   <p className="text-gray-900 mt-1">
-                    {selectedLocation || "Не выбрано"}
+                    {selectedLocationName}
                   </p>
                 </div>
                 <div>
@@ -415,6 +426,7 @@ export const CreateOrder = (): JSX.Element => {
               className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif] bg-red-600 hover:bg-red-700"
               disabled={!canSubmit || createOrderMutation.isPending}
               onClick={handleSubmit}
+              data-testid="button-submit-order"
             >
               {createOrderMutation.isPending ? "Создание..." : "✓ Подтвердить заказ"}
             </Button>
