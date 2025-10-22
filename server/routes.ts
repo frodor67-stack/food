@@ -121,7 +121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Требуется имя пользователя и пароль" });
       }
 
-      let user = await storage.getUserByUsername(username);
+      // Ищем по employeeCode (полный табельный номер типа "ЗК-0003018")
+      let user = await storage.getUserByEmployeeCode(username);
       if (!user || user.password !== password) {
         return res.status(401).json({ message: "Неверные учетные данные" });
       }
@@ -170,8 +171,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ exists: false, needsPasswordSetup: false });
       }
 
-      // Ищем пользователя по username (теперь username = employeeId)
-      const user = await storage.getUserByUsername(employeeId);
+      // Ищем пользователя по employeeCode (полный код типа "ЗК-0003018")
+      const user = await storage.getUserByEmployeeCode(employeeId);
 
       if (!user) {
         return res.json({ exists: false, needsPasswordSetup: false });
