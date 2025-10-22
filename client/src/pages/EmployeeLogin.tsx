@@ -289,7 +289,7 @@ export const EmployeeLogin = (): JSX.Element => {
                     data-testid="input-employee-id"
                     id="employeeId"
                     type="text"
-                    placeholder="Например: ЗК-0003018"
+                    placeholder="Например: 3018"
                     className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...employeeForm.register("employeeId")}
                   />

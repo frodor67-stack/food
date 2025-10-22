@@ -121,8 +121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Требуется имя пользователя и пароль" });
       }
 
-      // Ищем по employeeCode (полный табельный номер типа "ЗК-0003018")
-      let user = await storage.getUserByEmployeeCode(username);
+      // Ищем по username (очищенный табельный номер типа "3018")
+      let user = await storage.getUserByUsername(username);
       if (!user || user.password !== password) {
         return res.status(401).json({ message: "Неверные учетные данные" });
       }
@@ -171,8 +171,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ exists: false, needsPasswordSetup: false });
       }
 
-      // Ищем пользователя по employeeCode (полный код типа "ЗК-0003018")
-      const user = await storage.getUserByEmployeeCode(employeeId);
+      // Ищем пользователя по username (очищенный табельный номер типа "3018")
+      const user = await storage.getUserByUsername(employeeId);
 
       if (!user) {
         return res.json({ exists: false, needsPasswordSetup: false });
@@ -906,7 +906,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
 
           // Создаем пользователя с username на основе кода сотрудника
-          const username = ФизическоеЛицоКод;
+          // Убираем все символы слева до первой цифры больше 0
+          // Например: "ЗК-0003018" → "3018"
+          const username = ФизическоеЛицоКод.replace(/^[^1-9]*/, '');
           const existingUser = await storage.getUserByUsername(username);
           
           if (existingUser) {
