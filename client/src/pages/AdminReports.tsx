@@ -108,14 +108,10 @@ export const AdminReports = (): JSX.Element => {
     { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
   ];
 
-  // Get available pickup locations from selected organizations
+  // Get all active pickup locations (global)
   const availablePickupLocations = useMemo(() => {
-    if (selectedOrganizations.length === 0) return allPickupLocations.filter(loc => loc.active);
-    
-    return allPickupLocations.filter(
-      loc => loc.active && selectedOrganizations.includes(loc.organizationId)
-    );
-  }, [allPickupLocations, selectedOrganizations]);
+    return allPickupLocations.filter(loc => loc.active);
+  }, [allPickupLocations]);
 
   const handleOrganizationToggle = (orgId: number) => {
     const newSelection = selectedOrganizations.includes(orgId)
@@ -124,19 +120,6 @@ export const AdminReports = (): JSX.Element => {
     
     setSelectedOrganizations(newSelection);
     form.setValue('organizationIds', newSelection);
-    
-    // Reset pickup location selection if organization is deselected
-    if (!newSelection.includes(orgId)) {
-      const deselectedOrgLocations = allPickupLocations
-        .filter(loc => loc.organizationId === orgId)
-        .map(loc => loc.id);
-      
-      const newPickupLocations = selectedPickupLocationIds.filter(
-        id => !deselectedOrgLocations.includes(id)
-      );
-      setSelectedPickupLocationIds(newPickupLocations);
-      form.setValue('pickupLocationIds', newPickupLocations);
-    }
   };
 
   const handlePickupLocationToggle = (locationId: number) => {
