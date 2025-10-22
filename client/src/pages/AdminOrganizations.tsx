@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShoppingCart, Users, Building2, FileText, Upload, Trash2, Plus, LogOut, Edit, MapPin } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Upload, Trash2, Plus, LogOut, Edit, MapPin, Lock } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -582,6 +582,25 @@ export const AdminOrganizations = (): JSX.Element => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Fixed Footer - Left Bottom Corner */}
+      <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
+        <Link
+          href="/admin/change-password"
+          className="flex items-center space-x-2 px-4 py-2 bg-white rounded-lg shadow-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          <Lock className="w-4 h-4" />
+          <span>Изменить пароль</span>
+        </Link>
+        <Button
+          onClick={logout}
+          className="flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-lg"
+          data-testid="button-logout"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Выйти</span>
+        </Button>
+      </div>
     </div>
   );
 };
