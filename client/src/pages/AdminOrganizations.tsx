@@ -38,7 +38,6 @@ export const AdminOrganizations = (): JSX.Element => {
   const [location] = useLocation();
   const [editingOrg, setEditingOrg] = React.useState<Organization | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
-  const [managingLocationsOrg, setManagingLocationsOrg] = React.useState<Organization | null>(null);
   const [isLocationsDialogOpen, setIsLocationsDialogOpen] = React.useState(false);
 
   const { data: organizations = [], isLoading } = useQuery({
@@ -46,15 +45,9 @@ export const AdminOrganizations = (): JSX.Element => {
     enabled: user?.role === 'admin',
   });
 
+  // Загружаем все места выдачи (глобальные)
   const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
-    queryKey: ['/api/pickup-locations', managingLocationsOrg?.id],
-    queryFn: async () => {
-      if (!managingLocationsOrg) return [];
-      const response = await fetch(`/api/pickup-locations?organizationId=${managingLocationsOrg.id}`);
-      if (!response.ok) throw new Error('Failed to fetch pickup locations');
-      return response.json();
-    },
-    enabled: !!managingLocationsOrg,
+    queryKey: ['/api/pickup-locations'],
   });
 
   const form = useForm<CreateOrganizationForm>({
@@ -89,7 +82,7 @@ export const AdminOrganizations = (): JSX.Element => {
     onSuccess: () => {
       toast({
         title: "Организация создана",
-        description: "Новая организация успешно добавлена в систему. Дефолтное место выдачи 'Основная' создано автоматически.",
+        description: "Новая организация успешно добавлена в систему.",
       });
       form.reset();
       queryClient.invalidateQueries({ queryKey: ['/api/organizations'] });
@@ -153,9 +146,7 @@ export const AdminOrganizations = (): JSX.Element => {
 
   const createLocationMutation = useMutation({
     mutationFn: async (data: CreateLocationForm) => {
-      if (!managingLocationsOrg) throw new Error("Organization not selected");
       return await apiRequest("/api/pickup-locations", "POST", {
-        organizationId: managingLocationsOrg.id,
         name: data.name,
       });
     },
@@ -165,7 +156,7 @@ export const AdminOrganizations = (): JSX.Element => {
         description: "Новое место выдачи успешно добавлено",
       });
       locationForm.reset();
-      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations', managingLocationsOrg?.id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations'] });
     },
     onError: (error: any) => {
       toast({
@@ -185,7 +176,7 @@ export const AdminOrganizations = (): JSX.Element => {
         title: "Место выдачи удалено",
         description: "Место выдачи успешно удалено",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations', managingLocationsOrg?.id] });
+      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations'] });
     },
     onError: (error: any) => {
       toast({
@@ -229,8 +220,7 @@ export const AdminOrganizations = (): JSX.Element => {
     setIsEditDialogOpen(true);
   };
 
-  const handleManageLocations = (org: Organization) => {
-    setManagingLocationsOrg(org);
+  const handleManageLocations = () => {
     setIsLocationsDialogOpen(true);
   };
 
@@ -342,7 +332,7 @@ export const AdminOrganizations = (): JSX.Element => {
                   </div>
 
                   <p className="text-sm text-gray-500">
-                    При создании автоматически будет добавлено дефолтное место выдачи "Основная". Вы сможете добавить дополнительные места выдачи после создания организации.
+                    После создания организации вы сможете назначить пользователям место выдачи из глобального списка мест выдачи.
                   </p>
 
                   <Button
@@ -379,7 +369,19 @@ export const AdminOrganizations = (): JSX.Element => {
           {/* Organizations List */}
           <Card className="border border-gray-200">
             <CardContent className="p-4 sm:p-6">
-              <h2 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 sm:mb-6">Список организаций</h2>
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <h2 className="text-base sm:text-lg font-semibold text-gray-900">Список организаций</h2>
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  className="text-blue-600 border-blue-600 hover:bg-blue-50"
+                  onClick={handleManageLocations}
+                  data-testid="button-manage-global-locations"
+                >
+                  <MapPin className="w-4 h-4 mr-2" />
+                  Места выдачи
+                </Button>
+              </div>
 
               {/* Desktop Table */}
               <div className="hidden md:block overflow-x-auto">
@@ -404,16 +406,6 @@ export const AdminOrganizations = (): JSX.Element => {
                         </td>
                         <td className="py-4 px-4">
                           <div className="flex items-center space-x-2">
-                            <Button 
-                              variant="ghost" 
-                              size="sm" 
-                              className="text-blue-600 hover:text-blue-700"
-                              onClick={() => handleManageLocations(org)}
-                              data-testid={`button-manage-locations-${org.id}`}
-                            >
-                              <MapPin className="w-4 h-4 mr-1" />
-                              Места выдачи
-                            </Button>
                             <Button 
                               variant="ghost" 
                               size="sm" 
@@ -451,36 +443,25 @@ export const AdminOrganizations = (): JSX.Element => {
                         <p className="text-sm text-gray-500">Код: {org.code}</p>
                       </div>
                     </div>
-                    <div className="flex flex-col space-y-2">
+                    <div className="flex space-x-2">
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="w-full text-blue-600"
-                        onClick={() => handleManageLocations(org)}
+                        className="flex-1 text-red-600"
+                        onClick={() => handleEditOrganization(org)}
                       >
-                        <MapPin className="w-4 h-4 mr-1" />
-                        Места выдачи
+                        <Edit className="w-4 h-4 mr-1" />
+                        Изменить
                       </Button>
-                      <div className="flex space-x-2">
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="flex-1 text-red-600"
-                          onClick={() => handleEditOrganization(org)}
-                        >
-                          <Edit className="w-4 h-4 mr-1" />
-                          Изменить
-                        </Button>
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="flex-1 text-red-600"
-                          onClick={() => handleDeleteOrganization(org.id)}
-                        >
-                          <Trash2 className="w-4 h-4 mr-1" />
-                          Удалить
-                        </Button>
-                      </div>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="flex-1 text-red-600"
+                        onClick={() => handleDeleteOrganization(org.id)}
+                      >
+                        <Trash2 className="w-4 h-4 mr-1" />
+                        Удалить
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -534,7 +515,7 @@ export const AdminOrganizations = (): JSX.Element => {
       <Dialog open={isLocationsDialogOpen} onOpenChange={setIsLocationsDialogOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Управление местами выдачи: {managingLocationsOrg?.name}</DialogTitle>
+            <DialogTitle>Управление местами выдачи</DialogTitle>
           </DialogHeader>
           
           <div className="space-y-6">

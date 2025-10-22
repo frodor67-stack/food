@@ -50,15 +50,9 @@ export const CreateOrder = (): JSX.Element => {
   const [selectedPickupLocationId, setSelectedPickupLocationId] = React.useState<string>("");
   const [selectedDates, setSelectedDates] = React.useState<string[]>([]);
 
-  // Получаем места выдачи для организации пользователя
+  // Получаем все места выдачи
   const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
-    queryKey: ['/api/pickup-locations', { organizationId: user?.organizationId }],
-    queryFn: async () => {
-      const response = await fetch(`/api/pickup-locations?organizationId=${user?.organizationId}`);
-      if (!response.ok) throw new Error('Failed to fetch pickup locations');
-      return response.json();
-    },
-    enabled: !!user?.organizationId,
+    queryKey: ['/api/pickup-locations'],
   });
 
   // Проверяем, можно ли заказать на сегодня (до 8:00)
