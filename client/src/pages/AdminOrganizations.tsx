@@ -245,7 +245,7 @@ export const AdminOrganizations = (): JSX.Element => {
           <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
         </div>
         
-        <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
+        <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2 pb-24">
           {menuItems.map((item) => {
             const isActive = currentPage === item.id;
             const Icon = item.icon;
@@ -266,18 +266,6 @@ export const AdminOrganizations = (): JSX.Element => {
             );
           })}
         </nav>
-        
-        <div className="p-3 lg:p-4 border-t border-gray-200">
-          <Button
-            variant="ghost"
-            onClick={logout}
-            className="w-full flex items-center justify-start space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-            data-testid="button-logout"
-          >
-            <LogOut className="w-4 h-4 lg:w-5 lg:h-5" />
-            <span>Выйти</span>
-          </Button>
-        </div>
       </div>
 
       {/* Mobile Navigation */}
