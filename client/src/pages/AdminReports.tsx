@@ -10,7 +10,7 @@ import { ShoppingCart, Users, Building2, FileText, Download, Eye, LogOut, Lock, 
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import type { Organization } from "@shared/schema";
+import type { Organization, PickupLocation } from "@shared/schema";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -22,7 +22,7 @@ const reportSchema = z.object({
   startDate: z.string().min(1, "Выберите дату начала"),
   endDate: z.string().min(1, "Выберите дату окончания"),
   organizationIds: z.array(z.number()).optional(),
-  locationIds: z.array(z.string()).optional(),
+  pickupLocationIds: z.array(z.number()).optional(),
   mealTypes: z.array(z.string()).optional(),
   reportType: z.enum(["by_days", "by_organizations", "by_locations", "issued_orders"]),
 });
@@ -50,7 +50,7 @@ interface ReportMeta {
   totalRecords: number;
   filters: {
     organizations: number[] | undefined;
-    locations: string[] | undefined;
+    pickupLocationIds: number[] | undefined;
     reportType: string;
   };
 }
@@ -65,12 +65,23 @@ export const AdminReports = (): JSX.Element => {
   const { toast } = useToast();
   const [location] = useLocation();
   const [selectedOrganizations, setSelectedOrganizations] = useState<number[]>([]);
-  const [selectedLocations, setSelectedLocations] = useState<string[]>([]);
+  const [selectedPickupLocationIds, setSelectedPickupLocationIds] = useState<number[]>([]);
   const [selectedMealTypes, setSelectedMealTypes] = useState<string[]>([]);
   const [reportResult, setReportResult] = useState<ReportResponse | null>(null);
 
   const { data: organizations = [] } = useQuery({
     queryKey: ['/api/organizations'],
+    enabled: user?.role === 'admin' || user?.role === 'supplier',
+  });
+
+  // Get all pickup locations
+  const { data: allPickupLocations = [] } = useQuery<PickupLocation[]>({
+    queryKey: ['/api/pickup-locations'],
+    queryFn: async () => {
+      const response = await fetch('/api/pickup-locations');
+      if (!response.ok) throw new Error('Failed to fetch pickup locations');
+      return response.json();
+    },
     enabled: user?.role === 'admin' || user?.role === 'supplier',
   });
 
@@ -80,7 +91,7 @@ export const AdminReports = (): JSX.Element => {
       startDate: "",
       endDate: "",
       organizationIds: [],
-      locationIds: [],
+      pickupLocationIds: [],
       mealTypes: [],
       reportType: "by_days",
     },
@@ -97,21 +108,14 @@ export const AdminReports = (): JSX.Element => {
     { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
   ];
 
-  // Get all unique locations from selected organizations
-  const availableLocations = useMemo(() => {
-    if (selectedOrganizations.length === 0) return [];
+  // Get available pickup locations from selected organizations
+  const availablePickupLocations = useMemo(() => {
+    if (selectedOrganizations.length === 0) return allPickupLocations.filter(loc => loc.active);
     
-    const locations = new Set<string>();
-    (organizations as Organization[]).forEach(org => {
-      if (selectedOrganizations.includes(org.id)) {
-        if (Array.isArray(org.locations)) {
-          org.locations.forEach(loc => locations.add(loc));
-        }
-      }
-    });
-    
-    return Array.from(locations);
-  }, [organizations, selectedOrganizations]);
+    return allPickupLocations.filter(
+      loc => loc.active && selectedOrganizations.includes(loc.organizationId)
+    );
+  }, [allPickupLocations, selectedOrganizations]);
 
   const handleOrganizationToggle = (orgId: number) => {
     const newSelection = selectedOrganizations.includes(orgId)
@@ -121,24 +125,27 @@ export const AdminReports = (): JSX.Element => {
     setSelectedOrganizations(newSelection);
     form.setValue('organizationIds', newSelection);
     
-    // Reset location selection if organization is deselected
+    // Reset pickup location selection if organization is deselected
     if (!newSelection.includes(orgId)) {
-      const org = (organizations as Organization[]).find(o => o.id === orgId);
-      if (org && Array.isArray(org.locations) && org.locations) {
-        const newLocations = selectedLocations.filter(loc => !org.locations!.includes(loc));
-        setSelectedLocations(newLocations);
-        form.setValue('locationIds', newLocations);
-      }
+      const deselectedOrgLocations = allPickupLocations
+        .filter(loc => loc.organizationId === orgId)
+        .map(loc => loc.id);
+      
+      const newPickupLocations = selectedPickupLocationIds.filter(
+        id => !deselectedOrgLocations.includes(id)
+      );
+      setSelectedPickupLocationIds(newPickupLocations);
+      form.setValue('pickupLocationIds', newPickupLocations);
     }
   };
 
-  const handleLocationToggle = (location: string) => {
-    const newSelection = selectedLocations.includes(location)
-      ? selectedLocations.filter(loc => loc !== location)
-      : [...selectedLocations, location];
+  const handlePickupLocationToggle = (locationId: number) => {
+    const newSelection = selectedPickupLocationIds.includes(locationId)
+      ? selectedPickupLocationIds.filter(id => id !== locationId)
+      : [...selectedPickupLocationIds, locationId];
     
-    setSelectedLocations(newSelection);
-    form.setValue('locationIds', newSelection);
+    setSelectedPickupLocationIds(newSelection);
+    form.setValue('pickupLocationIds', newSelection);
   };
 
   const handleMealTypeToggle = (mealType: string) => {
@@ -172,13 +179,17 @@ export const AdminReports = (): JSX.Element => {
   };
 
   const getSelectedLocationNames = () => {
-    if (selectedLocations.length === 0) return 'Все места выдачи';
-    if (selectedLocations.length === availableLocations.length) return 'Все места выдачи';
+    if (selectedPickupLocationIds.length === 0) return 'Все места выдачи';
+    if (selectedPickupLocationIds.length === availablePickupLocations.length) return 'Все места выдачи';
     
-    if (selectedLocations.length > 2) {
-      return `${selectedLocations.slice(0, 2).join(', ')} +${selectedLocations.length - 2}`;
+    const names = selectedPickupLocationIds
+      .map(id => allPickupLocations.find(loc => loc.id === id)?.name)
+      .filter(Boolean);
+    
+    if (names.length > 2) {
+      return `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
     }
-    return selectedLocations.join(', ');
+    return names.join(', ');
   };
 
   const getSelectedMealTypeNames = () => {
@@ -572,9 +583,9 @@ export const AdminReports = (): JSX.Element => {
                               size="sm"
                               onClick={() => {
                                 setSelectedOrganizations([]);
-                                setSelectedLocations([]);
+                                setSelectedPickupLocationIds([]);
                                 form.setValue('organizationIds', []);
-                                form.setValue('locationIds', []);
+                                form.setValue('pickupLocationIds', []);
                               }}
                               className="h-auto p-1 text-xs"
                               data-testid="button-clear-organizations"
@@ -653,13 +664,13 @@ export const AdminReports = (): JSX.Element => {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between mb-3">
                           <h4 className="font-medium text-sm">Выберите места выдачи</h4>
-                          {selectedLocations.length > 0 && (
+                          {selectedPickupLocationIds.length > 0 && (
                             <Button
                               variant="ghost"
                               size="sm"
                               onClick={() => {
-                                setSelectedLocations([]);
-                                form.setValue('locationIds', []);
+                                setSelectedPickupLocationIds([]);
+                                form.setValue('pickupLocationIds', []);
                               }}
                               className="h-auto p-1 text-xs"
                               data-testid="button-clear-locations"
@@ -668,28 +679,28 @@ export const AdminReports = (): JSX.Element => {
                             </Button>
                           )}
                         </div>
-                        {availableLocations.length === 0 ? (
+                        {availablePickupLocations.length === 0 ? (
                           <p className="text-sm text-gray-500 text-center py-4">
                             Сначала выберите организации
                           </p>
                         ) : (
                           <div className="max-h-[300px] overflow-y-auto space-y-2">
-                            {availableLocations.map((loc) => (
+                            {availablePickupLocations.map((loc) => (
                               <div
-                                key={loc}
+                                key={loc.id}
                                 className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
                               >
                                 <Checkbox
-                                  id={`loc-${loc}`}
-                                  checked={selectedLocations.includes(loc)}
-                                  onCheckedChange={() => handleLocationToggle(loc)}
-                                  data-testid={`checkbox-location-${loc}`}
+                                  id={`loc-${loc.id}`}
+                                  checked={selectedPickupLocationIds.includes(loc.id)}
+                                  onCheckedChange={() => handlePickupLocationToggle(loc.id)}
+                                  data-testid={`checkbox-location-${loc.id}`}
                                 />
                                 <Label
-                                  htmlFor={`loc-${loc}`}
+                                  htmlFor={`loc-${loc.id}`}
                                   className="flex-1 cursor-pointer text-sm"
                                 >
-                                  {loc}
+                                  {loc.name}
                                 </Label>
                               </div>
                             ))}
@@ -698,24 +709,28 @@ export const AdminReports = (): JSX.Element => {
                       </div>
                     </PopoverContent>
                   </Popover>
-                  {selectedLocations.length > 0 && (
+                  {selectedPickupLocationIds.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
-                      {selectedLocations.map(loc => (
-                        <div
-                          key={loc}
-                          className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs"
-                        >
-                          <span>{loc}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleLocationToggle(loc)}
-                            className="hover:bg-blue-200 rounded-full p-0.5"
-                            data-testid={`button-remove-location-${loc}`}
+                      {selectedPickupLocationIds.map(locId => {
+                        const loc = allPickupLocations.find(l => l.id === locId);
+                        if (!loc) return null;
+                        return (
+                          <div
+                            key={locId}
+                            className="inline-flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 rounded-md text-xs"
                           >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
+                            <span>{loc.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => handlePickupLocationToggle(locId)}
+                              className="hover:bg-blue-200 rounded-full p-0.5"
+                              data-testid={`button-remove-location-${locId}`}
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                 </div>

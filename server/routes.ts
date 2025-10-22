@@ -58,11 +58,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Insert organizations
       await db.execute(sql`
-        INSERT INTO organizations (name, code, locations, active, created_at) VALUES
-        ('ООО ИСК', 'ОООИСК', ARRAY['90VJA', 'Silifke OSB', '10UMX'], true, NOW()),
-        ('OOO VEGA', 'OOOVEG', ARRAY['Silifke OSB'], true, NOW()),
-        ('Тест (Стройлогистика Турция)', 'ТЕСТСТРОЙЛ', ARRAY['Основная'], true, NOW())
+        INSERT INTO organizations (name, code, active, created_at) VALUES
+        ('ООО ИСК', 'ОООИСК', true, NOW()),
+        ('OOO VEGA', 'OOOVEG', true, NOW()),
+        ('Тест (Стройлогистика Турция)', 'ТЕСТСТРОЙЛ', true, NOW())
         ON CONFLICT (code) DO NOTHING
+      `);
+
+      // Insert pickup locations for each organization
+      await db.execute(sql`
+        INSERT INTO pickup_locations (organization_id, name, active, created_at)
+        SELECT o.id, loc.name, true, NOW()
+        FROM organizations o
+        CROSS JOIN LATERAL (
+          SELECT unnest(CASE 
+            WHEN o.code = 'ОООИСК' THEN ARRAY['90VJA', 'Silifke OSB', '10UMX']
+            WHEN o.code = 'OOOVEG' THEN ARRAY['Silifke OSB']
+            WHEN o.code = 'ТЕСТСТРОЙЛ' THEN ARRAY['Основная']
+            ELSE ARRAY[]::text[]
+          END) as name
+        ) loc
+        ON CONFLICT DO NOTHING
       `);
 
       // Insert test user
