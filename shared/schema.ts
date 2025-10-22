@@ -18,7 +18,14 @@ export const organizations = pgTable("organizations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull().unique(),
   code: text("code").notNull().unique(),
-  locations: text("locations").array(), // Массив мест выдачи
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const pickupLocations = pgTable("pickup_locations", {
+  id: serial("id").primaryKey(),
+  organizationId: integer("organization_id").notNull().references(() => organizations.id, { onDelete: 'cascade' }),
+  name: text("name").notNull(),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -29,7 +36,7 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: text("role").notNull().default("user"), // user, admin, operator, superadmin, supplier
   organizationId: integer("organization_id").references(() => organizations.id),
-  pickupLocationId: integer("pickup_location_id"), // Для операторов - ID точки выдачи из массива locations
+  pickupLocationId: integer("pickup_location_id").references(() => pickupLocations.id), // Для операторов - ссылка на pickup_locations
   employeeId: text("employee_id"),
   employeeCode: text("employee_code"), // Код физического лица
   fullName: text("full_name"),
@@ -53,7 +60,7 @@ export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
   mealType: text("meal_type").notNull(), // breakfast, lunch, dinner, night
-  location: text("location").notNull(),
+  pickupLocationId: integer("pickup_location_id").notNull().references(() => pickupLocations.id),
   date: text("date").notNull(),
   status: text("status").notNull().default("confirmed"), // confirmed, picked_up
   totalAmount: decimal("total_amount", { precision: 10, scale: 2 }).default("0"),
@@ -98,10 +105,17 @@ export const insertOrganizationSchema = createInsertSchema(organizations).omit({
   createdAt: true,
 });
 
+export const insertPickupLocationSchema = createInsertSchema(pickupLocations).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Organization = typeof organizations.$inferSelect;
 export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
+export type PickupLocation = typeof pickupLocations.$inferSelect;
+export type InsertPickupLocation = z.infer<typeof insertPickupLocationSchema>;
 export type MenuItem = typeof menuItems.$inferSelect;
 export type InsertMenuItem = z.infer<typeof insertMenuItemSchema>;
 export type Order = typeof orders.$inferSelect;
