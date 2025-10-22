@@ -53,7 +53,6 @@ export interface IStorage {
   
   // Pickup Locations
   getAllPickupLocations(): Promise<PickupLocation[]>;
-  getPickupLocationsByOrganization(organizationId: number): Promise<PickupLocation[]>;
   getPickupLocationById(id: number): Promise<PickupLocation | undefined>;
   createPickupLocation(location: InsertPickupLocation): Promise<PickupLocation>;
   updatePickupLocation(id: number, location: Partial<InsertPickupLocation>): Promise<PickupLocation>;
@@ -190,7 +189,7 @@ export class DatabaseStorage implements IStorage {
       await this.deleteUserWithOrders(user.id);
     }
     
-    // Теперь можно безопасно удалить организацию (pickup_locations удалятся автоматически из-за CASCADE)
+    // Удалить организацию
     await db.delete(organizations).where(eq(organizations.id, id));
   }
 
@@ -199,17 +198,6 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(pickupLocations).where(eq(pickupLocations.active, true));
   }
 
-  async getPickupLocationsByOrganization(organizationId: number): Promise<PickupLocation[]> {
-    return await db
-      .select()
-      .from(pickupLocations)
-      .where(
-        and(
-          eq(pickupLocations.organizationId, organizationId),
-          eq(pickupLocations.active, true)
-        )
-      );
-  }
 
   async getPickupLocationById(id: number): Promise<PickupLocation | undefined> {
     const [location] = await db.select().from(pickupLocations).where(eq(pickupLocations.id, id));

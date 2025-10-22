@@ -916,12 +916,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
               code: orgCode,
               active: true
             });
-            // Создаем дефолтное место выдачи для новой организации
-            await storage.createPickupLocation({
-              organizationId: organization.id,
-              name: "Основная",
-              active: true
-            });
             results.organizations.created++;
           } else {
             results.organizations.existing++;
@@ -1140,13 +1134,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         code,
         active: true
       });
-
-      // Создаем дефолтное место выдачи
-      await storage.createPickupLocation({
-        organizationId: organization.id,
-        name: "Основная",
-        active: true
-      });
       
       res.status(201).json(organization);
     } catch (error) {
@@ -1199,13 +1186,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Pickup Locations routes
   app.get('/api/pickup-locations', async (req, res) => {
     try {
-      const { organizationId } = req.query;
-      
-      if (organizationId) {
-        const locations = await storage.getPickupLocationsByOrganization(parseInt(organizationId as string));
-        return res.json(locations);
-      }
-      
       const locations = await storage.getAllPickupLocations();
       res.json(locations);
     } catch (error) {
@@ -1216,14 +1196,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pickup-locations', async (req, res) => {
     try {
-      const { organizationId, name } = req.body;
+      const { name } = req.body;
       
-      if (!organizationId || !name) {
-        return res.status(400).json({ message: "ID организации и название обязательны" });
+      if (!name) {
+        return res.status(400).json({ message: "Название обязательно" });
       }
 
       const location = await storage.createPickupLocation({
-        organizationId,
         name,
         active: true
       });
