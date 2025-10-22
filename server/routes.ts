@@ -1235,6 +1235,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Некорректный ID места выдачи" });
       }
 
+      // Check if location is used by users
+      const usersWithLocation = await db.execute(sql`
+        SELECT COUNT(*) as count FROM users WHERE pickup_location_id = ${locationId}
+      `);
+      const userCount = Number(usersWithLocation.rows[0]?.count) || 0;
+      
+      if (userCount > 0) {
+        return res.status(400).json({ 
+          message: `Невозможно удалить место выдачи. К нему привязано пользователей: ${userCount}` 
+        });
+      }
+
+      // Check if location is used by orders
+      const ordersWithLocation = await db.execute(sql`
+        SELECT COUNT(*) as count FROM orders WHERE pickup_location_id = ${locationId}
+      `);
+      const orderCount = Number(ordersWithLocation.rows[0]?.count) || 0;
+      
+      if (orderCount > 0) {
+        return res.status(400).json({ 
+          message: `Невозможно удалить место выдачи. К нему привязано заказов: ${orderCount}` 
+        });
+      }
+
       await storage.deletePickupLocation(locationId);
       res.json({ message: "Место выдачи удалено" });
     } catch (error) {
