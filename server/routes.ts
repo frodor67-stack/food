@@ -920,8 +920,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             continue;
           }
 
-          // Генерируем QR код для сотрудника
-          const employeeId = ФизическоеЛицоКод.split('-')[1] || ФизическоеЛицоКод;
+          // employeeId равен username (очищенный номер)
+          const employeeId = username;
           const qrCode = await generateEmployeeQRCode({
             fullName: ФИО,
             employeeId: employeeId,
