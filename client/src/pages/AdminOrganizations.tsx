@@ -173,14 +173,15 @@ export const AdminOrganizations = (): JSX.Element => {
     },
     onSuccess: () => {
       toast({
-        title: "Место выдачи удалено",
-        description: "Место выдачи успешно удалено",
+        title: "Успешно",
+        description: "Место выдачи удалено",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations'] });
     },
     onError: (error: any) => {
+      console.error('Delete location error:', error);
       toast({
-        title: "Ошибка удаления",
+        title: "Не удалось удалить",
         description: error.message || "Не удалось удалить место выдачи",
         variant: "destructive",
       });
