@@ -3,26 +3,33 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShoppingCart, Users, Building2, FileText, Upload, Trash2, Plus, LogOut, Edit, Lock } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Upload, Trash2, Plus, LogOut, Edit, MapPin } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Organization } from "@shared/schema";
+import type { Organization, PickupLocation } from "@shared/schema";
 
 const createOrganizationSchema = z.object({
   name: z.string().min(1, "Введите наименование организации"),
-  locations: z.array(z.object({
-    address: z.string().min(1, "Введите место выдачи")
-  })).min(1, "Добавьте хотя бы одно место выдачи"),
+});
+
+const editOrganizationSchema = z.object({
+  name: z.string().min(1, "Введите наименование организации"),
+});
+
+const createLocationSchema = z.object({
+  name: z.string().min(1, "Введите название места выдачи"),
 });
 
 type CreateOrganizationForm = z.infer<typeof createOrganizationSchema>;
+type EditOrganizationForm = z.infer<typeof editOrganizationSchema>;
+type CreateLocationForm = z.infer<typeof createLocationSchema>;
 
 export const AdminOrganizations = (): JSX.Element => {
   const { user, logout } = useAuth();
@@ -31,36 +38,44 @@ export const AdminOrganizations = (): JSX.Element => {
   const [location] = useLocation();
   const [editingOrg, setEditingOrg] = React.useState<Organization | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
+  const [managingLocationsOrg, setManagingLocationsOrg] = React.useState<Organization | null>(null);
+  const [isLocationsDialogOpen, setIsLocationsDialogOpen] = React.useState(false);
 
   const { data: organizations = [], isLoading } = useQuery({
     queryKey: ['/api/organizations'],
     enabled: user?.role === 'admin',
   });
 
+  const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
+    queryKey: ['/api/pickup-locations', managingLocationsOrg?.id],
+    queryFn: async () => {
+      if (!managingLocationsOrg) return [];
+      const response = await fetch(`/api/pickup-locations?organizationId=${managingLocationsOrg.id}`);
+      if (!response.ok) throw new Error('Failed to fetch pickup locations');
+      return response.json();
+    },
+    enabled: !!managingLocationsOrg,
+  });
+
   const form = useForm<CreateOrganizationForm>({
     resolver: zodResolver(createOrganizationSchema),
     defaultValues: {
       name: "",
-      locations: [{ address: "" }],
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: "locations"
-  });
-
-  const editForm = useForm<CreateOrganizationForm>({
-    resolver: zodResolver(createOrganizationSchema),
+  const editForm = useForm<EditOrganizationForm>({
+    resolver: zodResolver(editOrganizationSchema),
     defaultValues: {
       name: "",
-      locations: [{ address: "" }],
     },
   });
 
-  const { fields: editFields, append: editAppend, remove: editRemove } = useFieldArray({
-    control: editForm.control,
-    name: "locations"
+  const locationForm = useForm<CreateLocationForm>({
+    resolver: zodResolver(createLocationSchema),
+    defaultValues: {
+      name: "",
+    },
   });
 
   const createOrganizationMutation = useMutation({
@@ -69,16 +84,16 @@ export const AdminOrganizations = (): JSX.Element => {
       return await apiRequest("/api/organizations", "POST", { 
         name: data.name,
         code,
-        locations: data.locations.map(l => l.address)
       });
     },
     onSuccess: () => {
       toast({
         title: "Организация создана",
-        description: "Новая организация успешно добавлена в систему",
+        description: "Новая организация успешно добавлена в систему. Дефолтное место выдачи 'Основная' создано автоматически.",
       });
       form.reset();
       queryClient.invalidateQueries({ queryKey: ['/api/organizations'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations'] });
     },
     onError: (error: any) => {
       toast({
@@ -90,11 +105,10 @@ export const AdminOrganizations = (): JSX.Element => {
   });
 
   const updateOrganizationMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number, data: CreateOrganizationForm }) => {
+    mutationFn: async ({ id, data }: { id: number, data: EditOrganizationForm }) => {
       return await apiRequest(`/api/organizations/${id}`, "PUT", { 
         name: data.name,
         code: editingOrg?.code || data.name.replace(/[^a-zA-Zа-яА-Я0-9]/g, '').toUpperCase().slice(0, 6),
-        locations: data.locations.map(l => l.address)
       });
     },
     onSuccess: () => {
@@ -126,11 +140,57 @@ export const AdminOrganizations = (): JSX.Element => {
         description: "Организация успешно удалена из системы",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/organizations'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations'] });
     },
     onError: (error: any) => {
       toast({
         title: "Ошибка удаления",
         description: error.message || "Не удалось удалить организацию",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createLocationMutation = useMutation({
+    mutationFn: async (data: CreateLocationForm) => {
+      if (!managingLocationsOrg) throw new Error("Organization not selected");
+      return await apiRequest("/api/pickup-locations", "POST", {
+        organizationId: managingLocationsOrg.id,
+        name: data.name,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Место выдачи создано",
+        description: "Новое место выдачи успешно добавлено",
+      });
+      locationForm.reset();
+      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations', managingLocationsOrg?.id] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка создания",
+        description: error.message || "Не удалось создать место выдачи",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteLocationMutation = useMutation({
+    mutationFn: async (locationId: number) => {
+      return await apiRequest(`/api/pickup-locations/${locationId}`, "DELETE");
+    },
+    onSuccess: () => {
+      toast({
+        title: "Место выдачи удалено",
+        description: "Место выдачи успешно удалено",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations', managingLocationsOrg?.id] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка удаления",
+        description: error.message || "Не удалось удалить место выдачи",
         variant: "destructive",
       });
     },
@@ -151,24 +211,27 @@ export const AdminOrganizations = (): JSX.Element => {
     createOrganizationMutation.mutate(data);
   };
 
-  const onEditSubmit = (data: CreateOrganizationForm) => {
+  const onEditSubmit = (data: EditOrganizationForm) => {
     if (editingOrg) {
       updateOrganizationMutation.mutate({ id: editingOrg.id, data });
     }
   };
 
+  const onLocationSubmit = (data: CreateLocationForm) => {
+    createLocationMutation.mutate(data);
+  };
+
   const handleEditOrganization = (org: Organization) => {
     setEditingOrg(org);
-    
-    // Заполняем форму редактирования данными организации
     editForm.reset({
       name: org.name,
-      locations: Array.isArray(org.locations) && org.locations.length > 0 
-        ? org.locations.map(loc => ({ address: loc }))
-        : [{ address: "" }]
     });
-    
     setIsEditDialogOpen(true);
+  };
+
+  const handleManageLocations = (org: Organization) => {
+    setManagingLocationsOrg(org);
+    setIsLocationsDialogOpen(true);
   };
 
   const handleDeleteOrganization = (organizationId: number) => {
@@ -177,23 +240,9 @@ export const AdminOrganizations = (): JSX.Element => {
     }
   };
 
-  const addEditLocation = () => {
-    editAppend({ address: "" });
-  };
-
-  const removeEditLocation = (index: number) => {
-    if (editFields.length > 1) {
-      editRemove(index);
-    }
-  };
-
-  const addLocation = () => {
-    append({ address: "" });
-  };
-
-  const removeLocation = (index: number) => {
-    if (fields.length > 1) {
-      remove(index);
+  const handleDeleteLocation = (locationId: number) => {
+    if (window.confirm("Вы уверены, что хотите удалить это место выдачи?")) {
+      deleteLocationMutation.mutate(locationId);
     }
   };
 
@@ -285,55 +334,22 @@ export const AdminOrganizations = (): JSX.Element => {
                       placeholder="Введите наименование организации"
                       className="w-full"
                       {...form.register("name")}
+                      data-testid="input-org-name"
                     />
                     {form.formState.errors.name && (
                       <p className="text-sm text-red-600">{form.formState.errors.name.message}</p>
                     )}
                   </div>
 
-                  <div className="space-y-4">
-                    <Label className="text-sm font-medium text-gray-700">
-                      Места выдачи
-                    </Label>
-                    {fields.map((field, index) => (
-                      <div key={field.id} className="flex space-x-2">
-                        <Input
-                          placeholder="Введите место выдачи"
-                          className="flex-1"
-                          {...form.register(`locations.${index}.address`)}
-                        />
-                        {fields.length > 1 && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => removeLocation(index)}
-                            className="text-red-600 hover:text-red-700"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        )}
-                      </div>
-                    ))}
-                    {form.formState.errors.locations && (
-                      <p className="text-sm text-red-600">{form.formState.errors.locations.message}</p>
-                    )}
-                  </div>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={addLocation}
-                    className="w-full"
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Добавить место выдачи
-                  </Button>
+                  <p className="text-sm text-gray-500">
+                    При создании автоматически будет добавлено дефолтное место выдачи "Основная". Вы сможете добавить дополнительные места выдачи после создания организации.
+                  </p>
 
                   <Button
                     type="submit"
                     className="w-full bg-red-600 hover:bg-red-700 text-white"
                     disabled={createOrganizationMutation.isPending}
+                    data-testid="button-create-org"
                   >
                     <Building2 className="w-4 h-4 mr-2" />
                     {createOrganizationMutation.isPending ? "Создание..." : "Создать организацию"}
@@ -372,19 +388,17 @@ export const AdminOrganizations = (): JSX.Element => {
                     <tr className="border-b border-gray-200">
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">ID</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Наименование</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Места выдачи</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Код</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата создания</th>
                       <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Действия</th>
                     </tr>
                   </thead>
                   <tbody>
                     {(organizations as Organization[]).map((org) => (
-                      <tr key={org.id} className="border-b border-gray-100">
+                      <tr key={org.id} className="border-b border-gray-100" data-testid={`row-org-${org.id}`}>
                         <td className="py-4 px-4 text-sm text-gray-900">{org.id.toString().padStart(3, '0')}</td>
                         <td className="py-4 px-4 text-sm font-medium text-gray-900">{org.name}</td>
-                        <td className="py-4 px-4 text-sm text-gray-600">
-                          {Array.isArray(org.locations) ? org.locations.join(', ') : 'Нет мест выдачи'}
-                        </td>
+                        <td className="py-4 px-4 text-sm text-gray-600">{org.code}</td>
                         <td className="py-4 px-4 text-sm text-gray-600">
                           {org.createdAt ? new Date(org.createdAt).toLocaleDateString('ru-RU') : '-'}
                         </td>
@@ -393,8 +407,19 @@ export const AdminOrganizations = (): JSX.Element => {
                             <Button 
                               variant="ghost" 
                               size="sm" 
+                              className="text-blue-600 hover:text-blue-700"
+                              onClick={() => handleManageLocations(org)}
+                              data-testid={`button-manage-locations-${org.id}`}
+                            >
+                              <MapPin className="w-4 h-4 mr-1" />
+                              Места выдачи
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
                               className="text-red-600 hover:text-red-700"
                               onClick={() => handleEditOrganization(org)}
+                              data-testid={`button-edit-org-${org.id}`}
                             >
                               <Edit className="w-4 h-4" />
                             </Button>
@@ -403,7 +428,7 @@ export const AdminOrganizations = (): JSX.Element => {
                               size="sm" 
                               className="text-red-600 hover:text-red-700"
                               onClick={() => handleDeleteOrganization(org.id)}
-                              disabled={deleteOrganizationMutation.isPending}
+                              data-testid={`button-delete-org-${org.id}`}
                             >
                               <Trash2 className="w-4 h-4" />
                             </Button>
@@ -415,46 +440,47 @@ export const AdminOrganizations = (): JSX.Element => {
                 </table>
               </div>
 
-              {/* Mobile Card View */}
-              <div className="md:hidden space-y-3">
+              {/* Mobile Cards */}
+              <div className="md:hidden space-y-4">
                 {(organizations as Organization[]).map((org) => (
-                  <div key={org.id} className="p-4 bg-gray-50 rounded-lg space-y-3">
-                    <div className="flex items-start justify-between">
+                  <div key={org.id} className="bg-white border border-gray-200 rounded-lg p-4">
+                    <div className="flex items-start justify-between mb-3">
                       <div>
-                        <p className="text-sm font-semibold text-gray-900">{org.name}</p>
-                        <p className="text-xs text-gray-600 mt-1">ID: {org.id.toString().padStart(3, '0')}</p>
+                        <h3 className="text-base font-semibold text-gray-900">{org.name}</h3>
+                        <p className="text-sm text-gray-500">ID: {org.id.toString().padStart(3, '0')}</p>
+                        <p className="text-sm text-gray-500">Код: {org.code}</p>
                       </div>
                     </div>
-                    <div className="space-y-1 text-xs">
-                      <div>
-                        <span className="text-gray-600">Места выдачи:</span>
-                        <span className="ml-1 text-gray-900">{Array.isArray(org.locations) ? org.locations.join(', ') : 'Нет'}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-600">Создано:</span>
-                        <span className="ml-1 text-gray-900">{org.createdAt ? new Date(org.createdAt).toLocaleDateString('ru-RU') : '-'}</span>
-                      </div>
-                    </div>
-                    <div className="flex gap-2 pt-2">
+                    <div className="flex flex-col space-y-2">
                       <Button 
                         variant="outline" 
                         size="sm" 
-                        className="flex-1 text-xs text-red-600 border-red-200"
-                        onClick={() => handleEditOrganization(org)}
+                        className="w-full text-blue-600"
+                        onClick={() => handleManageLocations(org)}
                       >
-                        <Edit className="w-3 h-3 mr-1" />
-                        Редактировать
+                        <MapPin className="w-4 h-4 mr-1" />
+                        Места выдачи
                       </Button>
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        className="flex-1 text-xs text-red-600 border-red-200"
-                        onClick={() => handleDeleteOrganization(org.id)}
-                        disabled={deleteOrganizationMutation.isPending}
-                      >
-                        <Trash2 className="w-3 h-3 mr-1" />
-                        Удалить
-                      </Button>
+                      <div className="flex space-x-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="flex-1 text-red-600"
+                          onClick={() => handleEditOrganization(org)}
+                        >
+                          <Edit className="w-4 h-4 mr-1" />
+                          Изменить
+                        </Button>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="flex-1 text-red-600"
+                          onClick={() => handleDeleteOrganization(org.id)}
+                        >
+                          <Trash2 className="w-4 h-4 mr-1" />
+                          Удалить
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -466,78 +492,35 @@ export const AdminOrganizations = (): JSX.Element => {
 
       {/* Edit Organization Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Редактировать организацию</DialogTitle>
           </DialogHeader>
-          
-          <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-6">
+          <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-name" className="text-sm font-medium text-gray-700">
-                Наименование организации
-              </Label>
+              <Label htmlFor="edit-name">Наименование организации</Label>
               <Input
                 id="edit-name"
                 placeholder="Введите наименование организации"
-                className="w-full"
                 {...editForm.register("name")}
               />
               {editForm.formState.errors.name && (
                 <p className="text-sm text-red-600">{editForm.formState.errors.name.message}</p>
               )}
             </div>
-
-            <div className="space-y-4">
-              <Label className="text-sm font-medium text-gray-700">
-                Места выдачи
-              </Label>
-              {editFields.map((field, index) => (
-                <div key={field.id} className="flex space-x-2">
-                  <Input
-                    placeholder="Введите место выдачи"
-                    className="flex-1"
-                    {...editForm.register(`locations.${index}.address`)}
-                  />
-                  {editFields.length > 1 && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => removeEditLocation(index)}
-                      className="text-red-600 hover:text-red-700"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  )}
-                </div>
-              ))}
-              {editForm.formState.errors.locations && (
-                <p className="text-sm text-red-600">{editForm.formState.errors.locations.message}</p>
-              )}
-            </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              onClick={addEditLocation}
-              className="w-full"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Добавить место выдачи
-            </Button>
-
-            <div className="flex space-x-3">
-              <Button
+            
+            <div className="flex space-x-2 pt-4">
+              <Button 
                 type="button"
-                variant="outline"
-                onClick={() => setIsEditDialogOpen(false)}
+                variant="outline" 
                 className="flex-1"
+                onClick={() => setIsEditDialogOpen(false)}
               >
                 Отмена
               </Button>
-              <Button
+              <Button 
                 type="submit"
-                className="flex-1 bg-red-600 hover:bg-red-700 text-white"
+                className="flex-1 bg-red-600 hover:bg-red-700"
                 disabled={updateOrganizationMutation.isPending}
               >
                 {updateOrganizationMutation.isPending ? "Сохранение..." : "Сохранить"}
@@ -547,24 +530,76 @@ export const AdminOrganizations = (): JSX.Element => {
         </DialogContent>
       </Dialog>
 
-      {/* Fixed Footer - Left Bottom Corner */}
-      <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
-        <Link
-          href="/admin/change-password"
-          className="flex items-center space-x-2 px-4 py-2 bg-white rounded-lg shadow-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-        >
-          <Lock className="w-4 h-4" />
-          <span>Изменить пароль</span>
-        </Link>
-        <Button
-          onClick={logout}
-          className="flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-lg"
-          data-testid="button-logout"
-        >
-          <LogOut className="w-4 h-4" />
-          <span>Выйти</span>
-        </Button>
-      </div>
+      {/* Manage Locations Dialog */}
+      <Dialog open={isLocationsDialogOpen} onOpenChange={setIsLocationsDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Управление местами выдачи: {managingLocationsOrg?.name}</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Add Location Form */}
+            <div className="border-b pb-4">
+              <h3 className="text-sm font-semibold mb-3">Добавить новое место выдачи</h3>
+              <form onSubmit={locationForm.handleSubmit(onLocationSubmit)} className="flex space-x-2">
+                <Input
+                  placeholder="Название места выдачи"
+                  {...locationForm.register("name")}
+                  className="flex-1"
+                  data-testid="input-location-name"
+                />
+                <Button 
+                  type="submit"
+                  className="bg-red-600 hover:bg-red-700"
+                  disabled={createLocationMutation.isPending}
+                  data-testid="button-add-location"
+                >
+                  <Plus className="w-4 h-4 mr-1" />
+                  {createLocationMutation.isPending ? "Добавление..." : "Добавить"}
+                </Button>
+              </form>
+              {locationForm.formState.errors.name && (
+                <p className="text-sm text-red-600 mt-1">{locationForm.formState.errors.name.message}</p>
+              )}
+            </div>
+
+            {/* Locations List */}
+            <div>
+              <h3 className="text-sm font-semibold mb-3">Список мест выдачи</h3>
+              {pickupLocations.length === 0 ? (
+                <p className="text-sm text-gray-500 text-center py-4">Нет мест выдачи</p>
+              ) : (
+                <div className="space-y-2">
+                  {pickupLocations.map((location) => (
+                    <div 
+                      key={location.id} 
+                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                      data-testid={`location-item-${location.id}`}
+                    >
+                      <div className="flex items-center space-x-2">
+                        <MapPin className="w-4 h-4 text-gray-500" />
+                        <span className="text-sm font-medium">{location.name}</span>
+                        {!location.active && (
+                          <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded">Неактивно</span>
+                        )}
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:text-red-700"
+                        onClick={() => handleDeleteLocation(location.id)}
+                        data-testid={`button-delete-location-${location.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
