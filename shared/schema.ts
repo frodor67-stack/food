@@ -24,7 +24,6 @@ export const organizations = pgTable("organizations", {
 
 export const pickupLocations = pgTable("pickup_locations", {
   id: serial("id").primaryKey(),
-  organizationId: integer("organization_id").notNull().references(() => organizations.id, { onDelete: 'cascade' }),
   name: text("name").notNull(),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
