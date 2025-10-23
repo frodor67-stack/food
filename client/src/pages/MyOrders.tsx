@@ -1,15 +1,24 @@
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2 } from "lucide-react";
+import { Loader2, Edit2, X, Check } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { getInitials } from "@/lib/utils";
-import type { OrderWithLocation } from "@shared/schema";
+import type { OrderWithLocation, PickupLocation } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const mealTypeNames: Record<string, string> = {
   breakfast: "Завтрак",
@@ -30,11 +39,88 @@ const statusColors: Record<string, string> = {
 
 export const MyOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
+  const { toast } = useToast();
+  const [editingOrderId, setEditingOrderId] = useState<number | null>(null);
+  const [newPickupLocationId, setNewPickupLocationId] = useState<number | null>(null);
   
   const { data: orders = [], isLoading } = useQuery<OrderWithLocation[]>({
     queryKey: [`/api/orders/${user?.id}`],
     enabled: !!user?.id,
   });
+
+  const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
+    queryKey: ['/api/pickup-locations'],
+  });
+
+  const updateLocationMutation = useMutation({
+    mutationFn: async ({ orderId, pickupLocationId }: { orderId: number; pickupLocationId: number }) => {
+      return await apiRequest(`/api/orders/${orderId}/pickup-location`, 'PATCH', { pickupLocationId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/orders/${user?.id}`] });
+      toast({
+        title: "Успешно",
+        description: "Место выдачи обновлено",
+      });
+      setEditingOrderId(null);
+      setNewPickupLocationId(null);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Ошибка",
+        description: error.message || "Не удалось обновить место выдачи",
+      });
+    },
+  });
+
+  // Проверяем, можно ли изменить место выдачи для заказа
+  const canEditPickupLocation = (orderDate: string): boolean => {
+    const order = new Date(orderDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    order.setHours(0, 0, 0, 0);
+    
+    // Запрещаем изменение заказов за прошедшие дни
+    if (order.getTime() < today.getTime()) {
+      return false;
+    }
+    
+    // Для заказа на сегодня проверяем, что текущее время до 8:00
+    if (order.getTime() === today.getTime()) {
+      const currentHour = new Date().getHours();
+      const currentMinute = new Date().getMinutes();
+      const currentTimeInMinutes = currentHour * 60 + currentMinute;
+      const cutoffTimeInMinutes = 8 * 60; // 8:00 утра
+      
+      return currentTimeInMinutes < cutoffTimeInMinutes;
+    }
+    
+    // Для будущих заказов всегда можно изменить
+    return true;
+  };
+
+  const handleStartEdit = (order: OrderWithLocation) => {
+    setEditingOrderId(order.id);
+    setNewPickupLocationId(order.pickupLocationId);
+  };
+
+  const handleCancelEdit = () => {
+    setEditingOrderId(null);
+    setNewPickupLocationId(null);
+  };
+
+  const handleSaveEdit = (orderId: number) => {
+    if (!newPickupLocationId) {
+      toast({
+        variant: "destructive",
+        title: "Ошибка",
+        description: "Выберите место выдачи",
+      });
+      return;
+    }
+    updateLocationMutation.mutate({ orderId, pickupLocationId: newPickupLocationId });
+  };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -128,18 +214,19 @@ export const MyOrders = (): JSX.Element => {
             ) : (
               <>
                 {/* Desktop Table Header */}
-                <div className="hidden md:grid grid-cols-5 gap-4 pb-4 border-b border-gray-200">
+                <div className="hidden md:grid grid-cols-6 gap-4 pb-4 border-b border-gray-200">
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">ID</div>
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Тип</div>
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Место</div>
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Дата</div>
                   <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Статус</div>
+                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Действия</div>
                 </div>
 
                 {/* Desktop Table Rows */}
                 <div className="hidden md:block space-y-4 pt-4">
                   {orders.map((order) => (
-                    <div key={order.id} className="grid grid-cols-5 gap-4 items-center py-3 hover:bg-gray-50 rounded-lg px-2">
+                    <div key={order.id} className="grid grid-cols-6 gap-4 items-center py-3 hover:bg-gray-50 rounded-lg px-2">
                       <div className="text-sm font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                         #{order.id}
                       </div>
@@ -147,7 +234,25 @@ export const MyOrders = (): JSX.Element => {
                         {mealTypeNames[order.mealType] || order.mealType}
                       </div>
                       <div className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
-                        {order.location}
+                        {editingOrderId === order.id ? (
+                          <Select
+                            value={newPickupLocationId?.toString()}
+                            onValueChange={(value) => setNewPickupLocationId(parseInt(value))}
+                          >
+                            <SelectTrigger className="w-full" data-testid={`select-location-${order.id}`}>
+                              <SelectValue placeholder="Выберите место" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {pickupLocations.map((location) => (
+                                <SelectItem key={location.id} value={location.id.toString()}>
+                                  {location.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          order.location
+                        )}
                       </div>
                       <div className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
                         {format(new Date(order.date), 'dd.MM.yyyy', { locale: ru })}
@@ -156,6 +261,41 @@ export const MyOrders = (): JSX.Element => {
                         <Badge className={`${statusColors[order.status] || 'bg-gray-100 text-gray-700'} border-0 font-medium [font-family:'Inter',sans-serif]`}>
                           {statusNames[order.status] || order.status}
                         </Badge>
+                      </div>
+                      <div className="flex gap-2">
+                        {editingOrderId === order.id ? (
+                          <>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleSaveEdit(order.id)}
+                              disabled={updateLocationMutation.isPending || !newPickupLocationId}
+                              data-testid={`button-save-${order.id}`}
+                            >
+                              <Check className="h-4 w-4 text-green-600" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={handleCancelEdit}
+                              disabled={updateLocationMutation.isPending}
+                              data-testid={`button-cancel-${order.id}`}
+                            >
+                              <X className="h-4 w-4 text-red-600" />
+                            </Button>
+                          </>
+                        ) : (
+                          canEditPickupLocation(order.date) && order.status === 'confirmed' && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => handleStartEdit(order)}
+                              data-testid={`button-edit-${order.id}`}
+                            >
+                              <Edit2 className="h-4 w-4 text-gray-600" />
+                            </Button>
+                          )
+                        )}
                       </div>
                     </div>
                   ))}
@@ -189,10 +329,69 @@ export const MyOrders = (): JSX.Element => {
                       </div>
                       <div className="text-sm">
                         <span className="text-gray-600 [font-family:'Inter',sans-serif]">Место:</span>
-                        <span className="ml-1 text-gray-900 [font-family:'Inter',sans-serif]">
-                          {order.location}
-                        </span>
+                        {editingOrderId === order.id ? (
+                          <Select
+                            value={newPickupLocationId?.toString()}
+                            onValueChange={(value) => setNewPickupLocationId(parseInt(value))}
+                          >
+                            <SelectTrigger className="w-full mt-1" data-testid={`select-location-mobile-${order.id}`}>
+                              <SelectValue placeholder="Выберите место" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {pickupLocations.map((location) => (
+                                <SelectItem key={location.id} value={location.id.toString()}>
+                                  {location.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        ) : (
+                          <span className="ml-1 text-gray-900 [font-family:'Inter',sans-serif]">
+                            {order.location}
+                          </span>
+                        )}
                       </div>
+                      {canEditPickupLocation(order.date) && order.status === 'confirmed' && (
+                        <div className="flex gap-2 pt-2">
+                          {editingOrderId === order.id ? (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="default"
+                                onClick={() => handleSaveEdit(order.id)}
+                                disabled={updateLocationMutation.isPending || !newPickupLocationId}
+                                className="flex-1"
+                                data-testid={`button-save-mobile-${order.id}`}
+                              >
+                                <Check className="h-4 w-4 mr-1" />
+                                Сохранить
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={handleCancelEdit}
+                                disabled={updateLocationMutation.isPending}
+                                className="flex-1"
+                                data-testid={`button-cancel-mobile-${order.id}`}
+                              >
+                                <X className="h-4 w-4 mr-1" />
+                                Отмена
+                              </Button>
+                            </>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleStartEdit(order)}
+                              className="w-full"
+                              data-testid={`button-edit-mobile-${order.id}`}
+                            >
+                              <Edit2 className="h-4 w-4 mr-1" />
+                              Изменить место выдачи
+                            </Button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

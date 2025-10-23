@@ -996,6 +996,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Изменение места выдачи заказа
+  app.patch("/api/orders/:orderId/pickup-location", async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.orderId);
+      const { pickupLocationId } = req.body;
+      
+      if (!pickupLocationId) {
+        return res.status(400).json({ message: "Место выдачи обязательно" });
+      }
+
+      // Проверяем существование места выдачи
+      const pickupLocation = await storage.getPickupLocationById(pickupLocationId);
+      if (!pickupLocation) {
+        return res.status(400).json({ message: "Указанное место выдачи не найдено" });
+      }
+
+      // Получаем заказ для проверки
+      const order = await storage.getOrderById(orderId);
+      if (!order) {
+        return res.status(404).json({ message: "Заказ не найден" });
+      }
+
+      // Проверяем ограничение по времени - можно изменить только до 8:00 утра дня выдачи заказа
+      const orderDate = new Date(order.date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      orderDate.setHours(0, 0, 0, 0);
+      
+      // Запрещаем изменение заказов за прошедшие дни
+      if (orderDate.getTime() < today.getTime()) {
+        return res.status(400).json({ 
+          message: "Нельзя изменить место выдачи для заказов за прошедшие дни." 
+        });
+      }
+      
+      // Для заказа на сегодня проверяем, что текущее время до 8:00
+      if (orderDate.getTime() === today.getTime()) {
+        const currentHour = new Date().getHours();
+        const currentMinute = new Date().getMinutes();
+        const currentTimeInMinutes = currentHour * 60 + currentMinute;
+        const cutoffTimeInMinutes = 8 * 60; // 8:00 утра
+        
+        if (currentTimeInMinutes >= cutoffTimeInMinutes) {
+          return res.status(400).json({ 
+            message: "Место выдачи можно изменить только до 8:00 утра дня выдачи заказа." 
+          });
+        }
+      }
+      
+      // Для будущих заказов изменения разрешены в любое время
+
+      // Обновляем место выдачи
+      const updatedOrder = await storage.updateOrderPickupLocation(orderId, pickupLocationId);
+      res.json({ message: "Место выдачи обновлено", order: updatedOrder });
+    } catch (error) {
+      console.error("Update pickup location error:", error);
+      res.status(500).json({ message: "Ошибка обновления места выдачи" });
+    }
+  });
+
   // Получение списка пользователей
   app.get("/api/users", async (req, res) => {
     try {

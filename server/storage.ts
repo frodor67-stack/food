@@ -73,6 +73,7 @@ export interface IStorage {
   checkDuplicateOrder(userId: number, date: string, mealType: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(orderId: number, status: string): Promise<Order>;
+  updateOrderPickupLocation(orderId: number, pickupLocationId: number): Promise<Order>;
   addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
   getOrderItems(orderId: number): Promise<OrderItem[]>;
 }
@@ -315,6 +316,18 @@ export class DatabaseStorage implements IStorage {
     const [updatedOrder] = await db
       .update(orders)
       .set(updateData)
+      .where(eq(orders.id, orderId))
+      .returning();
+    return updatedOrder;
+  }
+
+  async updateOrderPickupLocation(orderId: number, pickupLocationId: number): Promise<Order> {
+    const [updatedOrder] = await db
+      .update(orders)
+      .set({
+        pickupLocationId,
+        updatedAt: new Date()
+      })
       .where(eq(orders.id, orderId))
       .returning();
     return updatedOrder;
