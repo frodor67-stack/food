@@ -271,9 +271,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Пароль должен содержать минимум 6 символов" });
       }
 
-      const user = await storage.getUserByEmployeeId(employeeId);
+      // ИСПРАВЛЕНИЕ: Ищем по username (очищенный табельный номер), а не по employeeId
+      const user = await storage.getUserByUsername(employeeId);
       if (!user) {
-        console.log(`[SET-PASSWORD] Пользователь с employeeId ${employeeId} не найден`);
+        console.log(`[SET-PASSWORD] Пользователь с username ${employeeId} не найден`);
         return res.status(404).json({ message: "Пользователь не найден" });
       }
 
