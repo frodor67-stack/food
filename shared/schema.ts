@@ -122,3 +122,8 @@ export type Order = typeof orders.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type OrderItem = typeof orderItems.$inferSelect;
 export type InsertOrderItem = z.infer<typeof insertOrderItemSchema>;
+
+// Расширенный тип Order с информацией о месте выдачи
+export type OrderWithLocation = Order & {
+  location: string | null;
+};

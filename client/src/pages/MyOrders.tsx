@@ -9,17 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { getInitials } from "@/lib/utils";
-
-interface Order {
-  id: number;
-  userId: number;
-  mealType: string;
-  location: string;
-  date: string;
-  status: string;
-  notes?: string;
-  createdAt: string;
-}
+import type { OrderWithLocation } from "@shared/schema";
 
 const mealTypeNames: Record<string, string> = {
   breakfast: "Завтрак",
@@ -41,7 +31,7 @@ const statusColors: Record<string, string> = {
 export const MyOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
   
-  const { data: orders = [], isLoading } = useQuery<Order[]>({
+  const { data: orders = [], isLoading } = useQuery<OrderWithLocation[]>({
     queryKey: [`/api/orders/${user?.id}`],
     enabled: !!user?.id,
   });

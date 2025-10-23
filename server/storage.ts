@@ -2,7 +2,8 @@ import {
   users, organizations, menuItems, orders, orderItems, pickupLocations,
   type User, type InsertUser, type Organization, type InsertOrganization,
   type MenuItem, type InsertMenuItem, type Order, type InsertOrder, 
-  type OrderItem, type InsertOrderItem, type PickupLocation, type InsertPickupLocation
+  type OrderItem, type InsertOrderItem, type PickupLocation, type InsertPickupLocation,
+  type OrderWithLocation
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte } from "drizzle-orm";
@@ -64,7 +65,7 @@ export interface IStorage {
   createMenuItem(item: InsertMenuItem): Promise<MenuItem>;
   
   // Orders
-  getUserOrders(userId: number): Promise<Order[]>;
+  getUserOrders(userId: number): Promise<OrderWithLocation[]>;
   getAllOrders(): Promise<Order[]>;
   getOrderById(orderId: number): Promise<Order | undefined>;
   getOrdersByPickupLocation(pickupLocationId: number, status?: string, date?: string, mealType?: string): Promise<Order[]>;
@@ -241,21 +242,38 @@ export class DatabaseStorage implements IStorage {
     return menuItem;
   }
 
-  async getUserOrders(userId: number): Promise<Order[]> {
+  async getUserOrders(userId: number): Promise<OrderWithLocation[]> {
     // Получаем заказы за последнюю неделю
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
     
-    return await db
-      .select()
+    // Явная типизация результата select для соответствия OrderWithLocation
+    const results: OrderWithLocation[] = await db
+      .select({
+        id: orders.id,
+        userId: orders.userId,
+        mealType: orders.mealType,
+        pickupLocationId: orders.pickupLocationId,
+        location: pickupLocations.name,
+        date: orders.date,
+        status: orders.status,
+        totalAmount: orders.totalAmount,
+        deliveryTime: orders.deliveryTime,
+        notes: orders.notes,
+        createdAt: orders.createdAt,
+        updatedAt: orders.updatedAt,
+      })
       .from(orders)
+      .leftJoin(pickupLocations, eq(orders.pickupLocationId, pickupLocations.id))
       .where(
         and(
           eq(orders.userId, userId),
           gte(orders.date, oneWeekAgo.toISOString().split('T')[0])
         )
       )
-      .orderBy(desc(orders.createdAt));
+      .orderBy(desc(orders.createdAt)) as OrderWithLocation[];
+    
+    return results;
   }
 
   async createOrder(order: InsertOrder): Promise<Order> {
