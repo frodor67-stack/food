@@ -38,6 +38,16 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 -   **QR Code System**: Generation of ISO/IEC 18004 QR codes for order verification, containing full order information. Each employee has a unique, permanent QR code with personal and organizational data. QR scanner for operators using `html5-qrcode`.
 -   **Operator Interface**: Dedicated interface for order pickup operators. Features include: **multiple meal period support** - operators can work on multiple meal periods simultaneously (breakfast, lunch, dinner, night shift) configured via profile settings with `allowedMealTypes` array field; order filtering based on operator's allowed periods (operators see only orders for their authorized meal types on the current date); operator profile with password change functionality and meal period selection via checkboxes (minimum 1 period required); searching employees by ID or QR code with automatic filtering by current date and operator's allowed meal types; issuing orders with status updates and delivery time tracking. Validation ensures operators always have at least one allowed meal period.
 -   **User Profile**: User profile page with personal information and secure password change functionality.
+-   **Internationalization (October 2025)**: Full multi-language support across the entire application with three languages: Russian (ru), English (en), and Turkish (tr). Implementation includes:
+    - **LanguageContext**: React Context providing `useLanguage()` hook for accessing current language and translation function `t()`
+    - **LanguageSwitcher**: Dropdown component with flag icons for language selection, integrated into all page headers
+    - **Translation Files**: Comprehensive translation dictionaries (~390 keys each) in `client/src/translations/` covering all user-facing text
+    - **Dynamic Date Localization**: `date-fns` locale automatically switches based on selected language using `getDateLocale()` helper function
+    - **Accessibility**: All aria-labels, titles, and screen reader text properly internationalized
+    - **Persistence**: Selected language stored in localStorage and persists across sessions
+    - **Coverage**: All 18 pages fully internationalized (admin, employee, operator, and login pages)
+    - **Validation Messages**: Form validation errors and toast notifications use translations
+    - **No Hardcoded Strings**: Complete elimination of hardcoded text in Russian, English, or Turkish - all strings dynamically loaded via `t()` function
 
 ### System Design Choices
 -   **Database ORM**: Drizzle ORM with PostgreSQL dialect, centralized schema definitions, Drizzle Kit for migrations.
