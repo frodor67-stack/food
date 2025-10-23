@@ -25,11 +25,11 @@
     --card: transparent;
     --card-foreground: 222.2 47.4% 11.2%;
 
-    --primary: red;
+    --primary: 0 72% 51%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: red;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 0 72% 51%;
+    --secondary-foreground: 0 0% 100%;
 
     --accent: 210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
