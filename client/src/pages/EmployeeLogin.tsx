@@ -20,7 +20,11 @@ const employeeLoginSchema = z.object({
 
 const passwordSetupSchema = z.object({
   employeeId: z.string().min(1, "Табельный номер обязателен"),
-  newPassword: z.string().min(6, "Пароль должен содержать минимум 6 символов"),
+  newPassword: z.string()
+    .min(6, "Пароль должен содержать минимум 6 символов")
+    .refine((val) => val !== "123456", {
+      message: "Пароль не может быть \"123456\". Придумайте другой пароль",
+    }),
   confirmPassword: z.string().min(1, "Подтвердите пароль"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "Пароли не совпадают",

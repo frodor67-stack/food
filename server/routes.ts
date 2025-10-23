@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, type Order } from "@shared/schema";
+import { insertUserSchema, createUserWithPasswordSchema, type Order } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { z } from "zod";
 import { db } from "./db";
@@ -106,7 +106,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Регистрация нового пользователя
   app.post("/api/register", async (req, res) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
+      // Используем createUserWithPasswordSchema для валидации, которая запрещает пароль "123456"
+      const userData = createUserWithPasswordSchema.parse(req.body);
       
       // Проверяем, существует ли уже пользователь
       const existingUser = await storage.getUserByUsername(userData.username);
@@ -271,6 +272,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Пароль должен содержать минимум 6 символов" });
       }
 
+      if (newPassword === "123456") {
+        return res.status(400).json({ message: "Пароль не может быть \"123456\". Придумайте другой пароль" });
+      }
+
       // ИСПРАВЛЕНИЕ: Ищем по username (очищенный табельный номер), а не по employeeId
       const user = await storage.getUserByUsername(employeeId);
       if (!user) {
@@ -368,6 +373,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Новый пароль должен быть не менее 6 символов" });
       }
 
+      if (newPassword === "123456") {
+        return res.status(400).json({ message: "Пароль не может быть \"123456\". Придумайте другой пароль" });
+      }
+
       const user = await storage.getUserByUsername(username);
       if (!user) {
         return res.status(404).json({ message: "Пользователь не найден" });
@@ -412,6 +421,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (newPassword.length < 6) {
         return res.status(400).json({ message: "Новый пароль должен быть не менее 6 символов" });
+      }
+
+      if (newPassword === "123456") {
+        return res.status(400).json({ message: "Пароль не может быть \"123456\". Придумайте другой пароль" });
       }
 
       const user = await storage.getUser(parseInt(userId as string));
@@ -554,6 +567,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (newPassword.length < 6) {
         return res.status(400).json({ message: "Новый пароль должен быть не менее 6 символов" });
+      }
+
+      if (newPassword === "123456") {
+        return res.status(400).json({ message: "Пароль не может быть \"123456\". Придумайте другой пароль" });
       }
 
       const user = await storage.getUser(parseInt(userId as string));

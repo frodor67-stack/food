@@ -15,7 +15,11 @@ import { getInitials } from "@/lib/utils";
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Введите текущий пароль"),
-  newPassword: z.string().min(6, "Пароль должен быть не менее 6 символов"),
+  newPassword: z.string()
+    .min(6, "Пароль должен быть не менее 6 символов")
+    .refine((val) => val !== "123456", {
+      message: "Пароль не может быть \"123456\". Придумайте другой пароль",
+    }),
   confirmPassword: z.string().min(1, "Подтвердите новый пароль"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "Пароли не совпадают",

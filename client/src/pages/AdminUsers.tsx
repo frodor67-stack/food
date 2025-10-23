@@ -22,7 +22,11 @@ const createUserSchema = z.object({
   email: z.string().email("Некорректный email").optional().or(z.literal("")),
   organizationId: z.string().min(1, "Выберите организацию"),
   employeeId: z.string().min(1, "Введите табельный номер"),
-  password: z.string().min(6, "Пароль должен содержать минимум 6 символов"),
+  password: z.string()
+    .min(6, "Пароль должен содержать минимум 6 символов")
+    .refine((val) => val !== "123456", {
+      message: "Пароль не может быть \"123456\". Придумайте другой пароль",
+    }),
 });
 
 const editUserSchema = z.object({
@@ -31,8 +35,8 @@ const editUserSchema = z.object({
   organizationId: z.string().min(1, "Выберите организацию"),
   employeeId: z.string().min(1, "Введите табельный номер"),
   password: z.string().optional().refine(
-    (val) => !val || val.length >= 6,
-    { message: "Пароль должен содержать минимум 6 символов" }
+    (val) => !val || (val.length >= 6 && val !== "123456"),
+    { message: "Пароль должен содержать минимум 6 символов и не может быть \"123456\"" }
   ),
 });
 

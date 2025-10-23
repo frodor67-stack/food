@@ -83,7 +83,11 @@ If users report that they are constantly prompted to change their password even 
 - Caching at database or application level
 
 **Password Change Logic**:
-- Default password is "123456" for all new employees
+- Default password is "123456" for all new employees (set during bulk upload)
 - `needsPasswordSetup = user.password === "123456"` determines if password change is required
-- After setting/changing password, it should no longer equal "123456"
-- If password remains "123456" after update, there's a persistence issue
+- **Password "123456" is FORBIDDEN for user-initiated changes** - comprehensive validation on all levels:
+  - **Frontend**: All password forms (EmployeeLogin, AdminChangePassword, UserProfile, OperatorProfile, AdminUsers) reject "123456"
+  - **Backend**: All password endpoints (/api/set-password, /api/admin/change-password, /api/user/change-password, /api/operator/change-password, /api/register) reject "123456"
+  - **Shared Schema**: `createUserWithPasswordSchema` enforces this rule for user creation via API
+- Bulk upload continues to use "123456" as default password for new employees
+- After setting any password OTHER than "123456", user will no longer be prompted to change password

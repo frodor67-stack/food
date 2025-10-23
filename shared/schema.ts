@@ -85,6 +85,15 @@ export const insertUserSchema = createInsertSchema(users).omit({
   email: z.union([z.string(), z.null()]).optional(),
 });
 
+// Схема для создания пользователя с валидацией пароля (запрет "123456")
+export const createUserWithPasswordSchema = insertUserSchema.extend({
+  password: z.string()
+    .min(6, "Пароль должен содержать минимум 6 символов")
+    .refine((val) => val !== "123456", {
+      message: "Пароль не может быть \"123456\". Придумайте другой пароль",
+    }),
+});
+
 export const insertMenuItemSchema = createInsertSchema(menuItems).omit({
   id: true,
   createdAt: true,
