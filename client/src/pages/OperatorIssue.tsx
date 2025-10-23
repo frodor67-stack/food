@@ -12,17 +12,11 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Search, Package, CheckCircle, Calendar, ArrowLeft, Camera, ScanLine, User } from "lucide-react";
 import { format } from "date-fns";
-import { ru } from "date-fns/locale";
+import { ru, enUS, tr as trLocale } from "date-fns/locale";
 import { Html5QrcodeScanner, Html5QrcodeScanType } from "html5-qrcode";
 import type { PickupLocation } from "@shared/schema";
 import { OperatorHeader } from "@/components/OperatorHeader";
-
-const mealTypeTranslation: Record<string, string> = {
-  breakfast: "Завтрак",
-  lunch: "Обед",
-  dinner: "Ужин",
-  night: "Ночной обед"
-};
+import { useLanguage } from '@/context/LanguageContext';
 
 interface Employee {
   fullName: string;
@@ -43,6 +37,7 @@ export default function OperatorIssue() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t, language } = useLanguage();
   const [employeeId, setEmployeeId] = useState("");
   const [employee, setEmployee] = useState<Employee | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
@@ -50,13 +45,33 @@ export default function OperatorIssue() {
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
 
-  // Если пользователь не оператор, перенаправляем
+  // Получаем локаль date-fns на основе выбранного языка
+  const getDateLocale = () => {
+    switch (language) {
+      case 'en':
+        return enUS;
+      case 'tr':
+        return trLocale;
+      default:
+        return ru;
+    }
+  };
+
+  const getMealTypeTranslation = (mealType: string): string => {
+    const translations: Record<string, string> = {
+      breakfast: t('order.breakfast'),
+      lunch: t('order.lunch'),
+      dinner: t('order.dinner'),
+      night: t('order.nightShift')
+    };
+    return translations[mealType] || mealType;
+  };
+
   if (!user || user.role !== "operator") {
     setLocation("/operator/login");
     return null;
   }
 
-  // Получаем места выдачи для организации
   const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
     queryKey: ['/api/pickup-locations', { organizationId: user.organizationId }],
     queryFn: async () => {
@@ -67,18 +82,15 @@ export default function OperatorIssue() {
     enabled: !!user.organizationId,
   });
 
-  // Устанавливаем начальное место выдачи
   useEffect(() => {
     if (user.pickupLocationId && !selectedPickupLocationId && pickupLocations.length > 0) {
       setSelectedPickupLocationId(user.pickupLocationId.toString());
     }
   }, [user.pickupLocationId, selectedPickupLocationId, pickupLocations]);
 
-  // Инициализация сканера после монтирования контейнера
   useEffect(() => {
     if (!isScanning) return;
 
-    // Очищаем предыдущий сканер если есть
     if (scannerRef.current) {
       scannerRef.current.clear();
       scannerRef.current = null;
@@ -98,12 +110,10 @@ export default function OperatorIssue() {
 
         scanner.render(
           (decodedText) => {
-            // QR-код успешно отсканирован - сначала останавливаем сканер
             scanner.clear();
             scannerRef.current = null;
             
             try {
-              // Пробуем распарсить JSON из QR-кода
               const qrData = JSON.parse(decodedText);
               if (qrData.employeeId) {
                 setEmployeeId(qrData.employeeId);
@@ -111,22 +121,20 @@ export default function OperatorIssue() {
                 setIsScanning(false);
               }
             } catch {
-              // Если не JSON, используем как табельный номер
               setEmployeeId(decodedText);
               searchMutation.mutate(decodedText);
               setIsScanning(false);
             }
           },
           (errorMessage) => {
-            // Игнорируем ошибки сканирования (они постоянные)
           }
         );
 
         scannerRef.current = scanner;
       } catch (err: any) {
         toast({
-          title: "Ошибка сканера",
-          description: err.message || "Не удалось запустить сканер",
+          title: t('operator.scannerError'),
+          description: err.message || t('operator.scannerStartFailed'),
           variant: "destructive",
         });
         setIsScanning(false);
@@ -136,7 +144,6 @@ export default function OperatorIssue() {
     initScanner();
   }, [isScanning]);
 
-  // Очистка сканера при размонтировании или отключении
   useEffect(() => {
     return () => {
       if (scannerRef.current) {
@@ -149,8 +156,8 @@ export default function OperatorIssue() {
   const startScanning = () => {
     if (!selectedPickupLocationId) {
       toast({
-        title: "Выберите место выдачи",
-        description: "Необходимо выбрать место выдачи перед сканированием",
+        title: t('operator.selectLocationFirst'),
+        description: t('operator.mustSelectLocation'),
         variant: "destructive",
       });
       return;
@@ -179,14 +186,14 @@ export default function OperatorIssue() {
       setOrders(data.orders);
       if (data.orders.length === 0) {
         toast({
-          title: "Нет заказов",
-          description: `У сотрудника ${data.employee.fullName} нет активных заказов для выдачи`,
+          title: t('operator.noOrdersTitle'),
+          description: `${t('employee.employee')} ${data.employee.fullName} ${t('operator.noActiveOrders')}`,
         });
       }
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка поиска",
+        title: t('operator.searchError'),
         description: error.message,
         variant: "destructive",
       });
@@ -201,15 +208,14 @@ export default function OperatorIssue() {
     },
     onSuccess: (data, orderId) => {
       toast({
-        title: "Заказ выдан",
-        description: `Заказ #${orderId} успешно выдан`,
+        title: t('operator.orderIssued'),
+        description: `${t('common.order')} #${orderId} ${t('operator.orderIssuedSuccess')}`,
       });
-      // Обновляем список заказов
       setOrders(orders.filter(order => order.id !== orderId));
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка выдачи",
+        title: t('operator.issueError'),
         description: error.message,
         variant: "destructive",
       });
@@ -220,8 +226,8 @@ export default function OperatorIssue() {
     e.preventDefault();
     if (!selectedPickupLocationId) {
       toast({
-        title: "Выберите место выдачи",
-        description: "Необходимо выбрать место выдачи перед поиском",
+        title: t('operator.selectLocationFirst'),
+        description: t('operator.mustSelectLocationSearch'),
         variant: "destructive",
       });
       return;
@@ -245,9 +251,8 @@ export default function OperatorIssue() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
       <OperatorHeader
-        title="Выдача заказов"
+        title={t('operator.orders')}
         subtitle={user.fullName || undefined}
         actions={
           <Button
@@ -257,24 +262,22 @@ export default function OperatorIssue() {
             data-testid="button-back"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Назад к списку
+            {t('operator.backToList')}
           </Button>
         }
       />
 
-      {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Location Selector */}
         <Card className="mb-6 border-red-200 bg-red-50">
           <CardHeader>
             <CardTitle className="text-lg font-semibold flex items-center gap-2">
               <Package className="w-5 h-5" />
-              Место выдачи
+              {t('profile.pickupLocation')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              <Label htmlFor="location">Выберите точку выдачи</Label>
+              <Label htmlFor="location">{t('operator.selectPickupPoint')}</Label>
               <Select 
                 value={selectedPickupLocationId} 
                 onValueChange={setSelectedPickupLocationId}
@@ -284,7 +287,7 @@ export default function OperatorIssue() {
                   className="h-11 bg-white"
                   data-testid="select-pickup-location"
                 >
-                  <SelectValue placeholder="Выберите место выдачи" />
+                  <SelectValue placeholder={t('order.selectPickupLocation')} />
                 </SelectTrigger>
                 <SelectContent>
                   {activePickupLocations.map((location) => (
@@ -296,27 +299,26 @@ export default function OperatorIssue() {
               </Select>
               {!selectedPickupLocationId && (
                 <p className="text-sm text-red-600 mt-1">
-                  Выберите место выдачи для начала работы
+                  {t('operator.selectLocationToStart')}
                 </p>
               )}
             </div>
           </CardContent>
         </Card>
 
-        {/* Allowed Meal Periods Indicator */}
         <Card className="mb-6 border-blue-200 bg-blue-50">
           <CardContent className="pt-6">
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm">
                 <Calendar className="w-5 h-5 text-blue-600" />
-                <span className="font-medium text-blue-900">Дата:</span>
-                <span className="text-blue-700 font-semibold">{format(new Date(), "d MMMM yyyy", { locale: ru })}</span>
+                <span className="font-medium text-blue-900">{t('operator.dateLabel')}</span>
+                <span className="text-blue-700 font-semibold">{format(new Date(), "d MMMM yyyy", { locale: getDateLocale() })}</span>
               </div>
               {user.allowedMealTypes && user.allowedMealTypes.length > 0 && (
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-blue-900">Разрешенные периоды выдачи:</span>
+                  <span className="font-medium text-blue-900">{t('operator.allowedIssuePeriods')}</span>
                   <span className="text-blue-700 font-semibold">
-                    {user.allowedMealTypes.map(type => mealTypeTranslation[type]).join(', ')}
+                    {user.allowedMealTypes.map(type => getMealTypeTranslation(type)).join(', ')}
                   </span>
                 </div>
               )}
@@ -324,12 +326,11 @@ export default function OperatorIssue() {
           </CardContent>
         </Card>
 
-        {/* QR Scanner */}
         <Card className="mb-6 border-blue-200 bg-blue-50">
           <CardHeader>
             <CardTitle className="text-lg font-semibold flex items-center gap-2">
               <ScanLine className="w-5 h-5" />
-              Сканер QR-кодов
+              {t('operator.qrScanner')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -342,7 +343,7 @@ export default function OperatorIssue() {
                   data-testid="button-start-scanner"
                 >
                   <Camera className="w-5 h-5 mr-2" />
-                  Включить сканер QR-кодов
+                  {t('operator.enableQrScanner')}
                 </Button>
               ) : (
                 <div className="space-y-3">
@@ -356,36 +357,35 @@ export default function OperatorIssue() {
                     className="w-full border-blue-600 text-blue-600 hover:bg-blue-50"
                     data-testid="button-stop-scanner"
                   >
-                    Отключить сканер
+                    {t('operator.disableScanner')}
                   </Button>
                 </div>
               )}
               <p className="text-sm text-gray-600 text-center">
-                Наведите камеру на QR-код сотрудника для автоматического поиска
+                {t('operator.qrScanInstructions')}
               </p>
             </div>
           </CardContent>
         </Card>
 
-        {/* Search Form */}
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="text-lg font-semibold flex items-center gap-2">
               <Search className="w-5 h-5" />
-              Поиск сотрудника
+              {t('operator.searchEmployee')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSearch} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="employeeId">
-                  Табельный номер сотрудника
+                  {t('operator.employeeIdNumber')}
                 </Label>
                 <div className="flex gap-2">
                   <Input
                     id="employeeId"
                     type="text"
-                    placeholder="Введите табельный номер"
+                    placeholder={t('auth.enterEmployeeId')}
                     value={employeeId}
                     onChange={(e) => setEmployeeId(e.target.value)}
                     className="flex-1 h-11"
@@ -397,18 +397,17 @@ export default function OperatorIssue() {
                     className="bg-red-600 hover:bg-red-700 text-white"
                     data-testid="button-search"
                   >
-                    {searchMutation.isPending ? "Поиск..." : "Найти"}
+                    {searchMutation.isPending ? t('operator.searching') : t('operator.find')}
                   </Button>
                 </div>
               </div>
               <p className="text-sm text-gray-500">
-                Введите табельный номер вручную или используйте сканер QR-кода
+                {t('operator.enterIdOrScanQr')}
               </p>
             </form>
           </CardContent>
         </Card>
 
-        {/* Employee Info */}
         {employee && (
           <Card className="mb-6 border-green-200 bg-green-50">
             <CardContent className="pt-6">
@@ -418,7 +417,7 @@ export default function OperatorIssue() {
                 </div>
                 <div className="flex-1">
                   <h3 className="text-lg font-semibold text-gray-900">{employee.fullName}</h3>
-                  <p className="text-sm text-gray-600">Табельный №: {employee.employeeId}</p>
+                  <p className="text-sm text-gray-600">{t('operator.employeeIdShort')} {employee.employeeId}</p>
                 </div>
                 <Button
                   onClick={handleReset}
@@ -426,20 +425,19 @@ export default function OperatorIssue() {
                   size="sm"
                   data-testid="button-reset"
                 >
-                  Новый поиск
+                  {t('operator.newSearch')}
                 </Button>
               </div>
             </CardContent>
           </Card>
         )}
 
-        {/* Orders List */}
         {orders.length > 0 && (
           <Card>
             <CardHeader>
               <CardTitle className="text-lg font-semibold flex items-center gap-2">
                 <Package className="w-5 h-5" />
-                Заказы к выдаче ({orders.length})
+                {t('operator.ordersToIssue')} ({orders.length})
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -453,15 +451,15 @@ export default function OperatorIssue() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-semibold text-gray-900">
-                          Заказ #{order.id}
+                          {t('common.order')} #{order.id}
                         </span>
                         <Badge className="bg-blue-100 text-blue-800">
-                          {mealTypeTranslation[order.mealType] || order.mealType}
+                          {getMealTypeTranslation(order.mealType)}
                         </Badge>
                       </div>
                       <div className="flex items-center gap-1 text-sm text-gray-600">
                         <Calendar className="w-4 h-4" />
-                        {format(new Date(order.date), "d MMMM yyyy", { locale: ru })}
+                        {format(new Date(order.date), "d MMMM yyyy", { locale: getDateLocale() })}
                       </div>
                     </div>
                     <Button
@@ -471,7 +469,7 @@ export default function OperatorIssue() {
                       data-testid={`button-issue-${order.id}`}
                     >
                       <CheckCircle className="w-4 h-4 mr-2" />
-                      Выдать
+                      {t('operator.issue')}
                     </Button>
                   </div>
                 ))}
@@ -480,16 +478,15 @@ export default function OperatorIssue() {
           </Card>
         )}
 
-        {/* Empty State */}
         {employee && orders.length === 0 && (
           <Card>
             <CardContent className="pt-12 pb-12 text-center">
               <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
               <p className="text-gray-500 text-lg">
-                У этого сотрудника нет активных заказов для выдачи
+                {t('operator.noActiveOrders')}
               </p>
               <p className="text-gray-400 text-sm mt-2">
-                Попробуйте найти другого сотрудника
+                {t('operator.tryAnotherEmployee')}
               </p>
             </CardContent>
           </Card>

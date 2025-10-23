@@ -10,7 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Package, Calendar } from "lucide-react";
 import { format } from "date-fns";
-import { ru } from "date-fns/locale";
+import { ru, enUS, tr as trLocale } from "date-fns/locale";
 import type { PickupLocation } from "@shared/schema";
 import { OperatorHeader } from "@/components/OperatorHeader";
 import { useLanguage } from '@/context/LanguageContext';
@@ -24,8 +24,20 @@ export default function OperatorOrders() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   
+  // Получаем локаль date-fns на основе выбранного языка
+  const getDateLocale = () => {
+    switch (language) {
+      case 'en':
+        return enUS;
+      case 'tr':
+        return trLocale;
+      default:
+        return ru;
+    }
+  };
+
   function getCurrentMealTypeInfo(): { type: string; label: string; timeRange: string } {
     const now = new Date();
     const hours = now.getHours();
@@ -128,7 +140,7 @@ export default function OperatorOrders() {
                   <span className="font-medium text-blue-900">{t('operator.currentPeriod')}:</span>
                   <span className="text-blue-700">{currentMealInfo.label}</span>
                   <span className="text-blue-600">({currentMealInfo.timeRange})</span>
-                  <span className="text-blue-600 ml-2">• {format(new Date(), "d MMMM yyyy", { locale: ru })}</span>
+                  <span className="text-blue-600 ml-2">• {format(new Date(), "d MMMM yyyy", { locale: getDateLocale() })}</span>
                 </div>
               </div>
             </div>

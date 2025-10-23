@@ -7,7 +7,7 @@ import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { ru } from "date-fns/locale";
+import { ru, enUS, tr as trLocale } from "date-fns/locale";
 import { getInitials } from "@/lib/utils";
 import type { OrderWithLocation, PickupLocation } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -30,10 +30,22 @@ const statusColors: Record<string, string> = {
 export const MyOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [editingOrderId, setEditingOrderId] = useState<number | null>(null);
   const [newPickupLocationId, setNewPickupLocationId] = useState<number | null>(null);
   
+  // Получаем локаль date-fns на основе выбранного языка
+  const getDateLocale = () => {
+    switch (language) {
+      case 'en':
+        return enUS;
+      case 'tr':
+        return trLocale;
+      default:
+        return ru;
+    }
+  };
+
   const { data: orders = [], isLoading } = useQuery<OrderWithLocation[]>({
     queryKey: [`/api/orders/${user?.id}`],
     enabled: !!user?.id,
@@ -144,7 +156,7 @@ export const MyOrders = (): JSX.Element => {
 
             <div className="flex items-center space-x-2 sm:space-x-3">
               <LanguageSwitcher />
-              <Link href="/user/profile" aria-label="Открыть профиль">
+              <Link href="/user/profile" aria-label={t('aria.openProfile')}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600 hover:bg-gray-400 cursor-pointer transition-colors">
                   {getInitials(user?.fullName)}
                 </div>
@@ -247,7 +259,7 @@ export const MyOrders = (): JSX.Element => {
                         )}
                       </div>
                       <div className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
-                        {format(new Date(order.date), 'dd.MM.yyyy', { locale: ru })}
+                        {format(new Date(order.date), 'dd.MM.yyyy', { locale: getDateLocale() })}
                       </div>
                       <div>
                         <Badge className={`${statusColors[order.status] || 'bg-gray-100 text-gray-700'} border-0 font-medium [font-family:'Inter',sans-serif]`}>
@@ -315,7 +327,7 @@ export const MyOrders = (): JSX.Element => {
                         <div>
                           <span className="text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.date')}</span>
                           <span className="ml-1 text-gray-900 [font-family:'Inter',sans-serif]">
-                            {format(new Date(order.date), 'dd.MM.yyyy', { locale: ru })}
+                            {format(new Date(order.date), 'dd.MM.yyyy', { locale: getDateLocale() })}
                           </span>
                         </div>
                       </div>

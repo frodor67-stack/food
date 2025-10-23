@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import type { PickupLocation } from "@shared/schema";
 import { format, addDays } from "date-fns";
-import { ru } from "date-fns/locale";
+import { ru, enUS, tr as trLocale } from "date-fns/locale";
 import { cn, getInitials } from "@/lib/utils";
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -44,10 +44,22 @@ export const CreateOrder = (): JSX.Element => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { user, logout } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [selectedMealTypes, setSelectedMealTypes] = React.useState<string[]>([]);
   const [selectedPickupLocationId, setSelectedPickupLocationId] = React.useState<string>("");
   const [selectedDates, setSelectedDates] = React.useState<string[]>([]);
+
+  // Получаем локаль date-fns на основе выбранного языка
+  const getDateLocale = () => {
+    switch (language) {
+      case 'en':
+        return enUS;
+      case 'tr':
+        return trLocale;
+      default:
+        return ru;
+    }
+  };
 
   // Получаем все места выдачи
   const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
@@ -68,18 +80,19 @@ export const CreateOrder = (): JSX.Element => {
   const next7Days = React.useMemo(() => {
     const days = [];
     const today = new Date();
+    const dateLocale = getDateLocale();
     for (let i = 0; i < 7; i++) {
       const date = addDays(today, i);
       days.push({
         date: format(date, 'yyyy-MM-dd'),
-        display: format(date, 'dd MMMM (EEEE)', { locale: ru }),
-        short: format(date, 'dd.MM', { locale: ru }),
+        display: format(date, 'dd MMMM (EEEE)', { locale: dateLocale }),
+        short: format(date, 'dd.MM', { locale: dateLocale }),
         isToday: i === 0,
         isDisabled: i === 0 && !canOrderToday
       });
     }
     return days;
-  }, [canOrderToday]);
+  }, [canOrderToday, language]);
 
   const canSubmit = selectedMealTypes.length > 0 && selectedPickupLocationId && selectedDates.length > 0;
 
@@ -97,7 +110,7 @@ export const CreateOrder = (): JSX.Element => {
       queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
       toast({
         title: t('order.ordersCreated'),
-        description: `${t('order.ordersCreatedCount')} ${data.length} ${data.length === 1 ? 'заказ' : data.length < 5 ? 'заказа' : 'заказов'}`,
+        description: `${t('order.ordersCreatedCount')}: ${data.length}`,
       });
       setLocation("/my-orders");
     },
@@ -114,6 +127,7 @@ export const CreateOrder = (): JSX.Element => {
     if (canSubmit) {
       // Создаем массив заказов для каждой комбинации типа и даты
       const orders = [];
+      const dateLocale = getDateLocale();
       for (const mealType of selectedMealTypes) {
         for (const date of selectedDates) {
           const mealName = t(`order.${mealType}` as any);
@@ -122,7 +136,7 @@ export const CreateOrder = (): JSX.Element => {
             mealType: mealType,
             pickupLocationId: parseInt(selectedPickupLocationId),
             date: date,
-            notes: `${t('common.order')} ${mealName} на ${format(new Date(date), 'dd.MM.yyyy', { locale: ru })}`
+            notes: `${mealName} - ${format(new Date(date), 'dd.MM.yyyy', { locale: dateLocale })}`
           });
         }
       }
@@ -167,7 +181,7 @@ export const CreateOrder = (): JSX.Element => {
 
             <div className="flex items-center space-x-2 sm:space-x-3">
               <LanguageSwitcher />
-              <Link href="/user/profile" aria-label="Открыть профиль">
+              <Link href="/user/profile" aria-label={t('aria.openProfile')}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600 hover:bg-gray-400 cursor-pointer transition-colors">
                   {getInitials(user?.fullName)}
                 </div>
@@ -389,7 +403,7 @@ export const CreateOrder = (): JSX.Element => {
                     {selectedDates.length > 0 ? (
                       selectedDates.map(date => (
                         <div key={date} className="text-gray-900">
-                          • {format(new Date(date), 'dd.MM.yyyy (EEEE)', { locale: ru })}
+                          • {format(new Date(date), 'dd.MM.yyyy (EEEE)', { locale: getDateLocale() })}
                         </div>
                       ))
                     ) : (

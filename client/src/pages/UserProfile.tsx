@@ -102,7 +102,7 @@ export const UserProfile = () => {
 
             <div className="flex items-center space-x-2 sm:space-x-3">
               <LanguageSwitcher />
-              <Link href="/user/profile" aria-label="Профиль">
+              <Link href="/user/profile" aria-label={t('aria.profile')}>
                 <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-400 rounded-full flex items-center justify-center text-xs font-medium text-white cursor-pointer">
                   {getInitials(user?.fullName)}
                 </div>
