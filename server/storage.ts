@@ -70,6 +70,7 @@ export interface IStorage {
   getOrderById(orderId: number): Promise<Order | undefined>;
   getOrdersByPickupLocation(pickupLocationId: number, status?: string, date?: string, mealType?: string): Promise<Order[]>;
   getEmployeeOrdersForPickup(userId: number, pickupLocationId: number): Promise<Order[]>;
+  checkDuplicateOrder(userId: number, date: string, mealType: string): Promise<Order | undefined>;
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(orderId: number, status: string): Promise<Order>;
   addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
@@ -274,6 +275,22 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(orders.createdAt)) as OrderWithLocation[];
     
     return results;
+  }
+
+  async checkDuplicateOrder(userId: number, date: string, mealType: string): Promise<Order | undefined> {
+    const [existingOrder] = await db
+      .select()
+      .from(orders)
+      .where(
+        and(
+          eq(orders.userId, userId),
+          eq(orders.date, date),
+          eq(orders.mealType, mealType)
+        )
+      )
+      .limit(1);
+    
+    return existingOrder;
   }
 
   async createOrder(order: InsertOrder): Promise<Order> {

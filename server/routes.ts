@@ -959,6 +959,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Проверяем на наличие дубликата заказа
+      const existingOrder = await storage.checkDuplicateOrder(userId, date, mealType);
+      if (existingOrder) {
+        return res.status(400).json({ 
+          message: "Вы уже создали заказ на этот день и тип питания. Дублирование заказов не допускается." 
+        });
+      }
+
       const order = await storage.createOrder({
         userId,
         mealType,
