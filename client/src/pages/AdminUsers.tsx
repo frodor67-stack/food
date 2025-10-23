@@ -54,6 +54,7 @@ export const AdminUsers = (): JSX.Element => {
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [isBulkUploadModalOpen, setIsBulkUploadModalOpen] = React.useState(false);
   const [uploadResults, setUploadResults] = React.useState<any>(null);
+  const [currentUserPage, setCurrentUserPage] = React.useState(1);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   const { data: users = [], isLoading } = useQuery<User[]>({
@@ -265,6 +266,18 @@ export const AdminUsers = (): JSX.Element => {
     
     return matchesSearch && matchesStatus;
   });
+
+  // Pagination for users
+  const USERS_PER_PAGE = 25;
+  const totalUserPages = Math.ceil(filteredUsers.length / USERS_PER_PAGE);
+  const startUserIndex = (currentUserPage - 1) * USERS_PER_PAGE;
+  const endUserIndex = startUserIndex + USERS_PER_PAGE;
+  const paginatedUsers = filteredUsers.slice(startUserIndex, endUserIndex);
+
+  // Reset to page 1 when search/filter changes
+  React.useEffect(() => {
+    setCurrentUserPage(1);
+  }, [searchTerm, statusFilter]);
 
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
@@ -645,14 +658,14 @@ export const AdminUsers = (): JSX.Element => {
                           Загрузка пользователей...
                         </td>
                       </tr>
-                    ) : filteredUsers.length === 0 ? (
+                    ) : paginatedUsers.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="py-8 text-center text-gray-500">
                           Пользователи не найдены
                         </td>
                       </tr>
                     ) : (
-                      filteredUsers.map((user) => {
+                      paginatedUsers.map((user) => {
                         const org = (organizations as Organization[]).find(o => o.id === user.organizationId);
                         return (
                           <tr key={user.id} className="border-b border-gray-100">
@@ -714,12 +727,12 @@ export const AdminUsers = (): JSX.Element => {
                   <div className="py-8 text-center text-sm text-gray-500">
                     Загрузка пользователей...
                   </div>
-                ) : filteredUsers.length === 0 ? (
+                ) : paginatedUsers.length === 0 ? (
                   <div className="py-8 text-center text-sm text-gray-500">
                     Пользователи не найдены
                   </div>
                 ) : (
-                  filteredUsers.map((user) => {
+                  paginatedUsers.map((user) => {
                     const org = (organizations as Organization[]).find(o => o.id === user.organizationId);
                     return (
                       <div key={user.id} className="p-4 bg-gray-50 rounded-lg space-y-3">
@@ -770,6 +783,62 @@ export const AdminUsers = (): JSX.Element => {
                   })
                 )}
               </div>
+
+              {/* Pagination */}
+              {totalUserPages > 1 && (
+                <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4">
+                  <div className="text-sm text-gray-600">
+                    Показано {startUserIndex + 1}-{Math.min(endUserIndex, filteredUsers.length)} из {filteredUsers.length} пользователей
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentUserPage(prev => Math.max(1, prev - 1))}
+                      disabled={currentUserPage === 1}
+                      className="text-xs"
+                    >
+                      Назад
+                    </Button>
+                    <div className="flex items-center space-x-1">
+                      {Array.from({ length: totalUserPages }, (_, i) => i + 1).map(page => {
+                        if (
+                          page === 1 ||
+                          page === totalUserPages ||
+                          (page >= currentUserPage - 1 && page <= currentUserPage + 1)
+                        ) {
+                          return (
+                            <Button
+                              key={page}
+                              variant={page === currentUserPage ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => setCurrentUserPage(page)}
+                              className={`text-xs w-8 h-8 p-0 ${page === currentUserPage ? 'bg-red-600 hover:bg-red-700 text-white' : ''}`}
+                            >
+                              {page}
+                            </Button>
+                          );
+                        } else if (
+                          page === currentUserPage - 2 ||
+                          page === currentUserPage + 2
+                        ) {
+                          return <span key={page} className="text-gray-400">...</span>;
+                        }
+                        return null;
+                      })}
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentUserPage(prev => Math.min(totalUserPages, prev + 1))}
+                      disabled={currentUserPage === totalUserPages}
+                      className="text-xs"
+                    >
+                      Вперед
+                    </Button>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </main>
