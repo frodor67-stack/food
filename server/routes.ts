@@ -187,10 +187,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.getUserByUsername(employeeId);
 
       if (!user) {
+        console.log(`[CHECK-USER] Пользователь с employeeId ${employeeId} не найден`);
         return res.json({ exists: false, needsPasswordSetup: false });
       }
 
       const needsPasswordSetup = user.password === "123456";
+      
+      console.log(`[CHECK-USER] employeeId=${employeeId}, пароль=${user.password}, needsPasswordSetup=${needsPasswordSetup}`);
       
       res.json({ 
         exists: true, 
@@ -258,6 +261,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { employeeId, newPassword } = req.body;
       
+      console.log(`[SET-PASSWORD] Запрос на установку пароля для employeeId: ${employeeId}`);
+      
       if (!employeeId || !newPassword) {
         return res.status(400).json({ message: "Требуется табельный номер и новый пароль" });
       }
@@ -268,11 +273,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const user = await storage.getUserByEmployeeId(employeeId);
       if (!user) {
+        console.log(`[SET-PASSWORD] Пользователь с employeeId ${employeeId} не найден`);
         return res.status(404).json({ message: "Пользователь не найден" });
       }
 
+      console.log(`[SET-PASSWORD] Найден пользователь: id=${user.id}, username=${user.username}, текущий пароль=${user.password}`);
+
       // Обновляем пароль
       let updatedUser = await storage.updateUser(user.id, { password: newPassword });
+      
+      console.log(`[SET-PASSWORD] Пароль обновлен: новый пароль=${updatedUser.password}`);
+
+      // Проверяем что пароль действительно изменился
+      const verifyUser = await storage.getUser(user.id);
+      console.log(`[SET-PASSWORD] Проверка после обновления: пароль в БД=${verifyUser?.password}`);
+      
+      if (verifyUser && verifyUser.password !== newPassword) {
+        console.error(`[SET-PASSWORD] ОШИБКА: Пароль не сохранился! Ожидали: ${newPassword}, в БД: ${verifyUser.password}`);
+        return res.status(500).json({ message: "Ошибка сохранения пароля" });
+      }
 
       // Генерируем QR код, если его нет
       if (!updatedUser.qrCode && updatedUser.fullName && updatedUser.employeeId && updatedUser.organizationId) {
@@ -287,6 +306,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      console.log(`[SET-PASSWORD] Пароль успешно установлен для пользователя ${updatedUser.username}`);
+
       res.json({ 
         message: "Пароль установлен успешно",
         user: { 
@@ -300,6 +321,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       });
     } catch (error) {
+      console.error("[SET-PASSWORD] Ошибка:", error);
       res.status(500).json({ message: "Внутренняя ошибка сервера" });
     }
   });
@@ -377,6 +399,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userRole = req.headers['x-user-role'];
       const { currentPassword, newPassword } = req.body;
       
+      console.log(`[CHANGE-PASSWORD-USER] Запрос на смену пароля от userId: ${userId}`);
+      
       if (!userId || userRole !== 'user') {
         return res.status(403).json({ message: "Доступ запрещен. Требуется роль пользователя" });
       }
@@ -391,21 +415,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const user = await storage.getUser(parseInt(userId as string));
       if (!user) {
+        console.log(`[CHANGE-PASSWORD-USER] Пользователь ${userId} не найден`);
         return res.status(404).json({ message: "Пользователь не найден" });
       }
 
+      console.log(`[CHANGE-PASSWORD-USER] Текущий пароль пользователя ${user.username}: ${user.password}`);
+
       if (user.password !== currentPassword) {
+        console.log(`[CHANGE-PASSWORD-USER] Неверный текущий пароль для ${user.username}`);
         return res.status(401).json({ message: "Неверный текущий пароль" });
       }
 
       await storage.updateUser(user.id, { password: newPassword });
+      
+      // Проверяем что пароль изменился
+      const verifyUser = await storage.getUser(user.id);
+      console.log(`[CHANGE-PASSWORD-USER] Пароль изменен для ${user.username}. Новый пароль в БД: ${verifyUser?.password}`);
 
       res.json({ 
         success: true,
         message: "Пароль успешно изменен" 
       });
     } catch (error) {
-      console.error("Change user password error:", error);
+      console.error("[CHANGE-PASSWORD-USER] Ошибка:", error);
       res.status(500).json({ message: "Внутренняя ошибка сервера" });
     }
   });

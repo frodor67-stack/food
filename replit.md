@@ -58,3 +58,32 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 -   **WebSocket**: `ws` library.
 -   **Build Tool**: Vite.
 -   **Replit Integration**: Cartographer plugin.
+
+## Debugging & Troubleshooting
+
+### Password Change Issues (Production)
+If users report that they are constantly prompted to change their password even after setting a new one, follow these steps:
+
+**Diagnostic Logging Added (October 2025)**:
+- `/api/set-password` - Logs password changes with before/after verification
+- `/api/check-user-exists` - Logs password checks and needsPasswordSetup flag
+- `/api/user/change-password` - Logs user password change operations
+- `storage.updateUser` - Logs database update operations
+
+**How to Diagnose**:
+1. Check production logs for `[SET-PASSWORD]`, `[CHECK-USER]`, `[CHANGE-PASSWORD-USER]`, and `[STORAGE]` prefixes
+2. Look for any mismatch between expected and actual passwords in the logs
+3. Verify that `updateUser` returns the new password correctly
+4. Check if database transactions are committing properly
+
+**Common Issues**:
+- Database connection pooling causing stale reads
+- Transaction isolation level issues
+- Database replication lag (if using read replicas)
+- Caching at database or application level
+
+**Password Change Logic**:
+- Default password is "123456" for all new employees
+- `needsPasswordSetup = user.password === "123456"` determines if password change is required
+- After setting/changing password, it should no longer equal "123456"
+- If password remains "123456" after update, there's a persistence issue
