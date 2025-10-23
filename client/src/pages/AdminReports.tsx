@@ -474,7 +474,7 @@ export const AdminReports = (): JSX.Element => {
             <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
           </div>
           
-          <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2 pb-24">
+          <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
             {menuItems.map((item) => {
               const isActive = currentPage === item.id;
               const Icon = item.icon;
@@ -495,6 +495,27 @@ export const AdminReports = (): JSX.Element => {
               );
             })}
           </nav>
+          
+          {/* User actions at bottom of sidebar */}
+          <div className="p-3 lg:p-4 border-t border-gray-200 space-y-2">
+            <Link
+              href="/admin/change-password"
+              className="flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+              data-testid="button-change-password"
+            >
+              <Lock className="w-4 h-4 lg:w-5 lg:h-5" />
+              <span>Изменить пароль</span>
+            </Link>
+            <Button
+              onClick={logout}
+              variant="ghost"
+              className="w-full justify-start space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4 lg:w-5 lg:h-5" />
+              <span>Выйти</span>
+            </Button>
+          </div>
         </div>
       )}
 
@@ -1035,27 +1056,6 @@ export const AdminReports = (): JSX.Element => {
             </CardContent>
           </Card>
         </main>
-
-        {/* Fixed Footer - Left Bottom Corner */}
-        <div className="fixed bottom-4 left-4 z-50 flex flex-col gap-2">
-          {user?.role === 'admin' && (
-            <Link
-              href="/admin/change-password"
-              className="flex items-center space-x-2 px-4 py-2 bg-white rounded-lg shadow-lg border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              <Lock className="w-4 h-4" />
-              <span>Изменить пароль</span>
-            </Link>
-          )}
-          <Button
-            onClick={logout}
-            className="flex items-center justify-center space-x-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg shadow-lg"
-            data-testid="button-logout"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Выйти</span>
-          </Button>
-        </div>
       </div>
     </div>
   );

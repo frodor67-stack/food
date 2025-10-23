@@ -2,14 +2,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { ArrowLeft, Lock, LogOut } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Lock, LogOut } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 const changePasswordSchema = z.object({
@@ -29,9 +29,9 @@ const changePasswordSchema = z.object({
 type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
 
 export const AdminChangePassword = () => {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
   const form = useForm<ChangePasswordForm>({
     resolver: zodResolver(changePasswordSchema),
@@ -71,138 +71,213 @@ export const AdminChangePassword = () => {
     changePasswordMutation.mutate(data);
   };
 
+  const currentPage = location.includes('/admin/users') ? 'users' :
+                     location.includes('/admin/organizations') ? 'organizations' :
+                     location.includes('/admin/reports') ? 'reports' :
+                     location.includes('/admin/change-password') ? 'change-password' : 'orders';
+
+  const menuItems = [
+    { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
+    { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
+    { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
+    { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <div className="flex-1 max-w-2xl mx-auto p-4 sm:p-6 w-full pb-32">
-        <Button
-          variant="ghost"
-          onClick={() => setLocation("/admin/orders")}
-          className="mb-4"
-          data-testid="button-back"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Назад
-        </Button>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Lock className="h-5 w-5" />
-              Изменить пароль администратора
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form id="change-password-form" onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Логин администратора</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          placeholder="admin"
-                          data-testid="input-username"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="currentPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Текущий пароль</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="password"
-                          placeholder="Введите текущий пароль"
-                          data-testid="input-current-password"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="newPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Новый пароль</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="password"
-                          placeholder="Минимум 6 символов"
-                          data-testid="input-new-password"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Подтвердите новый пароль</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="password"
-                          placeholder="Повторите новый пароль"
-                          data-testid="input-confirm-password"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </form>
-            </Form>
-
-            <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-              <p className="text-sm text-yellow-800">
-                <strong>⚠️ Важно:</strong> После изменения пароля вам нужно будет войти заново с новым паролем.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Fixed Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg">
-        <div className="max-w-2xl mx-auto flex gap-3">
-          <Button
-            type="submit"
-            form="change-password-form"
-            className="flex-1 bg-red-600 hover:bg-red-700 text-white"
-            disabled={changePasswordMutation.isPending}
+    <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
+      {/* Sidebar - Desktop */}
+      <div className="hidden md:flex md:w-64 bg-white border-r border-gray-200 flex-col">
+        <div className="p-4 lg:p-6">
+          <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
+        </div>
+        
+        <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
+          {menuItems.map((item) => {
+            const isActive = currentPage === item.id;
+            const Icon = item.icon;
+            
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
+                  isActive 
+                    ? 'bg-red-600 text-white' 
+                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                }`}
+              >
+                <Icon className="w-4 h-4 lg:w-5 lg:h-5" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        
+        {/* User actions at bottom of sidebar */}
+        <div className="p-3 lg:p-4 border-t border-gray-200 space-y-2">
+          <Link
+            href="/admin/change-password"
+            className="flex items-center space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 rounded-lg text-xs lg:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
             data-testid="button-change-password"
           >
-            <Lock className="h-4 w-4 mr-2" />
-            {changePasswordMutation.isPending ? "Изменение..." : "Изменить пароль"}
-          </Button>
+            <Lock className="w-4 h-4 lg:w-5 lg:h-5" />
+            <span>Изменить пароль</span>
+          </Link>
           <Button
-            variant="outline"
             onClick={logout}
-            className="flex-1"
+            variant="ghost"
+            className="w-full justify-start space-x-2 lg:space-x-3 px-2 lg:px-3 py-2 text-xs lg:text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900"
             data-testid="button-logout"
           >
-            <LogOut className="h-4 w-4 mr-2" />
+            <LogOut className="w-4 h-4 lg:w-5 lg:h-5" />
+            <span>Выйти</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation */}
+      <div className="md:hidden bg-white border-b border-gray-200">
+        <div className="flex items-center justify-between p-4">
+          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+          <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
+            <LogOut className="w-4 h-4 mr-1" />
             Выйти
           </Button>
         </div>
+        <nav className="flex overflow-x-auto pb-2 px-4 space-x-2">
+          {menuItems.map((item) => {
+            const isActive = currentPage === item.id;
+            const Icon = item.icon;
+            
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+                  isActive 
+                    ? 'bg-red-600 text-white' 
+                    : 'text-gray-600 bg-gray-100'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <div className="max-w-2xl mx-auto">
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Lock className="h-5 w-5" />
+                  Изменить пароль администратора
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="username"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Логин администратора</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              placeholder="admin"
+                              data-testid="input-username"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="currentPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Текущий пароль</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              type="password"
+                              placeholder="Введите текущий пароль"
+                              data-testid="input-current-password"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="newPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Новый пароль</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              type="password"
+                              placeholder="Минимум 6 символов"
+                              data-testid="input-new-password"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="confirmPassword"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Подтвердите новый пароль</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              type="password"
+                              placeholder="Повторите новый пароль"
+                              data-testid="input-confirm-password"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <p className="text-sm text-yellow-800">
+                        <strong>⚠️ Важно:</strong> После изменения пароля вам нужно будет войти заново с новым паролем.
+                      </p>
+                    </div>
+
+                    <Button
+                      type="submit"
+                      className="w-full bg-red-600 hover:bg-red-700 text-white"
+                      disabled={changePasswordMutation.isPending}
+                      data-testid="button-submit-change-password"
+                    >
+                      <Lock className="h-4 w-4 mr-2" />
+                      {changePasswordMutation.isPending ? "Изменение..." : "Изменить пароль"}
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+          </div>
+        </main>
       </div>
     </div>
   );
