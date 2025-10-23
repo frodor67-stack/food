@@ -113,6 +113,54 @@ export const AdminReports = (): JSX.Element => {
     return allPickupLocations.filter(loc => loc.active);
   }, [allPickupLocations]);
 
+  // Определяем типы заказов до использования в useMemo
+  const mealTypeOptions = [
+    { value: 'breakfast', label: 'Завтрак' },
+    { value: 'lunch', label: 'Обед' },
+    { value: 'dinner', label: 'Ужин' },
+    { value: 'night', label: 'Ночной обед' },
+  ];
+
+  // Фильтруем доступные опции на основе ограничений supplier
+  const availableOrganizations = useMemo(() => {
+    if (user?.role !== 'supplier') {
+      return organizations;
+    }
+    // Для supplier показываем только разрешенные организации
+    if (user.allowedOrganizationIds && user.allowedOrganizationIds.length > 0) {
+      return (organizations as Organization[]).filter(org => 
+        user.allowedOrganizationIds!.includes(org.id)
+      );
+    }
+    return organizations;
+  }, [user, organizations]);
+
+  const availableLocations = useMemo(() => {
+    if (user?.role !== 'supplier') {
+      return availablePickupLocations;
+    }
+    // Для supplier показываем только разрешенные места выдачи
+    if (user.allowedPickupLocationIds && user.allowedPickupLocationIds.length > 0) {
+      return availablePickupLocations.filter(loc => 
+        user.allowedPickupLocationIds!.includes(loc.id)
+      );
+    }
+    return availablePickupLocations;
+  }, [user, availablePickupLocations]);
+
+  const availableMealTypes = useMemo(() => {
+    if (user?.role !== 'supplier') {
+      return mealTypeOptions;
+    }
+    // Для supplier показываем только разрешенные типы заказов
+    if (user.allowedMealTypes && user.allowedMealTypes.length > 0) {
+      return mealTypeOptions.filter(mt => 
+        user.allowedMealTypes!.includes(mt.value)
+      );
+    }
+    return mealTypeOptions;
+  }, [user]);
+
   const handleOrganizationToggle = (orgId: number) => {
     const newSelection = selectedOrganizations.includes(orgId)
       ? selectedOrganizations.filter(id => id !== orgId)
@@ -140,19 +188,12 @@ export const AdminReports = (): JSX.Element => {
     form.setValue('mealTypes', newSelection);
   };
 
-  const mealTypeOptions = [
-    { value: 'breakfast', label: 'Завтрак' },
-    { value: 'lunch', label: 'Обед' },
-    { value: 'dinner', label: 'Ужин' },
-    { value: 'night', label: 'Ночной обед' },
-  ];
-
   const getSelectedOrganizationNames = () => {
     if (selectedOrganizations.length === 0) return 'Все организации';
-    if (selectedOrganizations.length === (organizations as Organization[]).length) return 'Все организации';
+    if (selectedOrganizations.length === (availableOrganizations as Organization[]).length) return 'Все организации';
     
     const names = selectedOrganizations
-      .map(id => (organizations as Organization[]).find(org => org.id === id)?.name)
+      .map(id => (availableOrganizations as Organization[]).find(org => org.id === id)?.name)
       .filter(Boolean);
     
     if (names.length > 2) {
@@ -163,10 +204,10 @@ export const AdminReports = (): JSX.Element => {
 
   const getSelectedLocationNames = () => {
     if (selectedPickupLocationIds.length === 0) return 'Все места выдачи';
-    if (selectedPickupLocationIds.length === availablePickupLocations.length) return 'Все места выдачи';
+    if (selectedPickupLocationIds.length === availableLocations.length) return 'Все места выдачи';
     
     const names = selectedPickupLocationIds
-      .map(id => allPickupLocations.find(loc => loc.id === id)?.name)
+      .map(id => availableLocations.find(loc => loc.id === id)?.name)
       .filter(Boolean);
     
     if (names.length > 2) {
@@ -177,10 +218,10 @@ export const AdminReports = (): JSX.Element => {
 
   const getSelectedMealTypeNames = () => {
     if (selectedMealTypes.length === 0) return 'Все типы заказов';
-    if (selectedMealTypes.length === mealTypeOptions.length) return 'Все типы заказов';
+    if (selectedMealTypes.length === availableMealTypes.length) return 'Все типы заказов';
     
     const names = selectedMealTypes.map(value => {
-      const option = mealTypeOptions.find(opt => opt.value === value);
+      const option = availableMealTypes.find(opt => opt.value === value);
       return option?.label;
     }).filter(Boolean);
     
@@ -578,7 +619,7 @@ export const AdminReports = (): JSX.Element => {
                           )}
                         </div>
                         <div className="max-h-[300px] overflow-y-auto space-y-2">
-                          {(organizations as Organization[]).map((org) => (
+                          {(availableOrganizations as Organization[]).map((org) => (
                             <div
                               key={org.id}
                               className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
@@ -604,7 +645,7 @@ export const AdminReports = (): JSX.Element => {
                   {selectedOrganizations.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {selectedOrganizations.map(orgId => {
-                        const org = (organizations as Organization[]).find(o => o.id === orgId);
+                        const org = (availableOrganizations as Organization[]).find(o => o.id === orgId);
                         return org ? (
                           <div
                             key={orgId}
@@ -636,7 +677,6 @@ export const AdminReports = (): JSX.Element => {
                       <Button
                         variant="outline"
                         className="w-full justify-between text-left font-normal"
-                        disabled={selectedOrganizations.length === 0}
                         data-testid="button-select-locations"
                       >
                         <span className="truncate">{getSelectedLocationNames()}</span>
@@ -662,13 +702,13 @@ export const AdminReports = (): JSX.Element => {
                             </Button>
                           )}
                         </div>
-                        {availablePickupLocations.length === 0 ? (
+                        {availableLocations.length === 0 ? (
                           <p className="text-sm text-gray-500 text-center py-4">
-                            Сначала выберите организации
+                            Нет доступных мест выдачи
                           </p>
                         ) : (
                           <div className="max-h-[300px] overflow-y-auto space-y-2">
-                            {availablePickupLocations.map((loc) => (
+                            {availableLocations.map((loc) => (
                               <div
                                 key={loc.id}
                                 className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
@@ -695,7 +735,7 @@ export const AdminReports = (): JSX.Element => {
                   {selectedPickupLocationIds.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {selectedPickupLocationIds.map(locId => {
-                        const loc = allPickupLocations.find(l => l.id === locId);
+                        const loc = availableLocations.find(l => l.id === locId);
                         if (!loc) return null;
                         return (
                           <div
@@ -754,7 +794,7 @@ export const AdminReports = (): JSX.Element => {
                           )}
                         </div>
                         <div className="max-h-[300px] overflow-y-auto space-y-2">
-                          {mealTypeOptions.map((option) => (
+                          {availableMealTypes.map((option) => (
                             <div
                               key={option.value}
                               className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
@@ -780,7 +820,7 @@ export const AdminReports = (): JSX.Element => {
                   {selectedMealTypes.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {selectedMealTypes.map(mealType => {
-                        const option = mealTypeOptions.find(opt => opt.value === mealType);
+                        const option = availableMealTypes.find(opt => opt.value === mealType);
                         return option ? (
                           <div
                             key={mealType}

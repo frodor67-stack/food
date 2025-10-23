@@ -1591,10 +1591,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Формирование отчета
   app.post('/api/admin/reports/generate', async (req, res) => {
     try {
-      const { startDate, endDate, organizationIds, locationIds, mealTypes, reportType } = req.body;
+      let { startDate, endDate, organizationIds, locationIds, mealTypes, reportType } = req.body;
 
       if (!startDate || !endDate) {
         return res.status(400).json({ message: "Укажите период для отчета" });
+      }
+
+      // Получаем текущего пользователя для проверки ограничений supplier
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || (userRole !== 'admin' && userRole !== 'supplier')) {
+        return res.status(403).json({ message: "Доступ запрещен" });
+      }
+
+      // Если это supplier, применяем его ограничения
+      if (userRole === 'supplier') {
+        const currentUser = await storage.getUser(parseInt(userId as string));
+        if (!currentUser || currentUser.role !== 'supplier') {
+          return res.status(403).json({ message: "Доступ запрещен" });
+        }
+
+        // Применяем ограничения supplier - ВСЕГДА используем их ограничения как основу
+        // Если supplier задал фильтры, пересекаем их с ограничениями, иначе используем все разрешенные
+        if (currentUser.allowedMealTypes && currentUser.allowedMealTypes.length > 0) {
+          if (mealTypes && mealTypes.length > 0) {
+            // Пересечение: только то, что разрешено И выбрано supplier
+            mealTypes = mealTypes.filter((mt: string) => currentUser.allowedMealTypes!.includes(mt));
+          } else {
+            // Не выбрано ничего - используем все разрешенные
+            mealTypes = currentUser.allowedMealTypes;
+          }
+        } else {
+          // У supplier нет ограничений по типам - не фильтруем
+          mealTypes = mealTypes || [];
+        }
+
+        if (currentUser.allowedOrganizationIds && currentUser.allowedOrganizationIds.length > 0) {
+          if (organizationIds && organizationIds.length > 0) {
+            // Пересечение: только то, что разрешено И выбрано supplier
+            organizationIds = organizationIds.filter((id: number) => currentUser.allowedOrganizationIds!.includes(id));
+          } else {
+            // Не выбрано ничего - используем все разрешенные
+            organizationIds = currentUser.allowedOrganizationIds;
+          }
+        } else {
+          // У supplier нет ограничений по организациям - не фильтруем
+          organizationIds = organizationIds || [];
+        }
+
+        if (currentUser.allowedPickupLocationIds && currentUser.allowedPickupLocationIds.length > 0) {
+          if (locationIds && locationIds.length > 0) {
+            // Пересечение: только то, что разрешено И выбрано supplier
+            locationIds = locationIds.filter((id: number) => currentUser.allowedPickupLocationIds!.includes(id));
+          } else {
+            // Не выбрано ничего - используем все разрешенные
+            locationIds = currentUser.allowedPickupLocationIds;
+          }
+        } else {
+          // У supplier нет ограничений по местам выдачи - не фильтруем
+          locationIds = locationIds || [];
+        }
       }
 
       // Получаем все заказы

@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { LogOut, UserPlus, Pencil, Trash2, Users, Shield } from "lucide-react";
@@ -44,6 +45,9 @@ const userFormSchema = z.object({
   email: z.string().email().optional().or(z.literal("")),
   organizationId: z.coerce.number().optional().nullable(),
   pickupLocationId: z.coerce.number().optional().nullable(),
+  allowedMealTypes: z.array(z.string()).optional(),
+  allowedOrganizationIds: z.array(z.number()).optional(),
+  allowedPickupLocationIds: z.array(z.number()).optional(),
 });
 
 type UserFormData = z.infer<typeof userFormSchema>;
@@ -92,6 +96,9 @@ export default function SuperAdminUsers() {
     email: z.string().email().optional().or(z.literal("")),
     organizationId: z.coerce.number().optional().nullable(),
     pickupLocationId: z.coerce.number().optional().nullable(),
+    allowedMealTypes: z.array(z.string()).optional(),
+    allowedOrganizationIds: z.array(z.number()).optional(),
+    allowedPickupLocationIds: z.array(z.number()).optional(),
   });
 
   const editForm = useForm<z.infer<typeof editFormSchema>>({
@@ -105,6 +112,9 @@ export default function SuperAdminUsers() {
       email: "",
       organizationId: null,
       pickupLocationId: null,
+      allowedMealTypes: [],
+      allowedOrganizationIds: [],
+      allowedPickupLocationIds: [],
     },
   });
 
@@ -131,6 +141,11 @@ export default function SuperAdminUsers() {
   // Получаем организации для выбора
   const { data: organizations } = useQuery({
     queryKey: ["/api/organizations"],
+  });
+
+  // Получаем места выдачи для выбора
+  const { data: pickupLocations } = useQuery({
+    queryKey: ["/api/pickup-locations"],
   });
 
   const createMutation = useMutation({
@@ -245,6 +260,9 @@ export default function SuperAdminUsers() {
       email: userData.email || "",
       organizationId: userData.organizationId || null,
       pickupLocationId: userData.pickupLocationId || null,
+      allowedMealTypes: userData.allowedMealTypes || [],
+      allowedOrganizationIds: userData.allowedOrganizationIds || [],
+      allowedPickupLocationIds: userData.allowedPickupLocationIds || [],
     });
     setIsEditDialogOpen(true);
   };
@@ -615,6 +633,98 @@ export default function SuperAdminUsers() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {/* Supplier Restrictions */}
+              {editForm.watch("role") === "supplier" && (
+                <>
+                  <div className="space-y-3 p-4 bg-orange-50 rounded-lg border border-orange-200">
+                    <h4 className="font-semibold text-sm text-orange-900">Ограничения доступа поставщика</h4>
+                    
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Типы заказов</Label>
+                      <div className="space-y-2">
+                        {[
+                          { value: 'breakfast', label: 'Завтрак' },
+                          { value: 'lunch', label: 'Обед' },
+                          { value: 'dinner', label: 'Ужин' },
+                          { value: 'night', label: 'Ночной обед' },
+                        ].map((mealType) => (
+                          <div key={mealType.value} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`edit-meal-${mealType.value}`}
+                              checked={editForm.watch("allowedMealTypes")?.includes(mealType.value)}
+                              onCheckedChange={(checked) => {
+                                const current = editForm.watch("allowedMealTypes") || [];
+                                if (checked) {
+                                  editForm.setValue("allowedMealTypes", [...current, mealType.value]);
+                                } else {
+                                  editForm.setValue("allowedMealTypes", current.filter(t => t !== mealType.value));
+                                }
+                              }}
+                              data-testid={`checkbox-edit-meal-${mealType.value}`}
+                            />
+                            <Label htmlFor={`edit-meal-${mealType.value}`} className="text-sm font-normal cursor-pointer">
+                              {mealType.label}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Организации</Label>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {Array.isArray(organizations) && organizations.map((org: any) => (
+                          <div key={org.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`edit-org-${org.id}`}
+                              checked={editForm.watch("allowedOrganizationIds")?.includes(org.id)}
+                              onCheckedChange={(checked) => {
+                                const current = editForm.watch("allowedOrganizationIds") || [];
+                                if (checked) {
+                                  editForm.setValue("allowedOrganizationIds", [...current, org.id]);
+                                } else {
+                                  editForm.setValue("allowedOrganizationIds", current.filter(id => id !== org.id));
+                                }
+                              }}
+                              data-testid={`checkbox-edit-org-${org.id}`}
+                            />
+                            <Label htmlFor={`edit-org-${org.id}`} className="text-sm font-normal cursor-pointer">
+                              {org.name}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Места выдачи</Label>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {Array.isArray(pickupLocations) && pickupLocations.map((loc: any) => (
+                          <div key={loc.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`edit-loc-${loc.id}`}
+                              checked={editForm.watch("allowedPickupLocationIds")?.includes(loc.id)}
+                              onCheckedChange={(checked) => {
+                                const current = editForm.watch("allowedPickupLocationIds") || [];
+                                if (checked) {
+                                  editForm.setValue("allowedPickupLocationIds", [...current, loc.id]);
+                                } else {
+                                  editForm.setValue("allowedPickupLocationIds", current.filter(id => id !== loc.id));
+                                }
+                              }}
+                              data-testid={`checkbox-edit-loc-${loc.id}`}
+                            />
+                            <Label htmlFor={`edit-loc-${loc.id}`} className="text-sm font-normal cursor-pointer">
+                              {loc.name}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
 
               <DialogFooter>
                 <Button
