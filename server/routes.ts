@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema } from "@shared/schema";
+import { insertUserSchema, type Order } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { z } from "zod";
 import { db } from "./db";
@@ -447,7 +447,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           organizationId: user.organizationId,
           pickupLocationId: user.pickupLocationId,
           pickupLocation: pickupLocation,
-          fullName: user.fullName
+          fullName: user.fullName,
+          allowedMealTypes: user.allowedMealTypes || []
         } 
       });
     } catch (error) {
@@ -543,28 +544,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Обновление разрешенных периодов выдачи оператора
+  app.put("/api/operator/update-meal-types", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'operator') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль оператора" });
+      }
+
+      const { allowedMealTypes } = req.body;
+      
+      if (!allowedMealTypes || !Array.isArray(allowedMealTypes)) {
+        return res.status(400).json({ message: "Требуется массив разрешенных периодов выдачи" });
+      }
+
+      if (allowedMealTypes.length === 0) {
+        return res.status(400).json({ message: "Необходимо выбрать хотя бы один период выдачи" });
+      }
+
+      // Валидация периодов
+      const validMealTypes = ['breakfast', 'lunch', 'dinner', 'night'];
+      const invalidTypes = allowedMealTypes.filter(type => !validMealTypes.includes(type));
+      if (invalidTypes.length > 0) {
+        return res.status(400).json({ message: "Некорректные типы периодов выдачи" });
+      }
+
+      // Обновляем разрешенные периоды оператора
+      const updatedUser = await storage.updateUser(parseInt(userId as string), { 
+        allowedMealTypes 
+      });
+      
+      // Получаем информацию о месте выдачи
+      let pickupLocation = null;
+      if (updatedUser.pickupLocationId !== null) {
+        const location = await storage.getPickupLocationById(updatedUser.pickupLocationId);
+        if (location) {
+          pickupLocation = location.name;
+        }
+      }
+
+      res.json({ 
+        message: "Периоды выдачи обновлены успешно",
+        user: {
+          id: updatedUser.id,
+          username: updatedUser.username,
+          role: updatedUser.role,
+          organizationId: updatedUser.organizationId,
+          pickupLocationId: updatedUser.pickupLocationId,
+          pickupLocation: pickupLocation,
+          fullName: updatedUser.fullName,
+          allowedMealTypes: updatedUser.allowedMealTypes
+        }
+      });
+    } catch (error) {
+      console.error("Error updating operator meal types:", error);
+      res.status(500).json({ message: "Ошибка обновления периодов выдачи" });
+    }
+  });
+
   // Получение заказов по точке выдачи для оператора
   app.get("/api/operator/orders", async (req, res) => {
     try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
       const { pickupLocationId, status } = req.query;
       
+      if (!userId || userRole !== 'operator') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль оператора" });
+      }
+
       if (!pickupLocationId) {
         return res.status(400).json({ message: "Требуется указать точку выдачи" });
       }
 
-      // Автоматически фильтруем только по текущей дате и текущему типу питания
-      const { getCurrentMealType, getTodayDate } = await import('./storage');
-      const currentDate = getTodayDate();
-      const currentMealType = getCurrentMealType();
+      // Получаем информацию об операторе для проверки разрешенных периодов
+      const operator = await storage.getUser(parseInt(userId as string));
+      if (!operator) {
+        return res.status(404).json({ message: "Оператор не найден" });
+      }
 
-      const orders = await storage.getOrdersByPickupLocation(
+      const { getTodayDate } = await import('./storage');
+      const currentDate = getTodayDate();
+
+      // Получаем разрешенные типы питания оператора (если не заданы, показываем все)
+      const allowedMealTypes = operator.allowedMealTypes && operator.allowedMealTypes.length > 0 
+        ? operator.allowedMealTypes 
+        : ['breakfast', 'lunch', 'dinner', 'night'];
+
+      // Получаем все заказы для данной точки выдачи и текущей даты
+      const allOrders = await storage.getOrdersByPickupLocation(
         parseInt(pickupLocationId as string),
         status as string | undefined,
         currentDate,
-        currentMealType
+        undefined // не фильтруем по mealType здесь, будем фильтровать вручную
       );
 
-      res.json(orders);
+      // Фильтруем заказы по разрешенным периодам оператора
+      const filteredOrders = allOrders.filter((order: Order) => 
+        allowedMealTypes.includes(order.mealType)
+      );
+
+      res.json(filteredOrders);
     } catch (error) {
       console.error("Error fetching operator orders:", error);
       res.status(500).json({ message: "Ошибка получения заказов" });
@@ -574,11 +656,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Поиск заказов сотрудника для выдачи
   app.get("/api/operator/employee-orders/:employeeId", async (req, res) => {
     try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
       const { employeeId } = req.params;
       const { pickupLocationId } = req.query;
       
+      if (!userId || userRole !== 'operator') {
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль оператора" });
+      }
+
       if (!employeeId || !pickupLocationId) {
         return res.status(400).json({ message: "Требуется ID сотрудника и точка выдачи" });
+      }
+
+      // Получаем информацию об операторе для проверки разрешенных периодов
+      const operator = await storage.getUser(parseInt(userId as string));
+      if (!operator) {
+        return res.status(404).json({ message: "Оператор не найден" });
       }
 
       // Находим сотрудника
@@ -588,7 +682,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Получаем активные заказы сотрудника для данной точки выдачи
-      const orders = await storage.getEmployeeOrdersForPickup(user.id, parseInt(pickupLocationId as string));
+      const allOrders = await storage.getEmployeeOrdersForPickup(user.id, parseInt(pickupLocationId as string));
+
+      // Фильтруем заказы по разрешенным периодам оператора
+      const allowedMealTypes = operator.allowedMealTypes && operator.allowedMealTypes.length > 0 
+        ? operator.allowedMealTypes 
+        : ['breakfast', 'lunch', 'dinner', 'night'];
+
+      const filteredOrders = allOrders.filter((order: Order) => 
+        allowedMealTypes.includes(order.mealType)
+      );
 
       res.json({
         employee: {
@@ -596,7 +699,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           employeeId: user.employeeId,
           qrCode: user.qrCode
         },
-        orders
+        orders: filteredOrders
       });
     } catch (error) {
       console.error("Error fetching employee orders:", error);

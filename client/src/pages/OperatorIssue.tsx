@@ -23,21 +23,6 @@ const mealTypeTranslation: Record<string, string> = {
   night: "Ночной обед"
 };
 
-function getCurrentMealTypeInfo(): { type: string; label: string; timeRange: string } {
-  const now = new Date();
-  const hours = now.getHours();
-  
-  if (hours >= 7 && hours < 11) {
-    return { type: 'breakfast', label: 'Завтрак', timeRange: '7:00 - 11:00' };
-  } else if (hours >= 11 && hours < 17) {
-    return { type: 'lunch', label: 'Обед', timeRange: '11:00 - 17:00' };
-  } else if (hours >= 17 && hours < 22) {
-    return { type: 'dinner', label: 'Ужин', timeRange: '17:00 - 22:00' };
-  } else {
-    return { type: 'night', label: 'Ночной обед', timeRange: '22:00 - 7:00' };
-  }
-}
-
 interface Employee {
   fullName: string;
   employeeId: string;
@@ -63,8 +48,6 @@ export default function OperatorIssue() {
   const [selectedPickupLocationId, setSelectedPickupLocationId] = useState<string>("");
   const [isScanning, setIsScanning] = useState(false);
   const scannerRef = useRef<Html5QrcodeScanner | null>(null);
-  
-  const currentMealInfo = getCurrentMealTypeInfo();
 
   // Если пользователь не оператор, перенаправляем
   if (!user || user.role !== "operator") {
@@ -336,15 +319,23 @@ export default function OperatorIssue() {
           </CardContent>
         </Card>
 
-        {/* Current Meal Period Indicator */}
+        {/* Allowed Meal Periods Indicator */}
         <Card className="mb-6 border-blue-200 bg-blue-50">
           <CardContent className="pt-6">
-            <div className="flex items-center gap-2 text-sm">
-              <Calendar className="w-5 h-5 text-blue-600" />
-              <span className="font-medium text-blue-900">Текущий период выдачи:</span>
-              <span className="text-blue-700 font-semibold">{currentMealInfo.label}</span>
-              <span className="text-blue-600">({currentMealInfo.timeRange})</span>
-              <span className="text-blue-600 ml-2">• {format(new Date(), "d MMMM yyyy", { locale: ru })}</span>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-sm">
+                <Calendar className="w-5 h-5 text-blue-600" />
+                <span className="font-medium text-blue-900">Дата:</span>
+                <span className="text-blue-700 font-semibold">{format(new Date(), "d MMMM yyyy", { locale: ru })}</span>
+              </div>
+              {user.allowedMealTypes && user.allowedMealTypes.length > 0 && (
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-blue-900">Разрешенные периоды выдачи:</span>
+                  <span className="text-blue-700 font-semibold">
+                    {user.allowedMealTypes.map(type => mealTypeTranslation[type]).join(', ')}
+                  </span>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>

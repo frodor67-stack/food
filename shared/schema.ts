@@ -36,6 +36,7 @@ export const users = pgTable("users", {
   role: text("role").notNull().default("user"), // user, admin, operator, superadmin, supplier
   organizationId: integer("organization_id").references(() => organizations.id),
   pickupLocationId: integer("pickup_location_id").references(() => pickupLocations.id), // Для операторов - ссылка на pickup_locations
+  allowedMealTypes: text("allowed_meal_types").array(), // Для операторов - разрешенные периоды выдачи (breakfast, lunch, dinner, night)
   employeeId: text("employee_id"),
   employeeCode: text("employee_code"), // Код физического лица
   fullName: text("full_name"),

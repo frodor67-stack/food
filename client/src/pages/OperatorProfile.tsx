@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
@@ -6,11 +7,12 @@ import { z } from "zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { LogOut, User, ArrowLeft, Lock } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { LogOut, User, ArrowLeft, Lock, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 
 const changePasswordSchema = z.object({
@@ -24,10 +26,21 @@ const changePasswordSchema = z.object({
 
 type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
 
+const mealTypes = [
+  { id: 'breakfast', label: 'Завтрак' },
+  { id: 'lunch', label: 'Обед' },
+  { id: 'dinner', label: 'Ужин' },
+  { id: 'night', label: 'Ночной обед' },
+];
+
 export default function OperatorProfile() {
-  const { user, logout } = useAuth();
+  const { user, logout, login } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedMealTypes, setSelectedMealTypes] = useState<string[]>(
+    user?.allowedMealTypes || []
+  );
 
   // Если пользователь не оператор, перенаправляем
   if (!user || user.role !== "operator") {
@@ -89,6 +102,34 @@ export default function OperatorProfile() {
     },
   });
 
+  const updateMealTypesMutation = useMutation({
+    mutationFn: async (allowedMealTypes: string[]) => {
+      return await apiRequest("/api/operator/update-meal-types", "PUT", {
+        allowedMealTypes,
+      });
+    },
+    onSuccess: (response: any) => {
+      // Обновляем пользователя в контексте
+      if (response.user) {
+        login(response.user);
+      }
+      
+      toast({
+        title: "Периоды обновлены",
+        description: "Разрешенные периоды выдачи успешно изменены",
+      });
+      
+      queryClient.invalidateQueries({ queryKey: ['/api/operator/orders'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка обновления",
+        description: error.message || "Не удалось обновить периоды выдачи",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleLogout = () => {
     logout();
     setLocation("/operator/login");
@@ -96,6 +137,27 @@ export default function OperatorProfile() {
 
   const handleSubmit = (data: ChangePasswordForm) => {
     changePasswordMutation.mutate(data);
+  };
+
+  const handleMealTypeToggle = (mealTypeId: string) => {
+    const newSelection = selectedMealTypes.includes(mealTypeId)
+      ? selectedMealTypes.filter(id => id !== mealTypeId)
+      : [...selectedMealTypes, mealTypeId];
+    
+    setSelectedMealTypes(newSelection);
+  };
+
+  const handleSaveMealTypes = () => {
+    if (selectedMealTypes.length === 0) {
+      toast({
+        title: "Выберите периоды",
+        description: "Необходимо выбрать хотя бы один период выдачи",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateMealTypesMutation.mutate(selectedMealTypes);
   };
 
   return (
@@ -167,6 +229,54 @@ export default function OperatorProfile() {
                   <Label className="text-sm font-medium text-gray-700">Место выдачи</Label>
                   <p className="mt-1 text-base text-gray-900">{pickupLocation.name}</p>
                 </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Allowed Meal Types Card */}
+        <Card className="mb-6 border border-gray-200">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="h-5 w-5 text-red-600" />
+              Разрешенные периоды выдачи
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <p className="text-sm text-gray-600">
+                Выберите периоды выдачи, на которых вы можете работать
+              </p>
+              <div className="space-y-3">
+                {mealTypes.map((mealType) => (
+                  <div key={mealType.id} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={mealType.id}
+                      checked={selectedMealTypes.includes(mealType.id)}
+                      onCheckedChange={() => handleMealTypeToggle(mealType.id)}
+                      data-testid={`checkbox-meal-type-${mealType.id}`}
+                    />
+                    <label
+                      htmlFor={mealType.id}
+                      className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 cursor-pointer"
+                    >
+                      {mealType.label}
+                    </label>
+                  </div>
+                ))}
+              </div>
+              <Button
+                onClick={handleSaveMealTypes}
+                disabled={updateMealTypesMutation.isPending || selectedMealTypes.length === 0}
+                className="w-full bg-red-600 hover:bg-red-700 text-white"
+                data-testid="button-save-meal-types"
+              >
+                {updateMealTypesMutation.isPending ? "Сохранение..." : "Сохранить периоды выдачи"}
+              </Button>
+              {selectedMealTypes.length === 0 && (
+                <p className="text-sm text-red-600">
+                  Необходимо выбрать хотя бы один период выдачи
+                </p>
               )}
             </div>
           </CardContent>
