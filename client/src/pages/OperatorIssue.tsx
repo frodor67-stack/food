@@ -168,12 +168,10 @@ export default function OperatorIssue() {
 
   const searchMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await fetch(`/api/operator/employee-orders/${id}?pickupLocationId=${selectedPickupLocationId}`);
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.message || "Ошибка поиска сотрудника");
-      }
-      return response.json();
+      return await apiRequest(
+        `/api/operator/employee-orders/${id}?pickupLocationId=${selectedPickupLocationId}`,
+        "GET"
+      );
     },
     onSuccess: (data) => {
       setEmployee(data.employee);
