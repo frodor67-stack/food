@@ -24,7 +24,8 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 -   **Routing**: Wouter for client-side routing.
 -   **Icons**: Lucide React for consistent iconography.
 -   **User Avatars**: Initials from full name for user avatars.
--   **Admin Interface Navigation (October 2025)**: Unified sidebar layout across all admin pages (Dashboard, Orders, Users, Organizations, Reports, ChangePassword) - logout and change password buttons relocated from fixed bottom-left position to sidebar bottom with consistent neutral styling and border-top separator. Operator interface uses reusable `OperatorHeader` component with dropdown menu for consistent navigation across OperatorOrders, OperatorIssue, and OperatorProfile pages.
+-   **Admin Interface Navigation (October 2025)**: Unified sidebar layout across all admin pages (Dashboard, Orders, Users, Organizations, Reports, ChangePassword). Logout and change password buttons are positioned in the top right corner of the main content area for easy access. Operator interface uses reusable `OperatorHeader` component with dropdown menu for consistent navigation across OperatorOrders, OperatorIssue, and OperatorProfile pages.
+-   **Admin Lists Pagination (October 2025)**: Both user list (AdminUsers) and order list (AdminOrders) implement pagination with 25 records per page. Pagination controls include page numbers, previous/next buttons, and display range info. Search functionality in AdminUsers works seamlessly with pagination, automatically resetting to page 1 when filters change.
 
 ### Technical Implementations
 -   **Backend Framework**: Express.js with TypeScript.
