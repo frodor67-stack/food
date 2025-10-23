@@ -190,7 +190,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ exists: false, needsPasswordSetup: false });
       }
 
-      const needsPasswordSetup = user.password === "temp123";
+      const needsPasswordSetup = user.password === "123456";
       
       res.json({ 
         exists: true, 
@@ -234,8 +234,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Проверяем, нужна ли установка пароля (временный пароль "temp123")
-      const needsPasswordSetup = user.password === "temp123";
+      // Проверяем, нужна ли установка пароля (пароль по умолчанию "123456")
+      const needsPasswordSetup = user.password === "123456";
 
       res.json({
         found: true,
@@ -1085,7 +1085,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
           await storage.createUser({
             username,
-            password: "temp123", // Временный пароль
+            password: "123456", // Пароль по умолчанию
             fullName: ФИО,
             organizationId: organization.id,
             employeeId: employeeId,
