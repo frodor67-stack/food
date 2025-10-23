@@ -25,7 +25,19 @@ const createUserSchema = z.object({
   password: z.string().min(6, "Пароль должен содержать минимум 6 символов"),
 });
 
+const editUserSchema = z.object({
+  fullName: z.string().min(1, "Введите ФИО"),
+  email: z.string().email("Некорректный email").optional().or(z.literal("")),
+  organizationId: z.string().min(1, "Выберите организацию"),
+  employeeId: z.string().min(1, "Введите табельный номер"),
+  password: z.string().optional().refine(
+    (val) => !val || val.length >= 6,
+    { message: "Пароль должен содержать минимум 6 символов" }
+  ),
+});
+
 type CreateUserForm = z.infer<typeof createUserSchema>;
+type EditUserForm = z.infer<typeof editUserSchema>;
 
 export const AdminUsers = (): JSX.Element => {
   const { user, logout } = useAuth();
@@ -60,8 +72,8 @@ export const AdminUsers = (): JSX.Element => {
     },
   });
 
-  const editForm = useForm<CreateUserForm>({
-    resolver: zodResolver(createUserSchema),
+  const editForm = useForm<EditUserForm>({
+    resolver: zodResolver(editUserSchema),
     defaultValues: {
       fullName: "",
       email: "",
@@ -102,15 +114,22 @@ export const AdminUsers = (): JSX.Element => {
   });
 
   const updateUserMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number, data: CreateUserForm }) => {
+    mutationFn: async ({ id, data }: { id: number, data: EditUserForm }) => {
       // Не передаем username при обновлении - он уже установлен и не должен изменяться
-      return await apiRequest(`/api/users/${id}`, "PUT", { 
-        password: data.password,
+      // Передаем password только если он заполнен (не пустая строка)
+      const updatePayload: any = {
         fullName: data.fullName,
         email: data.email || null,
         organizationId: parseInt(data.organizationId),
         employeeId: data.employeeId,
-      });
+      };
+      
+      // Добавляем пароль только если он был указан
+      if (data.password && data.password.length > 0) {
+        updatePayload.password = data.password;
+      }
+      
+      return await apiRequest(`/api/users/${id}`, "PUT", updatePayload);
     },
     onSuccess: () => {
       toast({
@@ -285,7 +304,7 @@ export const AdminUsers = (): JSX.Element => {
     createUserMutation.mutate(data);
   };
 
-  const onEditSubmit = (data: CreateUserForm) => {
+  const onEditSubmit = (data: EditUserForm) => {
     if (editingUser) {
       updateUserMutation.mutate({ id: editingUser.id, data });
     }
