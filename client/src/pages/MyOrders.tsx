@@ -330,31 +330,23 @@ export const MyOrders = (): JSX.Element => {
                       <div className="text-sm">
                         <span className="text-gray-600 [font-family:'Inter',sans-serif]">Место:</span>
                         {editingOrderId === order.id ? (
-                          <Select
-                            value={newPickupLocationId?.toString()}
-                            onValueChange={(value) => setNewPickupLocationId(parseInt(value))}
-                          >
-                            <SelectTrigger className="w-full mt-1" data-testid={`select-location-mobile-${order.id}`}>
-                              <SelectValue placeholder="Выберите место" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {pickupLocations.map((location) => (
-                                <SelectItem key={location.id} value={location.id.toString()}>
-                                  {location.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <span className="ml-1 text-gray-900 [font-family:'Inter',sans-serif]">
-                            {order.location}
-                          </span>
-                        )}
-                      </div>
-                      {canEditPickupLocation(order.date) && order.status === 'confirmed' && (
-                        <div className="flex gap-2 pt-2">
-                          {editingOrderId === order.id ? (
-                            <>
+                          <div className="mt-1 space-y-2">
+                            <Select
+                              value={newPickupLocationId?.toString()}
+                              onValueChange={(value) => setNewPickupLocationId(parseInt(value))}
+                            >
+                              <SelectTrigger className="w-full" data-testid={`select-location-mobile-${order.id}`}>
+                                <SelectValue placeholder="Выберите место" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {pickupLocations.map((location) => (
+                                  <SelectItem key={location.id} value={location.id.toString()}>
+                                    {location.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <div className="flex gap-2">
                               <Button
                                 size="sm"
                                 variant="default"
@@ -377,19 +369,26 @@ export const MyOrders = (): JSX.Element => {
                                 <X className="h-4 w-4 mr-1" />
                                 Отмена
                               </Button>
-                            </>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleStartEdit(order)}
-                              className="w-full"
-                              data-testid={`button-edit-mobile-${order.id}`}
-                            >
-                              <Edit2 className="h-4 w-4 mr-1" />
-                              Изменить место выдачи
-                            </Button>
-                          )}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="ml-1 text-gray-900 [font-family:'Inter',sans-serif]">
+                            {order.location}
+                          </span>
+                        )}
+                      </div>
+                      {canEditPickupLocation(order.date) && order.status === 'confirmed' && editingOrderId !== order.id && (
+                        <div className="flex gap-2 pt-2">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleStartEdit(order)}
+                            className="w-full"
+                            data-testid={`button-edit-mobile-${order.id}`}
+                          >
+                            <Edit2 className="h-4 w-4 mr-1" />
+                            Изменить место выдачи
+                          </Button>
                         </div>
                       )}
                     </div>
