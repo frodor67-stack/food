@@ -279,6 +279,13 @@ export const AdminUsers = (): JSX.Element => {
     setCurrentUserPage(1);
   }, [searchTerm, statusFilter]);
 
+  // Clamp current page to valid range when total pages changes
+  React.useEffect(() => {
+    if (currentUserPage > totalUserPages && totalUserPages > 0) {
+      setCurrentUserPage(totalUserPages);
+    }
+  }, [totalUserPages, currentUserPage]);
+
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
                      location.includes('/admin/reports') ? 'reports' : 'orders';
@@ -785,58 +792,60 @@ export const AdminUsers = (): JSX.Element => {
               </div>
 
               {/* Pagination */}
-              {totalUserPages > 1 && (
-                <div className="mt-6 flex items-center justify-between border-t border-gray-200 pt-4">
+              {filteredUsers.length > 0 && (
+                <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between border-t border-gray-200 pt-4 gap-3">
                   <div className="text-sm text-gray-600">
                     Показано {startUserIndex + 1}-{Math.min(endUserIndex, filteredUsers.length)} из {filteredUsers.length} пользователей
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCurrentUserPage(prev => Math.max(1, prev - 1))}
-                      disabled={currentUserPage === 1}
-                      className="text-xs"
-                    >
-                      Назад
-                    </Button>
-                    <div className="flex items-center space-x-1">
-                      {Array.from({ length: totalUserPages }, (_, i) => i + 1).map(page => {
-                        if (
-                          page === 1 ||
-                          page === totalUserPages ||
-                          (page >= currentUserPage - 1 && page <= currentUserPage + 1)
-                        ) {
-                          return (
-                            <Button
-                              key={page}
-                              variant={page === currentUserPage ? "default" : "outline"}
-                              size="sm"
-                              onClick={() => setCurrentUserPage(page)}
-                              className={`text-xs w-8 h-8 p-0 ${page === currentUserPage ? 'bg-red-600 hover:bg-red-700 text-white' : ''}`}
-                            >
-                              {page}
-                            </Button>
-                          );
-                        } else if (
-                          page === currentUserPage - 2 ||
-                          page === currentUserPage + 2
-                        ) {
-                          return <span key={page} className="text-gray-400">...</span>;
-                        }
-                        return null;
-                      })}
+                  {totalUserPages > 1 && (
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentUserPage(prev => Math.max(1, prev - 1))}
+                        disabled={currentUserPage === 1}
+                        className="text-xs"
+                      >
+                        Назад
+                      </Button>
+                      <div className="flex items-center space-x-1">
+                        {Array.from({ length: totalUserPages }, (_, i) => i + 1).map(page => {
+                          if (
+                            page === 1 ||
+                            page === totalUserPages ||
+                            (page >= currentUserPage - 1 && page <= currentUserPage + 1)
+                          ) {
+                            return (
+                              <Button
+                                key={page}
+                                variant={page === currentUserPage ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => setCurrentUserPage(page)}
+                                className={`text-xs w-8 h-8 p-0 ${page === currentUserPage ? 'bg-red-600 hover:bg-red-700 text-white' : ''}`}
+                              >
+                                {page}
+                              </Button>
+                            );
+                          } else if (
+                            page === currentUserPage - 2 ||
+                            page === currentUserPage + 2
+                          ) {
+                            return <span key={page} className="text-gray-400">...</span>;
+                          }
+                          return null;
+                        })}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentUserPage(prev => Math.min(totalUserPages, prev + 1))}
+                        disabled={currentUserPage === totalUserPages}
+                        className="text-xs"
+                      >
+                        Вперед
+                      </Button>
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setCurrentUserPage(prev => Math.min(totalUserPages, prev + 1))}
-                      disabled={currentUserPage === totalUserPages}
-                      className="text-xs"
-                    >
-                      Вперед
-                    </Button>
-                  </div>
+                  )}
                 </div>
               )}
             </CardContent>

@@ -17,6 +17,7 @@ export const AdminOrders = (): JSX.Element => {
   const [location] = useLocation();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
+  const [currentOrderPage, setCurrentOrderPage] = React.useState(1);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -51,6 +52,25 @@ export const AdminOrders = (): JSX.Element => {
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  // Pagination for orders
+  const ORDERS_PER_PAGE = 25;
+  const totalOrderPages = Math.ceil(filteredOrders.length / ORDERS_PER_PAGE);
+  const startOrderIndex = (currentOrderPage - 1) * ORDERS_PER_PAGE;
+  const endOrderIndex = startOrderIndex + ORDERS_PER_PAGE;
+  const paginatedOrders = filteredOrders.slice(startOrderIndex, endOrderIndex);
+
+  // Reset to page 1 when search/filter changes
+  React.useEffect(() => {
+    setCurrentOrderPage(1);
+  }, [searchTerm, statusFilter]);
+
+  // Clamp current page to valid range when total pages changes
+  React.useEffect(() => {
+    if (currentOrderPage > totalOrderPages && totalOrderPages > 0) {
+      setCurrentOrderPage(totalOrderPages);
+    }
+  }, [totalOrderPages, currentOrderPage]);
 
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
@@ -328,14 +348,14 @@ export const AdminOrders = (): JSX.Element => {
                           Загрузка заказов...
                         </td>
                       </tr>
-                    ) : filteredOrders.length === 0 ? (
+                    ) : paginatedOrders.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="py-8 text-center text-gray-500">
                           Заказы не найдены
                         </td>
                       </tr>
                     ) : (
-                      filteredOrders.map((order) => (
+                      paginatedOrders.map((order) => (
                         <tr key={order.id} className="border-b border-gray-100 hover:bg-gray-50">
                           <td className="py-4 px-4 text-sm font-medium text-gray-900">#{order.id.toString().padStart(4, '0')}</td>
                           <td className="py-4 px-4 text-sm text-gray-600">
@@ -389,12 +409,12 @@ export const AdminOrders = (): JSX.Element => {
                   <div className="py-8 text-center text-sm text-gray-500">
                     Загрузка заказов...
                   </div>
-                ) : filteredOrders.length === 0 ? (
+                ) : paginatedOrders.length === 0 ? (
                   <div className="py-8 text-center text-sm text-gray-500">
                     Заказы не найдены
                   </div>
                 ) : (
-                  filteredOrders.map((order) => (
+                  paginatedOrders.map((order) => (
                     <div key={order.id} className="p-4 bg-gray-50 rounded-lg space-y-3">
                       <div className="flex items-start justify-between">
                         <div>
@@ -448,11 +468,63 @@ export const AdminOrders = (): JSX.Element => {
                 )}
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mt-4 sm:mt-6 gap-3">
-                <p className="text-xs sm:text-sm text-gray-600">
-                  Показано {filteredOrders.length} из {orders.length} заказов
-                </p>
-              </div>
+              {/* Pagination */}
+              {filteredOrders.length > 0 && (
+                <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between border-t border-gray-200 pt-4 gap-3">
+                  <div className="text-xs sm:text-sm text-gray-600">
+                    Показано {startOrderIndex + 1}-{Math.min(endOrderIndex, filteredOrders.length)} из {filteredOrders.length} заказов
+                  </div>
+                  {totalOrderPages > 1 && (
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentOrderPage(prev => Math.max(1, prev - 1))}
+                        disabled={currentOrderPage === 1}
+                        className="text-xs"
+                      >
+                        Назад
+                      </Button>
+                      <div className="flex items-center space-x-1">
+                        {Array.from({ length: totalOrderPages }, (_, i) => i + 1).map(page => {
+                          if (
+                            page === 1 ||
+                            page === totalOrderPages ||
+                            (page >= currentOrderPage - 1 && page <= currentOrderPage + 1)
+                          ) {
+                            return (
+                              <Button
+                                key={page}
+                                variant={page === currentOrderPage ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => setCurrentOrderPage(page)}
+                                className={`text-xs w-8 h-8 p-0 ${page === currentOrderPage ? 'bg-red-600 hover:bg-red-700 text-white' : ''}`}
+                              >
+                                {page}
+                              </Button>
+                            );
+                          } else if (
+                            page === currentOrderPage - 2 ||
+                            page === currentOrderPage + 2
+                          ) {
+                            return <span key={page} className="text-gray-400">...</span>;
+                          }
+                          return null;
+                        })}
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentOrderPage(prev => Math.min(totalOrderPages, prev + 1))}
+                        disabled={currentOrderPage === totalOrderPages}
+                        className="text-xs"
+                      >
+                        Вперед
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
             </CardContent>
           </Card>
         </main>
