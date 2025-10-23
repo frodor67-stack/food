@@ -11,10 +11,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Order } from "@shared/schema";
+import { useLanguage } from '@/context/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export const AdminOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
   const [location] = useLocation();
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [currentOrderPage, setCurrentOrderPage] = React.useState(1);
@@ -32,15 +35,15 @@ export const AdminOrders = (): JSX.Element => {
     },
     onSuccess: () => {
       toast({
-        title: "Статус обновлен",
-        description: "Статус заказа успешно изменен",
+        title: t('messages.statusUpdated'),
+        description: t('messages.statusUpdateSuccess'),
       });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка обновления",
-        description: error.message || "Не удалось обновить статус заказа",
+        title: t('messages.updateError'),
+        description: error.message || t('messages.statusUpdateFailed'),
         variant: "destructive",
       });
     },
@@ -77,10 +80,10 @@ export const AdminOrders = (): JSX.Element => {
                      location.includes('/admin/reports') ? 'reports' : 'orders';
 
   const menuItems = [
-    { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
-    { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
-    { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
-    { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
+    { id: 'orders', label: t('admin.orders'), icon: ShoppingCart, href: '/admin/orders' },
+    { id: 'users', label: t('admin.users'), icon: Users, href: '/admin/users' },
+    { id: 'organizations', label: t('admin.organizations'), icon: Building2, href: '/admin/organizations' },
+    { id: 'reports', label: t('admin.reports'), icon: FileText, href: '/admin/reports' },
   ];
 
   const getStatusColor = (status: string) => {
@@ -93,8 +96,8 @@ export const AdminOrders = (): JSX.Element => {
 
   const getStatusLabel = (status: string) => {
     switch (status) {
-      case 'confirmed': return 'Подтвержден';
-      case 'picked_up': return 'Выдан';
+      case 'confirmed': return t('myOrders.status.confirmed');
+      case 'picked_up': return t('myOrders.status.picked_up');
       default: return status;
     }
   };
@@ -105,8 +108,8 @@ export const AdminOrders = (): JSX.Element => {
 
   const getStatusText = (status: string) => {
     switch (status) {
-      case 'confirmed': return 'Подтвержден';
-      case 'picked_up': return 'Выдан';
+      case 'confirmed': return t('myOrders.status.confirmed');
+      case 'picked_up': return t('myOrders.status.picked_up');
       default: return status;
     }
   };
@@ -117,7 +120,7 @@ export const AdminOrders = (): JSX.Element => {
       {/* Sidebar - Desktop */}
       <div className="hidden md:flex md:w-64 bg-white border-r border-gray-200 flex-col">
         <div className="p-4 lg:p-6">
-          <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
+          <h1 className="text-base lg:text-lg font-semibold text-gray-900">{t('admin.management')}</h1>
         </div>
         
         <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
@@ -146,10 +149,10 @@ export const AdminOrders = (): JSX.Element => {
       {/* Mobile Navigation */}
       <div className="md:hidden bg-white border-b border-gray-200">
         <div className="flex items-center justify-between p-4">
-          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+          <h1 className="text-lg font-semibold text-gray-900">{t('admin.management')}</h1>
           <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
             <LogOut className="w-4 h-4 mr-1" />
-            Выйти
+            {t('common.logout')}
           </Button>
         </div>
         <nav className="flex overflow-x-auto pb-2 px-4 space-x-2">
@@ -180,13 +183,14 @@ export const AdminOrders = (): JSX.Element => {
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           {/* Header with user actions */}
           <div className="flex justify-end items-center mb-6 gap-2">
+            <LanguageSwitcher />
             <Link
               href="/admin/change-password"
               className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
               data-testid="button-change-password"
             >
               <Lock className="w-4 h-4" />
-              <span>Изменить пароль</span>
+              <span>{t('common.changePassword')}</span>
             </Link>
             <Button
               onClick={logout}
@@ -196,16 +200,16 @@ export const AdminOrders = (): JSX.Element => {
               data-testid="button-logout"
             >
               <LogOut className="w-4 h-4" />
-              <span>Выйти</span>
+              <span>{t('common.logout')}</span>
             </Button>
           </div>
 
           <div className="mb-6 sm:mb-8">
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-1 sm:mb-2">
-              Заказы
+              {t('admin.orders')}
             </h1>
             <p className="text-sm sm:text-base text-gray-600">
-              Управление заказами пользователей и отслеживание статусов
+              {t('adminOrders.title')}
             </p>
           </div>
 
@@ -213,10 +217,10 @@ export const AdminOrders = (): JSX.Element => {
           <Card className="border border-gray-200 mb-6 sm:mb-8">
             <CardContent className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-3">
-                <h2 className="text-base sm:text-lg font-semibold text-gray-900">Фильтры и поиск</h2>
+                <h2 className="text-base sm:text-lg font-semibold text-gray-900">{t('common.filtersAndSearch')}</h2>
                 <Button variant="outline" size="sm" className="text-xs sm:text-sm">
                   <Download className="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
-                  Экспорт
+                  {t('common.export')}
                 </Button>
               </div>
 
@@ -224,7 +228,7 @@ export const AdminOrders = (): JSX.Element => {
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <Input
-                    placeholder="Поиск..."
+                    placeholder={t('common.searchPlaceholder')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-10 text-sm"
@@ -233,18 +237,18 @@ export const AdminOrders = (): JSX.Element => {
 
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
                   <SelectTrigger className="text-sm">
-                    <SelectValue placeholder="Статус заказа" />
+                    <SelectValue placeholder={t('adminOrders.status')} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Все статусы</SelectItem>
-                    <SelectItem value="confirmed">Подтвержден</SelectItem>
-                    <SelectItem value="picked_up">Выдан</SelectItem>
+                    <SelectItem value="all">{t('adminOrders.allStatuses')}</SelectItem>
+                    <SelectItem value="confirmed">{t('myOrders.status.confirmed')}</SelectItem>
+                    <SelectItem value="picked_up">{t('myOrders.status.picked_up')}</SelectItem>
                   </SelectContent>
                 </Select>
 
                 <Button variant="outline" className="flex items-center text-xs sm:text-sm">
                   <Filter className="w-3 h-3 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
-                  Доп. фильтры
+                  {t('common.additionalFilters')}
                 </Button>
               </div>
             </CardContent>
@@ -256,7 +260,7 @@ export const AdminOrders = (): JSX.Element => {
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs sm:text-sm font-medium text-gray-600">Всего заказов</p>
+                    <p className="text-xs sm:text-sm font-medium text-gray-600">{t('adminDashboard.totalOrders')}</p>
                     <p className="text-xl sm:text-2xl font-bold text-gray-900">{orders.length}</p>
                   </div>
                   <div className="w-10 h-10 sm:w-12 sm:h-12 bg-red-100 rounded-lg flex items-center justify-center">
@@ -270,7 +274,7 @@ export const AdminOrders = (): JSX.Element => {
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs sm:text-sm font-medium text-gray-600">Подтверждено</p>
+                    <p className="text-xs sm:text-sm font-medium text-gray-600">{t('adminDashboard.confirmed')}</p>
                     <p className="text-xl sm:text-2xl font-bold text-blue-600">
                       {orders.filter(o => o.status === 'confirmed').length}
                     </p>
@@ -286,7 +290,7 @@ export const AdminOrders = (): JSX.Element => {
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs sm:text-sm font-medium text-gray-600">Выдано</p>
+                    <p className="text-xs sm:text-sm font-medium text-gray-600">{t('adminDashboard.issued')}</p>
                     <p className="text-xl sm:text-2xl font-bold text-green-600">
                       {orders.filter(o => o.status === 'picked_up').length}
                     </p>
@@ -302,7 +306,7 @@ export const AdminOrders = (): JSX.Element => {
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs sm:text-sm font-medium text-gray-600">За сегодня</p>
+                    <p className="text-xs sm:text-sm font-medium text-gray-600">{t('common.today')}</p>
                     <p className="text-xl sm:text-2xl font-bold text-gray-600">
                       {orders.filter(o => o.date === new Date().toISOString().split('T')[0]).length}
                     </p>
@@ -319,10 +323,10 @@ export const AdminOrders = (): JSX.Element => {
           <Card className="border border-gray-200">
             <CardContent className="p-4 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-2">
-                <h2 className="text-base sm:text-lg font-semibold text-gray-900">Список заказов</h2>
+                <h2 className="text-base sm:text-lg font-semibold text-gray-900">{t('adminOrders.ordersList')}</h2>
                 <div className="flex items-center space-x-2">
                   <span className="text-xs sm:text-sm text-gray-600">
-                    Обновлено: {new Date().toLocaleDateString('ru-RU')} {new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                    {t('common.updated')}: {new Date().toLocaleDateString('ru-RU')} {new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                 </div>
@@ -333,26 +337,26 @@ export const AdminOrders = (): JSX.Element => {
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200">
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">№ заказа</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата/Время</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Тип питания</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Организация</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Сотрудник</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Статус</th>
-                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Действия</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">{t('common.orderNumber')}</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">{t('common.dateTime')}</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">{t('adminOrders.mealType')}</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">{t('profile.organization')}</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">{t('adminOrders.employee')}</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">{t('adminOrders.status')}</th>
+                      <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">{t('common.actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {isLoading ? (
                       <tr>
                         <td colSpan={7} className="py-8 text-center text-gray-500">
-                          Загрузка заказов...
+                          {t('common.loadingOrders')}
                         </td>
                       </tr>
                     ) : paginatedOrders.length === 0 ? (
                       <tr>
                         <td colSpan={7} className="py-8 text-center text-gray-500">
-                          Заказы не найдены
+                          {t('common.ordersNotFound')}
                         </td>
                       </tr>
                     ) : (
@@ -366,13 +370,13 @@ export const AdminOrders = (): JSX.Element => {
                             </div>
                           </td>
                           <td className="py-4 px-4 text-sm text-gray-600">
-                            {order.mealType === 'breakfast' && 'Завтрак'}
-                            {order.mealType === 'lunch' && 'Обед'}
-                            {order.mealType === 'dinner' && 'Ужин'}
-                            {order.mealType === 'night' && 'Ночной обед'}
+                            {order.mealType === 'breakfast' && t('order.breakfast')}
+                            {order.mealType === 'lunch' && t('order.lunch')}
+                            {order.mealType === 'dinner' && t('order.dinner')}
+                            {order.mealType === 'night' && t('order.nightShift')}
                           </td>
-                          <td className="py-4 px-4 text-sm text-gray-600">{(order as any).organization?.name || 'Не указано'}</td>
-                          <td className="py-4 px-4 text-sm text-gray-600">{(order as any).user?.fullName || `Пользователь ${order.userId}`}</td>
+                          <td className="py-4 px-4 text-sm text-gray-600">{(order as any).organization?.name || t('common.notSpecified')}</td>
+                          <td className="py-4 px-4 text-sm text-gray-600">{(order as any).user?.fullName || `${t('common.user')} ${order.userId}`}</td>
                           <td className="py-4 px-4">
                             <Select 
                               value={order.status} 
@@ -387,14 +391,14 @@ export const AdminOrders = (): JSX.Element => {
                                 </SelectValue>
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="confirmed">Подтвержден</SelectItem>
-                                <SelectItem value="picked_up">Выдан</SelectItem>
+                                <SelectItem value="confirmed">{t('myOrders.status.confirmed')}</SelectItem>
+                                <SelectItem value="picked_up">{t('myOrders.status.picked_up')}</SelectItem>
                               </SelectContent>
                             </Select>
                           </td>
                           <td className="py-4 px-4">
                             <Button variant="outline" size="sm">
-                              Детали
+                              {t('common.details')}
                             </Button>
                           </td>
                         </tr>
@@ -408,11 +412,11 @@ export const AdminOrders = (): JSX.Element => {
               <div className="md:hidden space-y-3">
                 {isLoading ? (
                   <div className="py-8 text-center text-sm text-gray-500">
-                    Загрузка заказов...
+                    {t('common.loadingOrders')}
                   </div>
                 ) : paginatedOrders.length === 0 ? (
                   <div className="py-8 text-center text-sm text-gray-500">
-                    Заказы не найдены
+                    {t('common.ordersNotFound')}
                   </div>
                 ) : (
                   paginatedOrders.map((order) => (
@@ -420,7 +424,7 @@ export const AdminOrders = (): JSX.Element => {
                       <div className="flex items-start justify-between">
                         <div>
                           <p className="text-sm font-semibold text-gray-900">
-                            Заказ #{order.id.toString().padStart(4, '0')}
+                            {t('common.order')} #{order.id.toString().padStart(4, '0')}
                           </p>
                           <p className="text-xs text-gray-600 mt-1">
                             {order.deliveryTime ? new Date(order.deliveryTime).toLocaleDateString() : order.createdAt && new Date(order.createdAt).toLocaleDateString()} • {order.deliveryTime ? new Date(order.deliveryTime).toLocaleTimeString() : order.createdAt && new Date(order.createdAt).toLocaleTimeString()}
@@ -432,22 +436,22 @@ export const AdminOrders = (): JSX.Element => {
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div>
-                          <span className="text-gray-600">Тип:</span>
+                          <span className="text-gray-600">{t('common.type')}:</span>
                           <span className="ml-1 text-gray-900">
-                            {order.mealType === 'breakfast' && 'Завтрак'}
-                            {order.mealType === 'lunch' && 'Обед'}
-                            {order.mealType === 'dinner' && 'Ужин'}
-                            {order.mealType === 'night' && 'Ночной обед'}
+                            {order.mealType === 'breakfast' && t('order.breakfast')}
+                            {order.mealType === 'lunch' && t('order.lunch')}
+                            {order.mealType === 'dinner' && t('order.dinner')}
+                            {order.mealType === 'night' && t('order.nightShift')}
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-600">Организация:</span>
-                          <span className="ml-1 text-gray-900">{(order as any).organization?.name || 'Не указано'}</span>
+                          <span className="text-gray-600">{t('profile.organization')}:</span>
+                          <span className="ml-1 text-gray-900">{(order as any).organization?.name || t('common.notSpecified')}</span>
                         </div>
                       </div>
                       <div className="text-xs">
-                        <span className="text-gray-600">Сотрудник:</span>
-                        <span className="ml-1 text-gray-900">{(order as any).user?.fullName || `Пользователь ${order.userId}`}</span>
+                        <span className="text-gray-600">{t('adminOrders.employee')}:</span>
+                        <span className="ml-1 text-gray-900">{(order as any).user?.fullName || `${t('common.user')} ${order.userId}`}</span>
                       </div>
                       <div className="flex gap-2 pt-2">
                         <Select 
@@ -459,8 +463,8 @@ export const AdminOrders = (): JSX.Element => {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="confirmed">Подтвержден</SelectItem>
-                            <SelectItem value="picked_up">Выдан</SelectItem>
+                            <SelectItem value="confirmed">{t('myOrders.status.confirmed')}</SelectItem>
+                            <SelectItem value="picked_up">{t('myOrders.status.picked_up')}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -473,7 +477,7 @@ export const AdminOrders = (): JSX.Element => {
               {filteredOrders.length > 0 && (
                 <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between border-t border-gray-200 pt-4 gap-3">
                   <div className="text-xs sm:text-sm text-gray-600">
-                    Показано {startOrderIndex + 1}-{Math.min(endOrderIndex, filteredOrders.length)} из {filteredOrders.length} заказов
+                    {t('adminOrders.showing')} {startOrderIndex + 1}-{Math.min(endOrderIndex, filteredOrders.length)} {t('adminOrders.of')} {filteredOrders.length}
                   </div>
                   {totalOrderPages > 1 && (
                     <div className="flex items-center space-x-2">
@@ -484,7 +488,7 @@ export const AdminOrders = (): JSX.Element => {
                         disabled={currentOrderPage === 1}
                         className="text-xs"
                       >
-                        Назад
+                        {t('common.back')}
                       </Button>
                       <div className="flex items-center space-x-1">
                         {Array.from({ length: totalOrderPages }, (_, i) => i + 1).map(page => {
@@ -520,7 +524,7 @@ export const AdminOrders = (): JSX.Element => {
                         disabled={currentOrderPage === totalOrderPages}
                         className="text-xs"
                       >
-                        Вперед
+                        {t('adminOrders.next')}
                       </Button>
                     </div>
                   )}

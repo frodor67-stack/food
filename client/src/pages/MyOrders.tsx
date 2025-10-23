@@ -19,18 +19,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const mealTypeNames: Record<string, string> = {
-  breakfast: "Завтрак",
-  lunch: "Обед", 
-  dinner: "Ужин",
-  night: "Ночной обед"
-};
-
-const statusNames: Record<string, string> = {
-  confirmed: "Подтвержден",
-  picked_up: "Выдан"
-};
+import { useLanguage } from '@/context/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 const statusColors: Record<string, string> = {
   confirmed: "bg-red-100 text-red-700",
@@ -40,6 +30,7 @@ const statusColors: Record<string, string> = {
 export const MyOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [editingOrderId, setEditingOrderId] = useState<number | null>(null);
   const [newPickupLocationId, setNewPickupLocationId] = useState<number | null>(null);
   
@@ -59,8 +50,8 @@ export const MyOrders = (): JSX.Element => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/orders/${user?.id}`] });
       toast({
-        title: "Успешно",
-        description: "Место выдачи обновлено",
+        title: t('common.success'),
+        description: t('myOrders.locationUpdated'),
       });
       setEditingOrderId(null);
       setNewPickupLocationId(null);
@@ -68,8 +59,8 @@ export const MyOrders = (): JSX.Element => {
     onError: (error: any) => {
       toast({
         variant: "destructive",
-        title: "Ошибка",
-        description: error.message || "Не удалось обновить место выдачи",
+        title: t('common.error'),
+        description: error.message || t('myOrders.updateFailed'),
       });
     },
   });
@@ -114,8 +105,8 @@ export const MyOrders = (): JSX.Element => {
     if (!newPickupLocationId) {
       toast({
         variant: "destructive",
-        title: "Ошибка",
-        description: "Выберите место выдачи",
+        title: t('common.error'),
+        description: t('myOrders.selectLocationError'),
       });
       return;
     }
@@ -141,24 +132,25 @@ export const MyOrders = (): JSX.Element => {
             
             <nav className="hidden md:flex space-x-6 lg:space-x-8">
               <Link href="/create-order" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                Создать заказ
+                {t('order.create')}
               </Link>
               <Link href="/my-orders" className="text-red-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-4">
-                Мои заказы
+                {t('myOrders.title')}
               </Link>
               <Link href="/pickup" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                Получение заказа
+                {t('order.pickup')}
               </Link>
             </nav>
 
             <div className="flex items-center space-x-2 sm:space-x-3">
+              <LanguageSwitcher />
               <Link href="/user/profile" aria-label="Открыть профиль">
                 <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600 hover:bg-gray-400 cursor-pointer transition-colors">
                   {getInitials(user?.fullName)}
                 </div>
               </Link>
               <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
-                Выйти
+                {t('common.logout')}
               </Button>
             </div>
           </div>
@@ -166,13 +158,13 @@ export const MyOrders = (): JSX.Element => {
           {/* Mobile Navigation */}
           <nav className="md:hidden flex overflow-x-auto pb-3 pt-1 space-x-4 -mx-4 px-4">
             <Link href="/create-order" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
-              Создать заказ
+              {t('order.create')}
             </Link>
             <Link href="/my-orders" className="text-red-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-2 whitespace-nowrap">
-              Мои заказы
+              {t('myOrders.title')}
             </Link>
             <Link href="/pickup" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
-              Получение заказа
+              {t('order.pickup')}
             </Link>
           </nav>
         </div>
@@ -182,10 +174,10 @@ export const MyOrders = (): JSX.Element => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
         <div className="mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
-            Мои заказы
+            {t('myOrders.title')}
           </h1>
           <p className="text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif]">
-            История ваших заказов
+            {t('myOrders.orderHistory')}
           </p>
         </div>
 
@@ -193,7 +185,7 @@ export const MyOrders = (): JSX.Element => {
         <Card className="border border-gray-200">
           <CardContent className="p-4 sm:p-6">
             <h3 className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-4 sm:mb-6">
-              Заказы
+              {t('myOrders.orders')}
             </h3>
             
             {isLoading ? (
@@ -203,11 +195,11 @@ export const MyOrders = (): JSX.Element => {
             ) : orders.length === 0 ? (
               <div className="text-center py-12">
                 <p className="text-sm sm:text-base text-gray-500 [font-family:'Inter',sans-serif]">
-                  У вас пока нет заказов
+                  {t('myOrders.noOrders')}
                 </p>
                 <Link href="/create-order">
                   <Button className="mt-4">
-                    Создать первый заказ
+                    {t('myOrders.createFirstOrder')}
                   </Button>
                 </Link>
               </div>
@@ -215,12 +207,12 @@ export const MyOrders = (): JSX.Element => {
               <>
                 {/* Desktop Table Header */}
                 <div className="hidden md:grid grid-cols-6 gap-4 pb-4 border-b border-gray-200">
-                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">ID</div>
-                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Тип</div>
-                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Место</div>
-                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Дата</div>
-                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Статус</div>
-                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">Действия</div>
+                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.id')}</div>
+                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.type')}</div>
+                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.location')}</div>
+                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.date')}</div>
+                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">{t('common.status')}</div>
+                  <div className="text-sm font-medium text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.actions')}</div>
                 </div>
 
                 {/* Desktop Table Rows */}
@@ -231,7 +223,7 @@ export const MyOrders = (): JSX.Element => {
                         #{order.id}
                       </div>
                       <div className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
-                        {mealTypeNames[order.mealType] || order.mealType}
+                        {t(`order.${order.mealType}` as any)}
                       </div>
                       <div className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
                         {editingOrderId === order.id ? (
@@ -240,7 +232,7 @@ export const MyOrders = (): JSX.Element => {
                             onValueChange={(value) => setNewPickupLocationId(parseInt(value))}
                           >
                             <SelectTrigger className="w-full" data-testid={`select-location-${order.id}`}>
-                              <SelectValue placeholder="Выберите место" />
+                              <SelectValue placeholder={t('myOrders.selectLocation')} />
                             </SelectTrigger>
                             <SelectContent>
                               {pickupLocations.map((location) => (
@@ -259,7 +251,7 @@ export const MyOrders = (): JSX.Element => {
                       </div>
                       <div>
                         <Badge className={`${statusColors[order.status] || 'bg-gray-100 text-gray-700'} border-0 font-medium [font-family:'Inter',sans-serif]`}>
-                          {statusNames[order.status] || order.status}
+                          {t(`myOrders.status.${order.status}` as any)}
                         </Badge>
                       </div>
                       <div className="flex gap-2">
@@ -307,28 +299,28 @@ export const MyOrders = (): JSX.Element => {
                     <div key={order.id} className="p-4 bg-gray-50 rounded-lg space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-sm font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                          Заказ #{order.id}
+                          {t('myOrders.orderId')} #{order.id}
                         </span>
                         <Badge className={`${statusColors[order.status] || 'bg-gray-100 text-gray-700'} border-0 font-medium text-xs [font-family:'Inter',sans-serif]`}>
-                          {statusNames[order.status] || order.status}
+                          {t(`myOrders.status.${order.status}` as any)}
                         </Badge>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
-                          <span className="text-gray-600 [font-family:'Inter',sans-serif]">Тип:</span>
+                          <span className="text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.type')}</span>
                           <span className="ml-1 text-gray-900 [font-family:'Inter',sans-serif]">
-                            {mealTypeNames[order.mealType] || order.mealType}
+                            {t(`order.${order.mealType}` as any)}
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-600 [font-family:'Inter',sans-serif]">Дата:</span>
+                          <span className="text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.date')}</span>
                           <span className="ml-1 text-gray-900 [font-family:'Inter',sans-serif]">
                             {format(new Date(order.date), 'dd.MM.yyyy', { locale: ru })}
                           </span>
                         </div>
                       </div>
                       <div className="text-sm">
-                        <span className="text-gray-600 [font-family:'Inter',sans-serif]">Место:</span>
+                        <span className="text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.location')}</span>
                         {editingOrderId === order.id ? (
                           <div className="mt-1 space-y-2">
                             <Select
@@ -336,7 +328,7 @@ export const MyOrders = (): JSX.Element => {
                               onValueChange={(value) => setNewPickupLocationId(parseInt(value))}
                             >
                               <SelectTrigger className="w-full" data-testid={`select-location-mobile-${order.id}`}>
-                                <SelectValue placeholder="Выберите место" />
+                                <SelectValue placeholder={t('myOrders.selectLocation')} />
                               </SelectTrigger>
                               <SelectContent>
                                 {pickupLocations.map((location) => (
@@ -356,7 +348,7 @@ export const MyOrders = (): JSX.Element => {
                                 data-testid={`button-save-mobile-${order.id}`}
                               >
                                 <Check className="h-4 w-4 mr-1" />
-                                Сохранить
+                                {t('common.save')}
                               </Button>
                               <Button
                                 size="sm"
@@ -367,7 +359,7 @@ export const MyOrders = (): JSX.Element => {
                                 data-testid={`button-cancel-mobile-${order.id}`}
                               >
                                 <X className="h-4 w-4 mr-1" />
-                                Отмена
+                                {t('common.cancel')}
                               </Button>
                             </div>
                           </div>
@@ -387,7 +379,7 @@ export const MyOrders = (): JSX.Element => {
                             data-testid={`button-edit-mobile-${order.id}`}
                           >
                             <Edit2 className="h-4 w-4 mr-1" />
-                            Изменить место выдачи
+                            {t('myOrders.editLocation')}
                           </Button>
                         </div>
                       )}

@@ -1,31 +1,33 @@
-import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
-import { PackageSearch } from "lucide-react";
+import { useLocation } from "wouter";
+import { ArrowLeft } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const operatorLoginSchema = z.object({
-  username: z.string().min(1, "Имя пользователя обязательно"),
-  password: z.string().min(1, "Пароль обязателен"),
+  username: z.string().min(1, "validation.required"),
+  password: z.string().min(1, "validation.required"),
 });
 
 type OperatorLoginForm = z.infer<typeof operatorLoginSchema>;
 
 export default function OperatorLogin() {
-  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { login } = useAuth();
-  
-  const form = useForm<OperatorLoginForm>({
+  const [, setLocation] = useLocation();
+  const { t } = useLanguage();
+
+  const operatorForm = useForm<OperatorLoginForm>({
     resolver: zodResolver(operatorLoginSchema),
     defaultValues: {
       username: "",
@@ -33,7 +35,7 @@ export default function OperatorLogin() {
     },
   });
 
-  const loginMutation = useMutation({
+  const operatorLoginMutation = useMutation({
     mutationFn: async (data: OperatorLoginForm) => {
       return await apiRequest("/api/operator/login", "POST", { 
         username: data.username, 
@@ -43,95 +45,106 @@ export default function OperatorLogin() {
     onSuccess: (data: any) => {
       login(data.user);
       toast({
-        title: "Успешный вход",
-        description: `Добро пожаловать, ${data.user.fullName || data.user.username}!`,
+        title: t('auth.loginSuccess'),
+        description: `${t('auth.welcomeBack')}, ${data.user.username}!`,
       });
-      setLocation("/operator/orders");
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка входа",
-        description: error.message || "Неверные учетные данные оператора",
+        title: t('messages.error'),
+        description: error.message || t('validation.invalidCredentials'),
         variant: "destructive",
       });
     },
   });
 
-  const onSubmit = (data: OperatorLoginForm) => {
-    loginMutation.mutate(data);
+  const onOperatorSubmit = (data: OperatorLoginForm) => {
+    operatorLoginMutation.mutate(data);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-white p-4">
-      <Card className="w-full max-w-md shadow-xl border-red-100">
-        <CardHeader className="space-y-2 text-center pb-6">
-          <div className="flex justify-center mb-2">
-            <div className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center">
-              <PackageSearch className="w-8 h-8 text-white" />
+    <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-6">
+      <Card className="w-full max-w-md border-0 shadow-none">
+        <CardContent className="p-0">
+          <div className="flex flex-col items-center space-y-4 sm:space-y-6">
+            {/* Back Button and Language Switcher */}
+            <div className="w-full flex justify-between items-center mt-4">
+              <Button
+                data-testid="button-back"
+                variant="ghost"
+                onClick={() => setLocation("/")}
+                className="text-gray-600 hover:text-gray-900"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                {t('common.back')}
+              </Button>
+              <LanguageSwitcher />
             </div>
-          </div>
-          <CardTitle className="text-2xl sm:text-3xl font-bold text-gray-900">
-            Вход для оператора
-          </CardTitle>
-          <CardDescription className="text-sm sm:text-base text-gray-600">
-            Введите учетные данные для выдачи заказов
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="username" className="text-sm font-medium text-gray-900">
-                Имя пользователя
-              </Label>
-              <Input
-                id="username"
-                type="text"
-                placeholder="Введите имя пользователя"
-                className="w-full h-11"
-                data-testid="input-operator-username"
-                {...form.register("username")}
+
+            {/* Logo */}
+            <div className="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-red-600 rounded-full">
+              <img
+                className="w-[18px] h-5 sm:w-[21px] sm:h-6"
+                alt="Frame"
+                src="/figmaAssets/frame.svg"
               />
-              {form.formState.errors.username && (
-                <p className="text-sm text-red-600">{form.formState.errors.username.message}</p>
-              )}
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm font-medium text-gray-900">
-                Пароль
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Введите пароль"
-                className="w-full h-11"
-                data-testid="input-operator-password"
-                {...form.register("password")}
-              />
-              {form.formState.errors.password && (
-                <p className="text-sm text-red-600">{form.formState.errors.password.message}</p>
-              )}
+            {/* Headings */}
+            <div className="text-center space-y-1 sm:space-y-2">
+              <h1 className="font-bold text-2xl sm:text-3xl text-gray-900 [font-family:'Inter',sans-serif] tracking-[0]">
+                {t('auth.operatorLogin')}
+              </h1>
+              <p className="font-normal text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif] tracking-[0]">
+                {t('operator.orderManagement')}
+              </p>
             </div>
 
-            <Button
-              type="submit"
-              className="w-full h-11 bg-red-600 hover:bg-red-700 text-white font-medium"
-              disabled={loginMutation.isPending}
-              data-testid="button-operator-login"
-            >
-              {loginMutation.isPending ? "Вход..." : "Войти"}
-            </Button>
-          </form>
+            {/* Operator Form */}
+            <form onSubmit={operatorForm.handleSubmit(onOperatorSubmit)} className="w-full space-y-4 sm:space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="username" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  {t('auth.username')}
+                </Label>
+                <Input
+                  data-testid="input-username"
+                  id="username"
+                  type="text"
+                  placeholder={t('auth.username')}
+                  className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
+                  {...operatorForm.register("username")}
+                />
+                {operatorForm.formState.errors.username && (
+                  <p className="text-sm text-red-600">{t(operatorForm.formState.errors.username.message || '')}</p>
+                )}
+              </div>
 
-          <div className="mt-6 text-center">
-            <Button
-              variant="link"
-              onClick={() => setLocation("/")}
-              className="text-red-600 hover:text-red-700"
-              data-testid="link-back-to-main"
-            >
-              Вернуться на главную
-            </Button>
+              <div className="space-y-2">
+                <Label htmlFor="password" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
+                  {t('auth.password')}
+                </Label>
+                <Input
+                  data-testid="input-password"
+                  id="password"
+                  type="password"
+                  placeholder={t('auth.enterPassword')}
+                  className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
+                  {...operatorForm.register("password")}
+                />
+                {operatorForm.formState.errors.password && (
+                  <p className="text-sm text-red-600">{t(operatorForm.formState.errors.password.message || '')}</p>
+                )}
+              </div>
+
+              <Button
+                data-testid="button-submit"
+                type="submit"
+                className="w-full h-11 sm:h-12 bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
+                disabled={operatorLoginMutation.isPending}
+              >
+                {operatorLoginMutation.isPending ? `${t('common.loading')}` : t('auth.loginButton')}
+              </Button>
+            </form>
           </div>
         </CardContent>
       </Card>

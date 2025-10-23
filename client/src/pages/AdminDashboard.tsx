@@ -7,10 +7,13 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { Order } from "@shared/schema";
+import { useLanguage } from '@/context/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export const AdminDashboard = (): JSX.Element => {
   const { user, logout } = useAuth();
   const [location] = useLocation();
+  const { t } = useLanguage();
 
   const { data: orders = [], isLoading } = useQuery<Order[]>({
     queryKey: ['/api/admin/orders'],
@@ -31,10 +34,10 @@ export const AdminDashboard = (): JSX.Element => {
                      location.includes('/admin/reports') ? 'reports' : 'orders';
 
   const menuItems = [
-    { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
-    { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
-    { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
-    { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
+    { id: 'orders', label: t('admin.orders'), icon: ShoppingCart, href: '/admin/orders' },
+    { id: 'users', label: t('admin.users'), icon: Users, href: '/admin/users' },
+    { id: 'organizations', label: t('admin.organizations'), icon: Building2, href: '/admin/organizations' },
+    { id: 'reports', label: t('admin.reports'), icon: FileText, href: '/admin/reports' },
   ];
 
   return (
@@ -42,7 +45,7 @@ export const AdminDashboard = (): JSX.Element => {
       {/* Sidebar */}
       <div className="w-64 bg-white border-r border-gray-200 flex flex-col">
         <div className="p-6">
-          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+          <h1 className="text-lg font-semibold text-gray-900">{t('admin.management')}</h1>
         </div>
         
         <nav className="flex-1 px-4 space-y-2">
@@ -73,13 +76,14 @@ export const AdminDashboard = (): JSX.Element => {
         <main className="flex-1 p-8">
           {/* Header with user actions */}
           <div className="flex justify-end items-center mb-6 gap-2">
+            <LanguageSwitcher />
             <Link
               href="/admin/change-password"
               className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
               data-testid="button-change-password"
             >
               <Lock className="w-4 h-4" />
-              <span>Изменить пароль</span>
+              <span>{t('common.changePassword')}</span>
             </Link>
             <Button
               onClick={logout}
@@ -89,16 +93,16 @@ export const AdminDashboard = (): JSX.Element => {
               data-testid="button-logout"
             >
               <LogOut className="w-4 h-4" />
-              <span>Выйти</span>
+              <span>{t('common.logout')}</span>
             </Button>
           </div>
 
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              Статистика заказов
+              {t('adminDashboard.statistics')}
             </h1>
             <p className="text-gray-600">
-              Анализ заказов по дням, организациям и местам выдачи
+              {t('adminDashboard.analysis')}
             </p>
           </div>
 
@@ -111,7 +115,7 @@ export const AdminDashboard = (): JSX.Element => {
                     <ShoppingCart className="w-6 h-6 text-red-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Всего заказов</p>
+                    <p className="text-sm font-medium text-gray-600">{t('adminDashboard.totalOrders')}</p>
                     <p className="text-2xl font-bold text-gray-900">{totalOrders.toLocaleString()}</p>
                   </div>
                 </div>
@@ -125,7 +129,7 @@ export const AdminDashboard = (): JSX.Element => {
                     <div className="w-3 h-3 bg-red-500 rounded-full"></div>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Подтверждено</p>
+                    <p className="text-sm font-medium text-gray-600">{t('adminDashboard.confirmed')}</p>
                     <p className="text-2xl font-bold text-gray-900">{confirmedOrders.toLocaleString()}</p>
                   </div>
                 </div>
@@ -139,7 +143,7 @@ export const AdminDashboard = (): JSX.Element => {
                     <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-600">Выдано</p>
+                    <p className="text-sm font-medium text-gray-600">{t('adminDashboard.issued')}</p>
                     <p className="text-2xl font-bold text-gray-900">{pickedUpOrders}</p>
                   </div>
                 </div>
@@ -152,14 +156,14 @@ export const AdminDashboard = (): JSX.Element => {
             <Card className="border border-gray-200">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900">Заказы по дням</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">{t('adminDashboard.ordersByDays')}</h3>
                   <Button variant="outline" size="sm">
                     <Download className="w-4 h-4 mr-2" />
-                    Экспорт
+                    {t('common.export')}
                   </Button>
                 </div>
                 <div className="h-64 bg-gray-50 rounded-lg flex items-center justify-center text-gray-500">
-                  График заказов по дням
+                  {t('adminDashboard.ordersByDays')}
                 </div>
               </CardContent>
             </Card>
@@ -167,14 +171,14 @@ export const AdminDashboard = (): JSX.Element => {
             <Card className="border border-gray-200">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900">По организациям</h3>
+                  <h3 className="text-lg font-semibold text-gray-900">{t('adminDashboard.ordersByOrganizations')}</h3>
                   <Button variant="outline" size="sm">
                     <Download className="w-4 h-4 mr-2" />
-                    Экспорт
+                    {t('common.export')}
                   </Button>
                 </div>
                 <div className="h-64 bg-gray-50 rounded-lg flex items-center justify-center text-gray-500">
-                  График по организациям
+                  {t('adminDashboard.ordersByOrganizations')}
                 </div>
               </CardContent>
             </Card>
@@ -184,20 +188,20 @@ export const AdminDashboard = (): JSX.Element => {
           <Card className="border border-gray-200">
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-lg font-semibold text-gray-900">Статистика по местам выдачи</h3>
+                <h3 className="text-lg font-semibold text-gray-900">{t('adminDashboard.statisticsByLocation')}</h3>
                 <div className="flex space-x-2">
                   <Button variant="outline" size="sm">
                     <BarChart3 className="w-4 h-4 mr-2" />
-                    График
+                    {t('adminDashboard.chart')}
                   </Button>
                   <Button variant="outline" size="sm">
                     <Table className="w-4 h-4 mr-2" />
-                    Таблица
+                    {t('adminDashboard.table')}
                   </Button>
                 </div>
               </div>
               <div className="h-64 bg-gray-50 rounded-lg flex items-center justify-center text-gray-500">
-                Статистика по местам выдачи
+                {t('adminDashboard.statisticsByLocation')}
               </div>
             </CardContent>
           </Card>

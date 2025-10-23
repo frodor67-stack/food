@@ -12,22 +12,24 @@ import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useLanguage } from "@/context/LanguageContext";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const employeeLoginSchema = z.object({
-  employeeId: z.string().min(1, "Введите табельный номер"),
-  password: z.string().min(1, "Введите пароль"),
+  employeeId: z.string().min(1, "validation.required"),
+  password: z.string().min(1, "validation.required"),
 });
 
 const passwordSetupSchema = z.object({
-  employeeId: z.string().min(1, "Табельный номер обязателен"),
+  employeeId: z.string().min(1, "validation.required"),
   newPassword: z.string()
-    .min(6, "Пароль должен содержать минимум 6 символов")
+    .min(6, "validation.passwordTooShort")
     .refine((val) => val !== "123456", {
-      message: "Пароль не может быть \"123456\". Придумайте другой пароль",
+      message: "validation.forbidden123456",
     }),
-  confirmPassword: z.string().min(1, "Подтвердите пароль"),
+  confirmPassword: z.string().min(1, "validation.required"),
 }).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Пароли не совпадают",
+  message: "validation.passwordsNotMatch",
   path: ["confirmPassword"],
 });
 
@@ -38,6 +40,7 @@ export const EmployeeLogin = (): JSX.Element => {
   const { toast } = useToast();
   const { login } = useAuth();
   const [, setLocation] = useLocation();
+  const { t } = useLanguage();
   const [showPasswordSetup, setShowPasswordSetup] = useState(false);
   const [checkedEmployee, setCheckedEmployee] = useState<any>(null);
   const [userStatus, setUserStatus] = useState<{
@@ -63,7 +66,6 @@ export const EmployeeLogin = (): JSX.Element => {
     },
   });
 
-  // Мутация для автоматической проверки статуса пользователя
   const checkUserExistsMutation = useMutation({
     mutationFn: async (data: { employeeId: string }) => {
       return await apiRequest("/api/check-user-exists", "POST", data);
@@ -76,7 +78,6 @@ export const EmployeeLogin = (): JSX.Element => {
     },
   });
 
-  // Автоматическая проверка при изменении данных в форме
   const watchedEmployeeId = employeeForm.watch("employeeId");
 
   useEffect(() => {
@@ -103,14 +104,14 @@ export const EmployeeLogin = (): JSX.Element => {
     onSuccess: (data: any) => {
       login(data.user);
       toast({
-        title: "Успешный вход",
-        description: "Добро пожаловать в систему!",
+        title: t('auth.loginSuccess'),
+        description: t('auth.welcomeBack'),
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка входа",
-        description: error.message || "Неверные учетные данные",
+        title: t('messages.error'),
+        description: error.message || t('validation.invalidCredentials'),
         variant: "destructive",
       });
     },
@@ -127,16 +128,16 @@ export const EmployeeLogin = (): JSX.Element => {
     onSuccess: (data: any) => {
       login(data.user);
       toast({
-        title: "Пароль установлен",
-        description: "Добро пожаловать в систему!",
+        title: t('messages.success'),
+        description: t('auth.welcomeBack'),
       });
       setShowPasswordSetup(false);
       setCheckedEmployee(null);
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка установки пароля",
-        description: error.message || "Попробуйте еще раз",
+        title: t('messages.error'),
+        description: error.message || t('messages.errorOccurred'),
         variant: "destructive",
       });
     },
@@ -149,22 +150,22 @@ export const EmployeeLogin = (): JSX.Element => {
         setShowPasswordSetup(true);
         passwordSetupForm.setValue("employeeId", userStatus.user.employeeId);
         toast({
-          title: "Требуется установка пароля",
-          description: `Добро пожаловать, ${userStatus.user.fullName}! Установите новый пароль для входа.`,
+          title: t('auth.setupPassword'),
+          description: `${t('employee.welcome')}, ${userStatus.user.fullName}!`,
         });
       } else {
         employeeLoginMutation.mutate(data);
       }
     } else if (userStatus && !userStatus.exists) {
       toast({
-        title: "Пользователь не найден",
-        description: "Обратитесь к администратору для создания учетной записи",
+        title: t('messages.error'),
+        description: t('validation.invalidCredentials'),
         variant: "destructive",
       });
     } else {
       toast({
-        title: "Ошибка",
-        description: "Проверьте данные и попробуйте снова",
+        title: t('messages.error'),
+        description: t('messages.errorOccurred'),
         variant: "destructive",
       });
     }
@@ -179,8 +180,8 @@ export const EmployeeLogin = (): JSX.Element => {
       <Card className="w-full max-w-md border-0 shadow-none">
         <CardContent className="p-0">
           <div className="flex flex-col items-center space-y-4 sm:space-y-6">
-            {/* Back Button */}
-            <div className="w-full flex justify-start mt-4">
+            {/* Back Button and Language Switcher */}
+            <div className="w-full flex justify-between items-center mt-4">
               <Button
                 data-testid="button-back"
                 variant="ghost"
@@ -188,8 +189,9 @@ export const EmployeeLogin = (): JSX.Element => {
                 className="text-gray-600 hover:text-gray-900"
               >
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Назад
+                {t('common.back')}
               </Button>
+              <LanguageSwitcher />
             </div>
 
             {/* Logo */}
@@ -204,10 +206,10 @@ export const EmployeeLogin = (): JSX.Element => {
             {/* Headings */}
             <div className="text-center space-y-1 sm:space-y-2">
               <h1 className="font-bold text-2xl sm:text-3xl text-gray-900 [font-family:'Inter',sans-serif] tracking-[0]">
-                Вход для сотрудника
+                {t('auth.employeeLogin')}
               </h1>
               <p className="font-normal text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif] tracking-[0]">
-                Заказ питания
+                {t('employee.orderFood')}
               </p>
             </div>
 
@@ -217,44 +219,44 @@ export const EmployeeLogin = (): JSX.Element => {
               <form onSubmit={passwordSetupForm.handleSubmit(onPasswordSetup)} className="w-full space-y-4 sm:space-y-6">
                 <div className="p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg">
                   <p className="text-red-800 text-sm font-medium">
-                    Пользователь: {checkedEmployee?.fullName}
+                    {t('common.user')}: {checkedEmployee?.fullName}
                   </p>
                   <p className="text-red-600 text-xs mt-1">
-                    Установите новый пароль для входа в систему
+                    {t('auth.setupPassword')}
                   </p>
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="newPassword" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
-                    Новый пароль
+                    {t('auth.newPassword')}
                   </Label>
                   <Input
                     data-testid="input-new-password"
                     id="newPassword"
                     type="password"
-                    placeholder="Минимум 6 символов"
+                    placeholder={t('validation.passwordTooShort')}
                     className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...passwordSetupForm.register("newPassword")}
                   />
                   {passwordSetupForm.formState.errors.newPassword && (
-                    <p className="text-sm text-red-600">{passwordSetupForm.formState.errors.newPassword.message}</p>
+                    <p className="text-sm text-red-600">{t(passwordSetupForm.formState.errors.newPassword.message || '')}</p>
                   )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="confirmPassword" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
-                    Подтвердите пароль
+                    {t('auth.confirmPassword')}
                   </Label>
                   <Input
                     data-testid="input-confirm-password"
                     id="confirmPassword"
                     type="password"
-                    placeholder="Повторите пароль"
+                    placeholder={t('auth.confirmPassword')}
                     className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...passwordSetupForm.register("confirmPassword")}
                   />
                   {passwordSetupForm.formState.errors.confirmPassword && (
-                    <p className="text-sm text-red-600">{passwordSetupForm.formState.errors.confirmPassword.message}</p>
+                    <p className="text-sm text-red-600">{t(passwordSetupForm.formState.errors.confirmPassword.message || '')}</p>
                   )}
                 </div>
 
@@ -270,7 +272,7 @@ export const EmployeeLogin = (): JSX.Element => {
                       passwordSetupForm.reset();
                     }}
                   >
-                    Отмена
+                    {t('common.cancel')}
                   </Button>
                   <Button
                     data-testid="button-set-password"
@@ -278,7 +280,7 @@ export const EmployeeLogin = (): JSX.Element => {
                     className="w-full sm:flex-1 h-11 sm:h-12 bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
                     disabled={setPasswordMutation.isPending}
                   >
-                    {setPasswordMutation.isPending ? "Установка..." : "Установить пароль"}
+                    {setPasswordMutation.isPending ? `${t('common.loading')}` : t('auth.setupPassword')}
                   </Button>
                 </div>
               </form>
@@ -287,18 +289,18 @@ export const EmployeeLogin = (): JSX.Element => {
               <form onSubmit={employeeForm.handleSubmit(onEmployeeSubmit)} className="w-full space-y-4 sm:space-y-6">
                 <div className="space-y-2">
                   <Label htmlFor="employeeId" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
-                    Табельный номер
+                    {t('auth.employeeId')}
                   </Label>
                   <Input
                     data-testid="input-employee-id"
                     id="employeeId"
                     type="text"
-                    placeholder="Например: 3018"
+                    placeholder={t('auth.enterEmployeeId')}
                     className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...employeeForm.register("employeeId")}
                   />
                   {employeeForm.formState.errors.employeeId && (
-                    <p className="text-sm text-red-600">{employeeForm.formState.errors.employeeId.message}</p>
+                    <p className="text-sm text-red-600">{t(employeeForm.formState.errors.employeeId.message || '')}</p>
                   )}
                   
                   {/* Status indicator */}
@@ -312,27 +314,27 @@ export const EmployeeLogin = (): JSX.Element => {
                     }`}>
                       {userStatus.exists 
                         ? userStatus.needsPasswordSetup 
-                          ? `${userStatus.user?.fullName} - требуется установка пароля`
-                          : `${userStatus.user?.fullName} - пользователь найден`
-                        : "Пользователь не найден - обратитесь к администратору"}
+                          ? `${userStatus.user?.fullName} - ${t('auth.setupPassword')}`
+                          : `${userStatus.user?.fullName}`
+                        : t('validation.invalidCredentials')}
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="password" className="text-sm sm:text-base font-medium text-gray-900 [font-family:'Inter',sans-serif]">
-                    Пароль
+                    {t('auth.password')}
                   </Label>
                   <Input
                     data-testid="input-password"
                     id="password"
                     type="password"
-                    placeholder="Введите пароль"
+                    placeholder={t('auth.enterPassword')}
                     className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
                     {...employeeForm.register("password")}
                   />
                   {employeeForm.formState.errors.password && (
-                    <p className="text-sm text-red-600">{employeeForm.formState.errors.password.message}</p>
+                    <p className="text-sm text-red-600">{t(employeeForm.formState.errors.password.message || '')}</p>
                   )}
                 </div>
 
@@ -342,7 +344,7 @@ export const EmployeeLogin = (): JSX.Element => {
                   className="w-full h-11 sm:h-12 bg-red-600 hover:bg-red-700 text-white text-sm sm:text-base font-medium [font-family:'Inter',sans-serif]"
                   disabled={employeeLoginMutation.isPending || (userStatus ? !userStatus.exists : false)}
                 >
-                  {employeeLoginMutation.isPending ? "Вход..." : "Войти"}
+                  {employeeLoginMutation.isPending ? `${t('common.loading')}` : t('auth.loginButton')}
                 </Button>
               </form>
             )}

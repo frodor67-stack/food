@@ -12,25 +12,28 @@ import { apiRequest } from "@/lib/queryClient";
 import { useAuth } from "@/context/AuthContext";
 import { Lock } from "lucide-react";
 import { getInitials } from "@/lib/utils";
-
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, "Введите текущий пароль"),
-  newPassword: z.string()
-    .min(6, "Пароль должен быть не менее 6 символов")
-    .refine((val) => val !== "123456", {
-      message: "Пароль не может быть \"123456\". Придумайте другой пароль",
-    }),
-  confirmPassword: z.string().min(1, "Подтвердите новый пароль"),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Пароли не совпадают",
-  path: ["confirmPassword"],
-});
-
-type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
+import { useLanguage } from '@/context/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 export const UserProfile = () => {
   const { toast } = useToast();
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
+
+  const changePasswordSchema = z.object({
+    currentPassword: z.string().min(1, t('profile.enterCurrentPassword')),
+    newPassword: z.string()
+      .min(6, t('profile.passwordMinLength'))
+      .refine((val) => val !== "123456", {
+        message: t('profile.insecurePassword'),
+      }),
+    confirmPassword: z.string().min(1, t('profile.confirmNewPassword')),
+  }).refine((data) => data.newPassword === data.confirmPassword, {
+    message: t('profile.passwordsMismatch'),
+    path: ["confirmPassword"],
+  });
+
+  type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
 
   const form = useForm<ChangePasswordForm>({
     resolver: zodResolver(changePasswordSchema),
@@ -50,16 +53,16 @@ export const UserProfile = () => {
     },
     onSuccess: () => {
       toast({
-        title: "Успешно",
-        description: "Пароль успешно изменен",
+        title: t('common.success'),
+        description: t('profile.passwordChanged'),
       });
       form.reset();
     },
     onError: (error: any) => {
       toast({
         variant: "destructive",
-        title: "Ошибка",
-        description: error.message || "Не удалось изменить пароль",
+        title: t('common.error'),
+        description: error.message || t('profile.passwordChangeFailed'),
       });
     },
   });
@@ -87,24 +90,25 @@ export const UserProfile = () => {
             
             <nav className="hidden md:flex space-x-6 lg:space-x-8">
               <Link href="/create-order" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                Создать заказ
+                {t('order.create')}
               </Link>
               <Link href="/my-orders" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                Мои заказы
+                {t('myOrders.title')}
               </Link>
               <Link href="/pickup" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                Получение заказа
+                {t('order.pickup')}
               </Link>
             </nav>
 
             <div className="flex items-center space-x-2 sm:space-x-3">
+              <LanguageSwitcher />
               <Link href="/user/profile" aria-label="Профиль">
                 <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-400 rounded-full flex items-center justify-center text-xs font-medium text-white cursor-pointer">
                   {getInitials(user?.fullName)}
                 </div>
               </Link>
               <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
-                Выйти
+                {t('common.logout')}
               </Button>
             </div>
           </div>
@@ -112,13 +116,13 @@ export const UserProfile = () => {
           {/* Mobile Navigation */}
           <nav className="md:hidden flex overflow-x-auto pb-3 pt-1 space-x-4 -mx-4 px-4">
             <Link href="/create-order" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
-              Создать заказ
+              {t('order.create')}
             </Link>
             <Link href="/my-orders" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
-              Мои заказы
+              {t('myOrders.title')}
             </Link>
             <Link href="/pickup" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
-              Получение заказа
+              {t('order.pickup')}
             </Link>
           </nav>
         </div>
@@ -128,29 +132,29 @@ export const UserProfile = () => {
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
         <div className="mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
-            Профиль
+            {t('profile.profile')}
           </h1>
           <p className="text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif]">
-            Управление профилем и настройками
+            {t('profile.manageSettings')}
           </p>
         </div>
 
         {/* User Info Card */}
         <Card className="border border-gray-200 mb-6">
           <CardHeader>
-            <CardTitle className="text-lg">Информация о пользователе</CardTitle>
+            <CardTitle className="text-lg">{t('profile.userInfo')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex justify-between items-center py-2 border-b border-gray-100">
-              <span className="text-sm text-gray-600">ФИО:</span>
+              <span className="text-sm text-gray-600">{t('profile.fullName')}:</span>
               <span className="text-sm font-medium text-gray-900">{user?.fullName}</span>
             </div>
             <div className="flex justify-between items-center py-2 border-b border-gray-100">
-              <span className="text-sm text-gray-600">Табельный номер:</span>
+              <span className="text-sm text-gray-600">{t('profile.employeeIdLabel')}</span>
               <span className="text-sm font-medium text-gray-900">{user?.employeeId}</span>
             </div>
             <div className="flex justify-between items-center py-2">
-              <span className="text-sm text-gray-600">Email:</span>
+              <span className="text-sm text-gray-600">{t('profile.email')}:</span>
               <span className="text-sm font-medium text-gray-900">{user?.email || "—"}</span>
             </div>
           </CardContent>
@@ -161,7 +165,7 @@ export const UserProfile = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Lock className="h-5 w-5" />
-              Изменить пароль
+              {t('profile.changePassword')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -172,12 +176,12 @@ export const UserProfile = () => {
                   name="currentPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Текущий пароль</FormLabel>
+                      <FormLabel>{t('profile.currentPassword')}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type="password"
-                          placeholder="Введите текущий пароль"
+                          placeholder={t('profile.enterCurrentPasswordPlaceholder')}
                           data-testid="input-current-password"
                         />
                       </FormControl>
@@ -191,12 +195,12 @@ export const UserProfile = () => {
                   name="newPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Новый пароль</FormLabel>
+                      <FormLabel>{t('profile.newPassword')}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type="password"
-                          placeholder="Минимум 6 символов"
+                          placeholder={t('profile.min6Characters')}
                           data-testid="input-new-password"
                         />
                       </FormControl>
@@ -210,12 +214,12 @@ export const UserProfile = () => {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Подтвердите новый пароль</FormLabel>
+                      <FormLabel>{t('profile.confirmPassword')}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type="password"
-                          placeholder="Повторите новый пароль"
+                          placeholder={t('profile.repeatNewPassword')}
                           data-testid="input-confirm-password"
                         />
                       </FormControl>
@@ -230,14 +234,14 @@ export const UserProfile = () => {
                   disabled={changePasswordMutation.isPending}
                   data-testid="button-change-password"
                 >
-                  {changePasswordMutation.isPending ? "Изменение..." : "Изменить пароль"}
+                  {changePasswordMutation.isPending ? t('profile.changing') : t('profile.changePassword')}
                 </Button>
               </form>
             </Form>
 
             <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
               <p className="text-sm text-yellow-800">
-                <strong>⚠️ Важно:</strong> После изменения пароля вам нужно будет войти заново с новым паролем.
+                <strong>{t('profile.importantPasswordChange')}</strong> {t('profile.reloginRequired')}
               </p>
             </div>
           </CardContent>

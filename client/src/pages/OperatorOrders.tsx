@@ -13,43 +13,33 @@ import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import type { PickupLocation } from "@shared/schema";
 import { OperatorHeader } from "@/components/OperatorHeader";
-
-const statusTranslation: Record<string, string> = {
-  confirmed: "Подтвержден",
-  picked_up: "Выдан"
-};
-
-const mealTypeTranslation: Record<string, string> = {
-  breakfast: "Завтрак",
-  lunch: "Обед",
-  dinner: "Ужин",
-  night: "Ночной обед"
-};
+import { useLanguage } from '@/context/LanguageContext';
 
 const statusColors: Record<string, string> = {
   confirmed: "bg-blue-100 text-blue-800",
   picked_up: "bg-green-100 text-green-800"
 };
 
-function getCurrentMealTypeInfo(): { type: string; label: string; timeRange: string } {
-  const now = new Date();
-  const hours = now.getHours();
-  
-  if (hours >= 7 && hours < 11) {
-    return { type: 'breakfast', label: 'Завтрак', timeRange: '7:00 - 11:00' };
-  } else if (hours >= 11 && hours < 17) {
-    return { type: 'lunch', label: 'Обед', timeRange: '11:00 - 17:00' };
-  } else if (hours >= 17 && hours < 22) {
-    return { type: 'dinner', label: 'Ужин', timeRange: '17:00 - 22:00' };
-  } else {
-    return { type: 'night', label: 'Ночной обед', timeRange: '22:00 - 7:00' };
-  }
-}
-
 export default function OperatorOrders() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const { t } = useLanguage();
+  
+  function getCurrentMealTypeInfo(): { type: string; label: string; timeRange: string } {
+    const now = new Date();
+    const hours = now.getHours();
+    
+    if (hours >= 7 && hours < 11) {
+      return { type: 'breakfast', label: t('order.breakfast'), timeRange: '7:00 - 11:00' };
+    } else if (hours >= 11 && hours < 17) {
+      return { type: 'lunch', label: t('order.lunch'), timeRange: '11:00 - 17:00' };
+    } else if (hours >= 17 && hours < 22) {
+      return { type: 'dinner', label: t('order.dinner'), timeRange: '17:00 - 22:00' };
+    } else {
+      return { type: 'night', label: t('order.nightShift'), timeRange: '22:00 - 7:00' };
+    }
+  }
   
   const currentMealInfo = getCurrentMealTypeInfo();
 
@@ -94,8 +84,8 @@ export default function OperatorOrders() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <OperatorHeader
-        title="Панель оператора"
-        subtitle={`${user.fullName} • Точка выдачи: ${pickupLocation?.name || 'Загрузка...'}`}
+        title={t('operator.panel')}
+        subtitle={`${user.fullName} • ${t('operator.pickupPoint')}: ${pickupLocation?.name || t('common.loading')}`}
         actions={
           <Button
             onClick={() => setLocation("/operator/issue")}
@@ -103,7 +93,7 @@ export default function OperatorOrders() {
             data-testid="button-issue-orders"
           >
             <Package className="w-4 h-4 mr-2" />
-            Выдать заказ
+            {t('operator.issueOrder')}
           </Button>
         }
       />
@@ -115,18 +105,18 @@ export default function OperatorOrders() {
             <div className="flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <CardTitle className="text-xl font-semibold">
-                  Список заказов
+                  {t('operator.ordersList')}
                 </CardTitle>
                 
                 <div className="flex flex-col sm:flex-row gap-2">
                   <Select value={statusFilter} onValueChange={setStatusFilter}>
                     <SelectTrigger className="w-full sm:w-48" data-testid="select-status-filter">
-                      <SelectValue placeholder="Фильтр по статусу" />
+                      <SelectValue placeholder={t('operator.statusFilter')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Все статусы</SelectItem>
-                      <SelectItem value="confirmed">Подтвержден</SelectItem>
-                      <SelectItem value="picked_up">Выдан</SelectItem>
+                      <SelectItem value="all">{t('operator.allStatuses')}</SelectItem>
+                      <SelectItem value="confirmed">{t('myOrders.status.confirmed')}</SelectItem>
+                      <SelectItem value="picked_up">{t('myOrders.status.picked_up')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -135,7 +125,7 @@ export default function OperatorOrders() {
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-center gap-2 text-sm">
                   <Calendar className="w-4 h-4 text-blue-600" />
-                  <span className="font-medium text-blue-900">Текущий период выдачи:</span>
+                  <span className="font-medium text-blue-900">{t('operator.currentPeriod')}:</span>
                   <span className="text-blue-700">{currentMealInfo.label}</span>
                   <span className="text-blue-600">({currentMealInfo.timeRange})</span>
                   <span className="text-blue-600 ml-2">• {format(new Date(), "d MMMM yyyy", { locale: ru })}</span>
@@ -156,12 +146,12 @@ export default function OperatorOrders() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>ID</TableHead>
-                      <TableHead>Сотрудник</TableHead>
-                      <TableHead>Табельный №</TableHead>
-                      <TableHead>Тип питания</TableHead>
-                      <TableHead>Дата</TableHead>
-                      <TableHead>Статус</TableHead>
+                      <TableHead>{t('myOrders.id')}</TableHead>
+                      <TableHead>{t('operator.employee')}</TableHead>
+                      <TableHead>{t('operator.employeeNumber')}</TableHead>
+                      <TableHead>{t('operator.mealType')}</TableHead>
+                      <TableHead>{t('myOrders.date')}</TableHead>
+                      <TableHead>{t('common.status')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -170,7 +160,7 @@ export default function OperatorOrders() {
                         <TableCell className="font-medium">#{order.id}</TableCell>
                         <TableCell>{order.user?.fullName || "—"}</TableCell>
                         <TableCell>{order.user?.employeeId || "—"}</TableCell>
-                        <TableCell>{mealTypeTranslation[order.mealType] || order.mealType}</TableCell>
+                        <TableCell>{t(`order.${order.mealType}` as any)}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
                             <Calendar className="w-4 h-4 text-gray-500" />
@@ -182,7 +172,7 @@ export default function OperatorOrders() {
                             className={statusColors[order.status] || "bg-gray-100 text-gray-800"}
                             data-testid={`status-${order.id}`}
                           >
-                            {statusTranslation[order.status] || order.status}
+                            {t(`myOrders.status.${order.status}` as any)}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -194,10 +184,10 @@ export default function OperatorOrders() {
               <div className="text-center py-12">
                 <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                 <p className="text-gray-500 text-lg">
-                  Нет заказов для отображения
+                  {t('operator.noOrders')}
                 </p>
                 <p className="text-gray-400 text-sm mt-2">
-                  Попробуйте изменить фильтры или проверьте позже
+                  {t('operator.tryChangingFilters')}
                 </p>
               </div>
             )}

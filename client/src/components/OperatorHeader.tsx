@@ -9,6 +9,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { User, LogOut, Lock, ChevronDown } from "lucide-react";
+import { useLanguage } from '@/context/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 interface OperatorHeaderProps {
   title: string;
@@ -19,6 +21,7 @@ interface OperatorHeaderProps {
 export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps) {
   const { user, logout } = useAuth();
   const [location, setLocation] = useLocation();
+  const { t } = useLanguage();
 
   const handleLogout = () => {
     logout();
@@ -46,6 +49,8 @@ export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps
             {/* Additional action buttons */}
             {actions}
             
+            <LanguageSwitcher />
+            
             {/* User dropdown menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -67,14 +72,14 @@ export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps
                       data-testid="menu-profile"
                     >
                       <User className="w-4 h-4 mr-2" />
-                      Профиль
+                      {t('operator.profile')}
                     </DropdownMenuItem>
                     <DropdownMenuItem 
                       onClick={navigateToProfile}
                       data-testid="menu-change-password"
                     >
                       <Lock className="w-4 h-4 mr-2" />
-                      Изменить пароль
+                      {t('profile.changePassword')}
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />
                   </>
@@ -85,7 +90,7 @@ export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps
                   data-testid="menu-logout"
                 >
                   <LogOut className="w-4 h-4 mr-2" />
-                  Выйти
+                  {t('common.logout')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

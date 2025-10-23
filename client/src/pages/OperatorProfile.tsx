@@ -15,37 +15,39 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { OperatorHeader } from "@/components/OperatorHeader";
-
-const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, "Введите текущий пароль"),
-  newPassword: z.string()
-    .min(6, "Пароль должен быть не менее 6 символов")
-    .refine((val) => val !== "123456", {
-      message: "Пароль не может быть \"123456\". Придумайте другой пароль",
-    }),
-  confirmPassword: z.string().min(1, "Подтвердите новый пароль"),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Пароли не совпадают",
-  path: ["confirmPassword"],
-});
-
-type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
-
-const mealTypes = [
-  { id: 'breakfast', label: 'Завтрак' },
-  { id: 'lunch', label: 'Обед' },
-  { id: 'dinner', label: 'Ужин' },
-  { id: 'night', label: 'Ночной обед' },
-];
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function OperatorProfile() {
   const { user, login } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   const [selectedMealTypes, setSelectedMealTypes] = useState<string[]>(
     user?.allowedMealTypes || []
   );
+
+  const changePasswordSchema = z.object({
+    currentPassword: z.string().min(1, t('profile.enterCurrentPassword')),
+    newPassword: z.string()
+      .min(6, t('profile.passwordMinLength'))
+      .refine((val) => val !== "123456", {
+        message: t('profile.insecurePassword'),
+      }),
+    confirmPassword: z.string().min(1, t('profile.confirmNewPassword')),
+  }).refine((data) => data.newPassword === data.confirmPassword, {
+    message: t('profile.passwordsMismatch'),
+    path: ["confirmPassword"],
+  });
+
+  type ChangePasswordForm = z.infer<typeof changePasswordSchema>;
+
+  const mealTypes = [
+    { id: 'breakfast', label: t('order.breakfast') },
+    { id: 'lunch', label: t('order.lunch') },
+    { id: 'dinner', label: t('order.dinner') },
+    { id: 'night', label: t('order.nightShift') },
+  ];
 
   // Если пользователь не оператор, перенаправляем
   if (!user || user.role !== "operator") {
@@ -93,16 +95,16 @@ export default function OperatorProfile() {
     },
     onSuccess: () => {
       toast({
-        title: "Успешно",
-        description: "Пароль успешно изменен",
+        title: t('common.success'),
+        description: t('profile.passwordChanged'),
       });
       form.reset();
     },
     onError: (error: any) => {
       toast({
         variant: "destructive",
-        title: "Ошибка",
-        description: error.message || "Не удалось изменить пароль",
+        title: t('common.error'),
+        description: error.message || t('profile.passwordChangeFailed'),
       });
     },
   });
@@ -120,16 +122,16 @@ export default function OperatorProfile() {
       }
       
       toast({
-        title: "Периоды обновлены",
-        description: "Разрешенные периоды выдачи успешно изменены",
+        title: t('operator.periodsUpdated'),
+        description: t('operator.periodsChangedSuccessfully'),
       });
       
       queryClient.invalidateQueries({ queryKey: ['/api/operator/orders'] });
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка обновления",
-        description: error.message || "Не удалось обновить периоды выдачи",
+        title: t('operator.updateError'),
+        description: error.message || t('operator.failedToUpdatePeriods'),
         variant: "destructive",
       });
     },
@@ -150,8 +152,8 @@ export default function OperatorProfile() {
   const handleSaveMealTypes = () => {
     if (selectedMealTypes.length === 0) {
       toast({
-        title: "Выберите периоды",
-        description: "Необходимо выбрать хотя бы один период выдачи",
+        title: t('operator.selectPeriods'),
+        description: t('operator.selectAtLeastOnePeriod'),
         variant: "destructive",
       });
       return;
@@ -164,7 +166,7 @@ export default function OperatorProfile() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <OperatorHeader
-        title="Профиль оператора"
+        title={t('operator.operatorProfile')}
         subtitle={user.fullName || user.username}
         actions={
           <Button
@@ -174,7 +176,7 @@ export default function OperatorProfile() {
             data-testid="button-back"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Назад
+            {t('common.back')}
           </Button>
         }
       />
@@ -186,30 +188,30 @@ export default function OperatorProfile() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <User className="w-5 h-5 text-red-600" />
-              Информация о профиле
+              {t('operator.profileInfo')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div>
-                <Label className="text-sm font-medium text-gray-700">Имя пользователя</Label>
+                <Label className="text-sm font-medium text-gray-700">{t('operator.username')}</Label>
                 <p className="mt-1 text-base text-gray-900">{user.username}</p>
               </div>
               {user.fullName && (
                 <div>
-                  <Label className="text-sm font-medium text-gray-700">Полное имя</Label>
+                  <Label className="text-sm font-medium text-gray-700">{t('operator.fullName')}</Label>
                   <p className="mt-1 text-base text-gray-900">{user.fullName}</p>
                 </div>
               )}
               {organization && (
                 <div>
-                  <Label className="text-sm font-medium text-gray-700">Организация</Label>
+                  <Label className="text-sm font-medium text-gray-700">{t('operator.organization')}</Label>
                   <p className="mt-1 text-base text-gray-900">{organization.name}</p>
                 </div>
               )}
               {pickupLocation && (
                 <div>
-                  <Label className="text-sm font-medium text-gray-700">Место выдачи</Label>
+                  <Label className="text-sm font-medium text-gray-700">{t('operator.pickupLocation')}</Label>
                   <p className="mt-1 text-base text-gray-900">{pickupLocation.name}</p>
                 </div>
               )}
@@ -222,13 +224,13 @@ export default function OperatorProfile() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Clock className="h-5 w-5 text-red-600" />
-              Разрешенные периоды выдачи
+              {t('operator.allowedPeriods')}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <p className="text-sm text-gray-600">
-                Выберите периоды выдачи, на которых вы можете работать
+                {t('operator.selectPeriodsYouCanWork')}
               </p>
               <div className="space-y-3">
                 {mealTypes.map((mealType) => (
@@ -254,11 +256,11 @@ export default function OperatorProfile() {
                 className="w-full bg-red-600 hover:bg-red-700 text-white"
                 data-testid="button-save-meal-types"
               >
-                {updateMealTypesMutation.isPending ? "Сохранение..." : "Сохранить периоды выдачи"}
+                {updateMealTypesMutation.isPending ? t('operator.saving') : t('operator.savePeriods')}
               </Button>
               {selectedMealTypes.length === 0 && (
                 <p className="text-sm text-red-600">
-                  Необходимо выбрать хотя бы один период выдачи
+                  {t('operator.selectAtLeastOnePeriod')}
                 </p>
               )}
             </div>
@@ -270,7 +272,7 @@ export default function OperatorProfile() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Lock className="h-5 w-5 text-red-600" />
-              Изменить пароль
+              {t('profile.changePassword')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -281,12 +283,12 @@ export default function OperatorProfile() {
                   name="currentPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Текущий пароль</FormLabel>
+                      <FormLabel>{t('profile.currentPassword')}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type="password"
-                          placeholder="Введите текущий пароль"
+                          placeholder={t('profile.enterCurrentPasswordPlaceholder')}
                           data-testid="input-current-password"
                         />
                       </FormControl>
@@ -300,12 +302,12 @@ export default function OperatorProfile() {
                   name="newPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Новый пароль</FormLabel>
+                      <FormLabel>{t('profile.newPassword')}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type="password"
-                          placeholder="Минимум 6 символов"
+                          placeholder={t('profile.min6Characters')}
                           data-testid="input-new-password"
                         />
                       </FormControl>
@@ -319,12 +321,12 @@ export default function OperatorProfile() {
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Подтвердите новый пароль</FormLabel>
+                      <FormLabel>{t('profile.confirmPassword')}</FormLabel>
                       <FormControl>
                         <Input
                           {...field}
                           type="password"
-                          placeholder="Повторите новый пароль"
+                          placeholder={t('profile.repeatNewPassword')}
                           data-testid="input-confirm-password"
                         />
                       </FormControl>
@@ -339,14 +341,14 @@ export default function OperatorProfile() {
                   disabled={changePasswordMutation.isPending}
                   data-testid="button-change-password"
                 >
-                  {changePasswordMutation.isPending ? "Изменение..." : "Изменить пароль"}
+                  {changePasswordMutation.isPending ? t('profile.changing') : t('profile.changePassword')}
                 </Button>
               </form>
             </Form>
 
             <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
               <p className="text-sm text-yellow-800">
-                <strong>⚠️ Важно:</strong> После изменения пароля вам нужно будет войти заново с новым паролем.
+                <strong>{t('profile.importantPasswordChange')}</strong> {t('profile.reloginRequired')}
               </p>
             </div>
           </CardContent>

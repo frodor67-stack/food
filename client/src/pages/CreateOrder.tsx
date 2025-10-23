@@ -14,29 +14,27 @@ import type { PickupLocation } from "@shared/schema";
 import { format, addDays } from "date-fns";
 import { ru } from "date-fns/locale";
 import { cn, getInitials } from "@/lib/utils";
+import { useLanguage } from '@/context/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
-const mealTypes = [
+const mealTypesConfig = [
   {
     id: "breakfast",
-    name: "Завтрак",
     icon: Sun,
     color: "bg-yellow-100 text-yellow-600 border-yellow-200"
   },
   {
     id: "lunch", 
-    name: "Обед",
     icon: Utensils,
     color: "bg-orange-100 text-orange-600 border-orange-200"
   },
   {
     id: "dinner",
-    name: "Ужин", 
     icon: Moon,
     color: "bg-purple-100 text-purple-600 border-purple-200"
   },
   {
     id: "night",
-    name: "Ночной обед",
     icon: Star,
     color: "bg-red-100 text-red-600 border-red-200"
   }
@@ -46,6 +44,7 @@ export const CreateOrder = (): JSX.Element => {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { user, logout } = useAuth();
+  const { t } = useLanguage();
   const [selectedMealTypes, setSelectedMealTypes] = React.useState<string[]>([]);
   const [selectedPickupLocationId, setSelectedPickupLocationId] = React.useState<string>("");
   const [selectedDates, setSelectedDates] = React.useState<string[]>([]);
@@ -97,15 +96,15 @@ export const CreateOrder = (): JSX.Element => {
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/orders'] });
       toast({
-        title: "Заказы созданы",
-        description: `Создано ${data.length} ${data.length === 1 ? 'заказ' : data.length < 5 ? 'заказа' : 'заказов'}`,
+        title: t('order.ordersCreated'),
+        description: `${t('order.ordersCreatedCount')} ${data.length} ${data.length === 1 ? 'заказ' : data.length < 5 ? 'заказа' : 'заказов'}`,
       });
       setLocation("/my-orders");
     },
     onError: (error: any) => {
       toast({
-        title: "Ошибка создания заказов",
-        description: error.message || "Произошла ошибка при создании заказов",
+        title: t('order.orderCreationFailed'),
+        description: error.message || t('order.orderCreationError'),
         variant: "destructive",
       });
     },
@@ -117,13 +116,13 @@ export const CreateOrder = (): JSX.Element => {
       const orders = [];
       for (const mealType of selectedMealTypes) {
         for (const date of selectedDates) {
-          const mealName = mealTypes.find(m => m.id === mealType)?.name;
+          const mealName = t(`order.${mealType}` as any);
           orders.push({
             userId: user?.id,
             mealType: mealType,
             pickupLocationId: parseInt(selectedPickupLocationId),
             date: date,
-            notes: `Заказ ${mealName} на ${format(new Date(date), 'dd.MM.yyyy', { locale: ru })}`
+            notes: `${t('common.order')} ${mealName} на ${format(new Date(date), 'dd.MM.yyyy', { locale: ru })}`
           });
         }
       }
@@ -132,10 +131,10 @@ export const CreateOrder = (): JSX.Element => {
   };
 
   const selectedLocationName = React.useMemo(() => {
-    if (!selectedPickupLocationId) return "Не выбрано";
+    if (!selectedPickupLocationId) return t('order.notSelected');
     const location = pickupLocations.find(loc => loc.id.toString() === selectedPickupLocationId);
-    return location?.name || "Не выбрано";
-  }, [selectedPickupLocationId, pickupLocations]);
+    return location?.name || t('order.notSelected');
+  }, [selectedPickupLocationId, pickupLocations, t]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -156,24 +155,25 @@ export const CreateOrder = (): JSX.Element => {
             
             <nav className="hidden md:flex space-x-6 lg:space-x-8">
               <Link href="/create-order" className="text-red-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-4">
-                Создать заказ
+                {t('order.create')}
               </Link>
               <Link href="/my-orders" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                Мои заказы
+                {t('myOrders.title')}
               </Link>
               <Link href="/pickup" className="text-gray-600 font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-4">
-                Получение заказа
+                {t('order.pickup')}
               </Link>
             </nav>
 
             <div className="flex items-center space-x-2 sm:space-x-3">
+              <LanguageSwitcher />
               <Link href="/user/profile" aria-label="Открыть профиль">
                 <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-300 rounded-full flex items-center justify-center text-xs font-medium text-gray-600 hover:bg-gray-400 cursor-pointer transition-colors">
                   {getInitials(user?.fullName)}
                 </div>
               </Link>
               <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
-                Выйти
+                {t('common.logout')}
               </Button>
             </div>
           </div>
@@ -181,13 +181,13 @@ export const CreateOrder = (): JSX.Element => {
           {/* Mobile Navigation */}
           <nav className="md:hidden flex overflow-x-auto pb-3 pt-1 space-x-4 -mx-4 px-4">
             <Link href="/create-order" className="text-red-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-2 whitespace-nowrap">
-              Создать заказ
+              {t('order.create')}
             </Link>
             <Link href="/my-orders" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
-              Мои заказы
+              {t('myOrders.title')}
             </Link>
             <Link href="/pickup" className="text-gray-600 text-sm font-medium [font-family:'Inter',sans-serif] hover:text-gray-900 pb-2 whitespace-nowrap">
-              Получение заказа
+              {t('order.pickup')}
             </Link>
           </nav>
         </div>
@@ -197,10 +197,10 @@ export const CreateOrder = (): JSX.Element => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12">
         <div className="mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 [font-family:'Inter',sans-serif] mb-2">
-            Создать заказ
+            {t('order.create')}
           </h1>
           <p className="text-sm sm:text-base text-gray-600 [font-family:'Inter',sans-serif]">
-            Выберите параметры вашего заказа
+            {t('order.selectParameters')}
           </p>
         </div>
 
@@ -211,12 +211,12 @@ export const CreateOrder = (): JSX.Element => {
               <div className="flex items-center space-x-2 mb-3 sm:mb-4">
                 <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                  Место получения заказа
+                  {t('order.pickupLocationLabel')}
                 </Label>
               </div>
               <Select value={selectedPickupLocationId} onValueChange={setSelectedPickupLocationId}>
                 <SelectTrigger className="w-full h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]">
-                  <SelectValue placeholder="Выберите место получения" />
+                  <SelectValue placeholder={t('order.selectPickupLocationPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {pickupLocations && pickupLocations.length > 0 ? (
@@ -227,7 +227,7 @@ export const CreateOrder = (): JSX.Element => {
                     ))
                   ) : (
                     <SelectItem value="no-locations" disabled>
-                      Нет доступных мест получения
+                      {t('order.noLocationsAvailable')}
                     </SelectItem>
                   )}
                 </SelectContent>
@@ -241,11 +241,11 @@ export const CreateOrder = (): JSX.Element => {
               <div className="flex items-center space-x-2 mb-4 sm:mb-6">
                 <Utensils className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                  Виды заказов (можно выбрать несколько)
+                  {t('order.mealTypesMultiple')}
                 </Label>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                {mealTypes.map((meal) => {
+                {mealTypesConfig.map((meal) => {
                   const IconComponent = meal.icon;
                   const isSelected = selectedMealTypes.includes(meal.id);
                   const toggleMealType = () => {
@@ -277,7 +277,7 @@ export const CreateOrder = (): JSX.Element => {
                         </div>
                         <div className="flex-1">
                           <h3 className="text-sm sm:text-base font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                            {meal.name}
+                            {t(`order.${meal.id}` as any)}
                           </h3>
                         </div>
                       </div>
@@ -294,13 +294,13 @@ export const CreateOrder = (): JSX.Element => {
               <div className="flex items-center space-x-2 mb-4 sm:mb-6">
                 <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                  Выберите дни (можно выбрать несколько)
+                  {t('order.selectDatesMultiple')}
                 </Label>
               </div>
               {!canOrderToday && (
                 <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <p className="text-sm text-yellow-800">
-                    ⏰ Заказ на сегодня недоступен. Заказы на текущий день принимаются только до 8:00 утра.
+                    {t('order.todayUnavailable')}
                   </p>
                 </div>
               )}
@@ -341,10 +341,10 @@ export const CreateOrder = (): JSX.Element => {
                           }`}>
                             {day.display}
                             {day.isToday && !day.isDisabled && (
-                              <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">Сегодня</span>
+                              <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{t('order.today')}</span>
                             )}
                             {day.isDisabled && (
-                              <span className="ml-2 text-xs text-gray-500">(недоступно)</span>
+                              <span className="ml-2 text-xs text-gray-500">{t('order.unavailable')}</span>
                             )}
                           </p>
                         </div>
@@ -360,31 +360,31 @@ export const CreateOrder = (): JSX.Element => {
           <Card className="border border-gray-200 bg-gray-50">
             <CardContent className="p-4 sm:p-6">
               <h3 className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif] mb-3 sm:mb-4">
-                Сводка заказов
+                {t('order.orderSummary')}
               </h3>
               <div className="space-y-3 sm:space-y-4 text-sm [font-family:'Inter',sans-serif]">
                 <div>
-                  <span className="text-gray-600 font-medium">Место получения:</span>
+                  <span className="text-gray-600 font-medium">{t('order.pickupLocationColon')}</span>
                   <p className="text-gray-900 mt-1">
                     {selectedLocationName}
                   </p>
                 </div>
                 <div>
-                  <span className="text-gray-600 font-medium">Виды заказов ({selectedMealTypes.length}):</span>
+                  <span className="text-gray-600 font-medium">{t('order.mealTypesCount')} ({selectedMealTypes.length}):</span>
                   <div className="mt-1 space-y-1">
                     {selectedMealTypes.length > 0 ? (
                       selectedMealTypes.map(id => (
                         <div key={id} className="text-gray-900">
-                          • {mealTypes.find(m => m.id === id)?.name}
+                          • {t(`order.${id}` as any)}
                         </div>
                       ))
                     ) : (
-                      <p className="text-gray-900">Не выбрано</p>
+                      <p className="text-gray-900">{t('order.notSelected')}</p>
                     )}
                   </div>
                 </div>
                 <div>
-                  <span className="text-gray-600 font-medium">Дни ({selectedDates.length}):</span>
+                  <span className="text-gray-600 font-medium">{t('order.daysCount')} ({selectedDates.length}):</span>
                   <div className="mt-1 space-y-1">
                     {selectedDates.length > 0 ? (
                       selectedDates.map(date => (
@@ -393,12 +393,12 @@ export const CreateOrder = (): JSX.Element => {
                         </div>
                       ))
                     ) : (
-                      <p className="text-gray-900">Не выбрано</p>
+                      <p className="text-gray-900">{t('order.notSelected')}</p>
                     )}
                   </div>
                 </div>
                 <div className="pt-2 border-t border-gray-300">
-                  <span className="text-gray-600 font-medium">Всего будет создано заказов:</span>
+                  <span className="text-gray-600 font-medium">{t('order.totalOrdersWillBeCreated')}</span>
                   <p className="text-xl font-bold text-red-600 mt-1">
                     {selectedMealTypes.length * selectedDates.length}
                   </p>
@@ -414,7 +414,7 @@ export const CreateOrder = (): JSX.Element => {
               className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
               onClick={() => setLocation("/dashboard")}
             >
-              Отмена
+              {t('common.cancel')}
             </Button>
             <Button 
               className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif] bg-red-600 hover:bg-red-700"
@@ -422,7 +422,7 @@ export const CreateOrder = (): JSX.Element => {
               onClick={handleSubmit}
               data-testid="button-submit-order"
             >
-              {createOrderMutation.isPending ? "Создание..." : "✓ Подтвердить заказ"}
+              {createOrderMutation.isPending ? t('order.creating') : t('order.confirm')}
             </Button>
           </div>
         </div>
