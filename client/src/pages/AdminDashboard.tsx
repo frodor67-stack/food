@@ -66,32 +66,33 @@ export const AdminDashboard = (): JSX.Element => {
             );
           })}
         </nav>
-        
-        {/* User actions at bottom of sidebar */}
-        <div className="p-4 border-t border-gray-200 space-y-2">
-          <Link
-            href="/admin/change-password"
-            className="flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
-            data-testid="button-change-password"
-          >
-            <Lock className="w-5 h-5" />
-            <span>Изменить пароль</span>
-          </Link>
-          <Button
-            onClick={logout}
-            variant="ghost"
-            className="w-full justify-start space-x-3 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-            data-testid="button-logout"
-          >
-            <LogOut className="w-5 h-5" />
-            <span>Выйти</span>
-          </Button>
-        </div>
       </div>
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col">
         <main className="flex-1 p-8">
+          {/* Header with user actions */}
+          <div className="flex justify-end items-center mb-6 gap-2">
+            <Link
+              href="/admin/change-password"
+              className="flex items-center space-x-2 px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="button-change-password"
+            >
+              <Lock className="w-4 h-4" />
+              <span>Изменить пароль</span>
+            </Link>
+            <Button
+              onClick={logout}
+              variant="outline"
+              size="sm"
+              className="flex items-center space-x-2"
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Выйти</span>
+            </Button>
+          </div>
+
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
               Статистика заказов
