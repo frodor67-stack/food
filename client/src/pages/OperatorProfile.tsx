@@ -8,12 +8,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { LogOut, User, ArrowLeft, Lock, Clock } from "lucide-react";
+import { User, ArrowLeft, Lock, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Label } from "@/components/ui/label";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { OperatorHeader } from "@/components/OperatorHeader";
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Введите текущий пароль"),
@@ -38,7 +39,7 @@ const mealTypes = [
 ];
 
 export default function OperatorProfile() {
-  const { user, logout, login } = useAuth();
+  const { user, login } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -134,11 +135,6 @@ export default function OperatorProfile() {
     },
   });
 
-  const handleLogout = () => {
-    logout();
-    setLocation("/operator/login");
-  };
-
   const handleSubmit = (data: ChangePasswordForm) => {
     changePasswordMutation.mutate(data);
   };
@@ -167,38 +163,21 @@ export default function OperatorProfile() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Профиль оператора</h1>
-              <p className="text-sm text-gray-600 mt-1">
-                {user.fullName || user.username}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setLocation("/operator/orders")}
-                variant="outline"
-                className="text-gray-700 border-gray-300"
-                data-testid="button-back"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Назад
-              </Button>
-              <Button
-                onClick={handleLogout}
-                variant="outline"
-                className="text-gray-700 border-gray-300"
-                data-testid="button-logout"
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Выход
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <OperatorHeader
+        title="Профиль оператора"
+        subtitle={user.fullName || user.username}
+        actions={
+          <Button
+            onClick={() => setLocation("/operator/orders")}
+            variant="outline"
+            className="text-gray-700 border-gray-300"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Назад
+          </Button>
+        }
+      />
 
       {/* Main Content */}
       <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

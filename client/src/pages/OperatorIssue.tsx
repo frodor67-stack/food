@@ -10,11 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Search, Package, CheckCircle, User, Calendar, ArrowLeft, Camera, ScanLine } from "lucide-react";
+import { Search, Package, CheckCircle, Calendar, ArrowLeft, Camera, ScanLine, User } from "lucide-react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { Html5QrcodeScanner, Html5QrcodeScanType } from "html5-qrcode";
 import type { PickupLocation } from "@shared/schema";
+import { OperatorHeader } from "@/components/OperatorHeader";
 
 const mealTypeTranslation: Record<string, string> = {
   breakfast: "Завтрак",
@@ -245,36 +246,21 @@ export default function OperatorIssue() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-4">
-            <Button
-              onClick={() => setLocation("/operator/orders")}
-              variant="outline"
-              className="text-gray-700 border-gray-300"
-              data-testid="button-back"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Назад к списку
-            </Button>
-            <div className="flex-1">
-              <h1 className="text-2xl font-bold text-gray-900">Выдача заказов</h1>
-              <p className="text-sm text-gray-600 mt-1">
-                {user.fullName}
-              </p>
-            </div>
-            <Button
-              onClick={() => setLocation("/operator/profile")}
-              variant="outline"
-              className="text-gray-700 border-gray-300"
-              data-testid="button-profile"
-            >
-              <User className="w-4 h-4 mr-2" />
-              Профиль
-            </Button>
-          </div>
-        </div>
-      </header>
+      <OperatorHeader
+        title="Выдача заказов"
+        subtitle={user.fullName || undefined}
+        actions={
+          <Button
+            onClick={() => setLocation("/operator/orders")}
+            variant="outline"
+            className="text-gray-700 border-gray-300"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Назад к списку
+          </Button>
+        }
+      />
 
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

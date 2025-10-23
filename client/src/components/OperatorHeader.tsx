@@ -1,0 +1,97 @@
+import { useAuth } from "@/context/AuthContext";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { User, LogOut, Lock, ChevronDown } from "lucide-react";
+
+interface OperatorHeaderProps {
+  title: string;
+  subtitle?: string;
+  actions?: React.ReactNode;
+}
+
+export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps) {
+  const { user, logout } = useAuth();
+  const [location, setLocation] = useLocation();
+
+  const handleLogout = () => {
+    logout();
+    setLocation("/operator/login");
+  };
+
+  const navigateToProfile = () => {
+    setLocation("/operator/profile");
+  };
+
+  const isOnProfilePage = location.includes("/operator/profile");
+
+  return (
+    <header className="bg-white shadow-sm border-b border-gray-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+            {subtitle && (
+              <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
+            )}
+          </div>
+          
+          <div className="flex gap-2 items-center">
+            {/* Additional action buttons */}
+            {actions}
+            
+            {/* User dropdown menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="text-gray-700 border-gray-300"
+                  data-testid="button-user-menu"
+                >
+                  <User className="w-4 h-4 mr-2" />
+                  {user?.fullName || user?.username}
+                  <ChevronDown className="w-4 h-4 ml-2" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                {!isOnProfilePage && (
+                  <>
+                    <DropdownMenuItem 
+                      onClick={navigateToProfile}
+                      data-testid="menu-profile"
+                    >
+                      <User className="w-4 h-4 mr-2" />
+                      Профиль
+                    </DropdownMenuItem>
+                    <DropdownMenuItem 
+                      onClick={navigateToProfile}
+                      data-testid="menu-change-password"
+                    >
+                      <Lock className="w-4 h-4 mr-2" />
+                      Изменить пароль
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
+                <DropdownMenuItem 
+                  onClick={handleLogout}
+                  className="text-red-600 focus:text-red-600"
+                  data-testid="menu-logout"
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Выйти
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

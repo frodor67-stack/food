@@ -8,10 +8,11 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LogOut, Package, Calendar, User } from "lucide-react";
+import { Package, Calendar } from "lucide-react";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import type { PickupLocation } from "@shared/schema";
+import { OperatorHeader } from "@/components/OperatorHeader";
 
 const statusTranslation: Record<string, string> = {
   confirmed: "Подтвержден",
@@ -46,7 +47,7 @@ function getCurrentMealTypeInfo(): { type: string; label: string; timeRange: str
 }
 
 export default function OperatorOrders() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<string>("all");
   
@@ -89,54 +90,23 @@ export default function OperatorOrders() {
     },
   });
 
-  const handleLogout = () => {
-    logout();
-    setLocation("/operator/login");
-  };
-
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">Панель оператора</h1>
-              <p className="text-sm text-gray-600 mt-1">
-                {user.fullName} • Точка выдачи: {pickupLocation?.name || 'Загрузка...'}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button
-                onClick={() => setLocation("/operator/profile")}
-                variant="outline"
-                className="text-gray-700 border-gray-300"
-                data-testid="button-profile"
-              >
-                <User className="w-4 h-4 mr-2" />
-                Профиль
-              </Button>
-              <Button
-                onClick={() => setLocation("/operator/issue")}
-                className="bg-red-600 hover:bg-red-700 text-white"
-                data-testid="button-issue-orders"
-              >
-                <Package className="w-4 h-4 mr-2" />
-                Выдать заказ
-              </Button>
-              <Button
-                onClick={handleLogout}
-                variant="outline"
-                className="text-gray-700 border-gray-300"
-                data-testid="button-logout"
-              >
-                <LogOut className="w-4 h-4 mr-2" />
-                Выход
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <OperatorHeader
+        title="Панель оператора"
+        subtitle={`${user.fullName} • Точка выдачи: ${pickupLocation?.name || 'Загрузка...'}`}
+        actions={
+          <Button
+            onClick={() => setLocation("/operator/issue")}
+            className="bg-red-600 hover:bg-red-700 text-white"
+            data-testid="button-issue-orders"
+          >
+            <Package className="w-4 h-4 mr-2" />
+            Выдать заказ
+          </Button>
+        }
+      />
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
