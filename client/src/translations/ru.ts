@@ -115,6 +115,9 @@ export default {
   'profile.changing': 'Изменение...',
   'profile.importantPasswordChange': '⚠️ Важно:',
   'profile.reloginRequired': 'После изменения пароля вам нужно будет войти заново с новым паролем.',
+  'profile.currentPassword': 'Текущий пароль',
+  'profile.newPassword': 'Новый пароль',
+  'profile.confirmPassword': 'Подтвердите пароль',
   
   // Admin Navigation
   'admin.management': 'Управление',
@@ -225,6 +228,11 @@ export default {
   'operator.mealPeriods': 'Периоды питания',
   'operator.selectMealPeriods': 'Выберите периоды питания',
   'operator.atLeastOnePeriod': 'Выберите хотя бы один период',
+  'operator.pickupPoint': 'Место выдачи',
+  'operator.currentPeriod': 'Текущий период',
+  'operator.panel': 'Панель оператора',
+  'operator.allowedPeriods': 'Разрешенные периоды',
+  'operator.savePeriods': 'Сохранить периоды',
   
   // Roles
   'role.user': 'Сотрудник',

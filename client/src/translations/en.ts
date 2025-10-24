@@ -162,6 +162,9 @@ export default {
   "profile.importantPasswordChange": "⚠️ Important:",
   "profile.reloginRequired":
     "After changing password, you will need to log in again with the new password.",
+  "profile.currentPassword": "Current password",
+  "profile.newPassword": "New password",
+  "profile.confirmPassword": "Confirm password",
 
   // Admin Navigation
   "admin.management": "Management",
@@ -274,6 +277,11 @@ export default {
   "operator.mealPeriods": "Meal Periods",
   "operator.selectMealPeriods": "Select meal periods",
   "operator.atLeastOnePeriod": "Select at least one period",
+  "operator.pickupPoint": "Pickup point",
+  "operator.currentPeriod": "Current period",
+  "operator.panel": "Operator panel",
+  "operator.allowedPeriods": "Allowed periods",
+  "operator.savePeriods": "Save periods",
 
   // Roles
   "role.user": "Employee",

@@ -163,6 +163,9 @@ export default {
   "profile.importantPasswordChange": "⚠️ Önemli:",
   "profile.reloginRequired":
     "Şifre değiştirdikten sonra yeni şifrenizle tekrar giriş yapmanız gerekecek.",
+  "profile.currentPassword": "Mevcut şifre",
+  "profile.newPassword": "Yeni şifre",
+  "profile.confirmPassword": "Şifreyi onayla",
 
   // Admin Navigation
   "admin.management": "Yönetim",
@@ -277,6 +280,11 @@ export default {
   "operator.mealPeriods": "Öğün Dönemleri",
   "operator.selectMealPeriods": "Öğün dönemlerini seçin",
   "operator.atLeastOnePeriod": "En az bir dönem seçin",
+  "operator.pickupPoint": "Teslim noktası",
+  "operator.currentPeriod": "Mevcut dönem",
+  "operator.panel": "Operatör paneli",
+  "operator.allowedPeriods": "İzin verilen dönemler",
+  "operator.savePeriods": "Dönemleri kaydet",
 
   // Roles
   "role.user": "Personel",
@@ -391,7 +399,6 @@ export default {
   "operator.mustSelectLocationSearch":
     "Aramadan önce teslim noktası seçilmelidir",
   "operator.allowedIssuePeriods": "İzin verilen teslim dönemleri:",
-  "operator.pickupPoint": "Teslim noktası:",
 
   // Pickup Order
   "pickup.showQrDescription":
