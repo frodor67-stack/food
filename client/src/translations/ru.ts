@@ -80,6 +80,7 @@ export default {
   'order.lunch': 'Обед',
   'order.dinner': 'Ужин',
   'order.nightShift': 'Ночная смена',
+  'order.night': 'Ночной',
   'order.orderCreated': 'Заказ создан успешно',
   'order.orderFailed': 'Не удалось создать заказ',
   'order.orderDeadline': 'Заказы принимаются до 8:00',
@@ -214,6 +215,7 @@ export default {
   // Operator
   'operator.orders': 'Выдача заказов',
   'operator.profile': 'Профиль оператора',
+  'operator.orderManagement': 'Управление выдачей заказов',
   'operator.searchEmployee': 'Поиск сотрудника',
   'operator.scanQR': 'Сканировать QR-код',
   'operator.enterEmployeeId': 'Введите табельный номер',

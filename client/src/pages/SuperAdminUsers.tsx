@@ -19,6 +19,7 @@ import { LogOut, UserPlus, Pencil, Trash2, Users, Shield } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useLanguage } from '@/context/LanguageContext';
 
 const roleTranslation: Record<string, string> = {
   user: "Сотрудник",
@@ -56,6 +57,7 @@ export default function SuperAdminUsers() {
   const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<"user" | "operator" | "admin" | "superadmin" | "supplier">("user");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -644,10 +646,10 @@ export default function SuperAdminUsers() {
                       <Label className="text-sm font-medium">Типы заказов</Label>
                       <div className="space-y-2">
                         {[
-                          { value: 'breakfast', label: 'Завтрак' },
-                          { value: 'lunch', label: 'Обед' },
-                          { value: 'dinner', label: 'Ужин' },
-                          { value: 'night', label: 'Ночной обед' },
+                          { value: 'breakfast', label: t('order.breakfast') },
+                          { value: 'lunch', label: t('order.lunch') },
+                          { value: 'dinner', label: t('order.dinner') },
+                          { value: 'night', label: t('order.nightShift') },
                         ].map((mealType) => (
                           <div key={mealType.value} className="flex items-center space-x-2">
                             <Checkbox

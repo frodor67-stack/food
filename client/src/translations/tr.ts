@@ -80,6 +80,7 @@ export default {
   'order.lunch': 'Öğle Yemeği',
   'order.dinner': 'Akşam Yemeği',
   'order.nightShift': 'Gece Vardiyası',
+  'order.night': 'Gece',
   'order.orderCreated': 'Sipariş başarıyla oluşturuldu',
   'order.orderFailed': 'Sipariş oluşturulamadı',
   'order.orderDeadline': 'Siparişler 08:00\'e kadar kabul edilir',
@@ -258,6 +259,7 @@ export default {
   // Operator
   'operator.orders': 'Sipariş Teslimi',
   'operator.profile': 'Operatör Profili',
+  'operator.orderManagement': 'Sipariş teslim yönetimi',
   'operator.searchEmployee': 'Personel Ara',
   'operator.scanQR': 'QR Kod Tara',
   'operator.enterEmployeeId': 'Personel Numarasını Girin',

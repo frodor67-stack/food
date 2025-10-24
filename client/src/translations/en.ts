@@ -80,6 +80,7 @@ export default {
   'order.lunch': 'Lunch',
   'order.dinner': 'Dinner',
   'order.nightShift': 'Night Shift',
+  'order.night': 'Night',
   'order.orderCreated': 'Order created successfully',
   'order.orderFailed': 'Failed to create order',
   'order.orderDeadline': 'Orders accepted until 8:00 AM',
@@ -258,6 +259,7 @@ export default {
   // Operator
   'operator.orders': 'Order Pickup',
   'operator.profile': 'Operator Profile',
+  'operator.orderManagement': 'Order pickup management',
   'operator.searchEmployee': 'Search Employee',
   'operator.scanQR': 'Scan QR Code',
   'operator.enterEmployeeId': 'Enter Employee ID',

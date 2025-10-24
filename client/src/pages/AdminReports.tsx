@@ -17,6 +17,7 @@ import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import * as XLSX from "xlsx";
+import { useLanguage } from '@/context/LanguageContext';
 
 const reportSchema = z.object({
   startDate: z.string().min(1, "Выберите дату начала"),
@@ -63,6 +64,7 @@ interface ReportResponse {
 export const AdminReports = (): JSX.Element => {
   const { user, logout } = useAuth();
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [location] = useLocation();
   const [selectedOrganizations, setSelectedOrganizations] = useState<number[]>([]);
   const [selectedPickupLocationIds, setSelectedPickupLocationIds] = useState<number[]>([]);
@@ -115,10 +117,10 @@ export const AdminReports = (): JSX.Element => {
 
   // Определяем типы заказов до использования в useMemo
   const mealTypeOptions = [
-    { value: 'breakfast', label: 'Завтрак' },
-    { value: 'lunch', label: 'Обед' },
-    { value: 'dinner', label: 'Ужин' },
-    { value: 'night', label: 'Ночной обед' },
+    { value: 'breakfast', label: t('order.breakfast') },
+    { value: 'lunch', label: t('order.lunch') },
+    { value: 'dinner', label: t('order.dinner') },
+    { value: 'night', label: t('order.nightShift') },
   ];
 
   // Фильтруем доступные опции на основе ограничений supplier
@@ -1017,10 +1019,10 @@ export const AdminReports = (): JSX.Element => {
                               <td className="py-3 px-4 text-sm text-gray-600">{item.employeeId}</td>
                               <td className="py-3 px-4 text-sm text-gray-600">{item.employeeName}</td>
                               <td className="py-3 px-4 text-sm text-gray-600">
-                                {item.mealType === 'breakfast' && 'Завтрак'}
-                                {item.mealType === 'lunch' && 'Обед'}
-                                {item.mealType === 'dinner' && 'Ужин'}
-                                {item.mealType === 'night' && 'Ночной'}
+                                {item.mealType === 'breakfast' && t('order.breakfast')}
+                                {item.mealType === 'lunch' && t('order.lunch')}
+                                {item.mealType === 'dinner' && t('order.dinner')}
+                                {item.mealType === 'night' && t('order.night')}
                               </td>
                               <td className="py-3 px-4 text-sm text-gray-600">
                                 {new Date(item.date).toLocaleDateString('ru-RU')}
