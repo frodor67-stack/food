@@ -1,298 +1,744 @@
-# Инструкция по развертыванию FoodOrder на локальном сервере
+# 📦 Инструкция по развертыванию FoodOrder System
 
-## Требования к системе
+## 🎯 Обзор системы
 
-### Необходимое программное обеспечение:
-1. **Node.js** версии 18.x или 20.x
-   - Скачать: https://nodejs.org/
-   - Проверить версию: `node --version`
+**FoodOrder** — это полнофункциональное веб-приложение для управления корпоративными заказами еды с многоуровневой аутентификацией и системой выдачи на основе QR-кодов.
 
-2. **PostgreSQL** версии 14+ 
-   - Скачать: https://www.postgresql.org/download/
-   - Проверить версию: `psql --version`
+### Основные возможности:
+- 👥 Многоуровневая аутентификация (сотрудники, операторы, администраторы, суперадминистраторы, поставщики)
+- 📦 Управление заказами с отслеживанием статусов
+- 🏢 Управление организациями и точками выдачи
+- 📱 QR-код система для выдачи заказов
+- 🌍 Мультиязычность (Русский, Английский, Турецкий)
+- 📊 Отчеты и статистика
 
-3. **Git** (опционально, для клонирования репозитория)
-   - Скачать: https://git-scm.com/downloads
+---
 
-## Шаг 1: Получение кода проекта
+## 📋 Системные требования
 
-### Вариант A: Скачать архив
-1. Скачайте архив проекта
-2. Распакуйте в желаемую директорию
+### Обязательные компоненты:
 
-### Вариант B: Клонировать репозиторий (если доступен)
-```bash
-git clone <URL_РЕПОЗИТОРИЯ>
-cd foodorder
+1. **Node.js** 
+   - Версия: **20.x или выше** (рекомендуется 20.19.3)
+   - Проверка: `node --version`
+
+2. **npm**
+   - Версия: **10.x или выше** (рекомендуется 10.8.2)
+   - Проверка: `npm --version`
+
+3. **PostgreSQL**
+   - Версия: **14.x или выше** (рекомендуется 16.x)
+   - Проверка: `psql --version`
+
+### Операционная система:
+- ✅ Linux (Ubuntu 20.04+, Debian 11+, CentOS 8+)
+- ✅ macOS 11+
+- ✅ Windows 10/11 (с WSL2 рекомендуется)
+
+---
+
+## 🗂️ Архитектура проекта
+
+### Технологический стек:
+
+#### Backend:
+- **Express.js** 4.21.2 — веб-сервер
+- **PostgreSQL** — реляционная база данных
+- **Drizzle ORM** 0.39.1 — ORM для работы с БД
+- **express-session** + **connect-pg-simple** — управление сессиями
+- **Passport.js** — аутентификация
+- **ws** — WebSocket для real-time обновлений
+- **tsx** — TypeScript execution для разработки
+- **esbuild** — сборка для production
+
+#### Frontend:
+- **React** 18.3.1 — UI библиотека
+- **TypeScript** 5.6.3 — типизация
+- **Vite** 5.4.14 — сборщик и dev-сервер
+- **Tailwind CSS** 3.4.17 — CSS фреймворк
+- **shadcn/ui** (Radix UI) — UI компоненты
+- **TanStack React Query** 5.60.5 — управление серверным состоянием
+- **Wouter** 3.3.5 — клиентская маршрутизация
+- **React Hook Form** 7.55.0 — управление формами
+- **Zod** 3.24.2 — валидация данных
+- **date-fns** 3.6.0 — работа с датами
+- **html5-qrcode** 2.3.8 — сканирование QR-кодов
+- **qrcode** 1.5.4 — генерация QR-кодов
+- **jspdf** + **jspdf-autotable** — генерация PDF отчетов
+- **xlsx** 0.18.5 — экспорт в Excel
+- **Lucide React** — иконки
+- **Framer Motion** — анимации
+
+---
+
+## 📦 Полный список модулей
+
+### Production Dependencies (85 пакетов)
+
+#### Core Framework & Runtime
+```
+express@4.21.2              - HTTP сервер
+react@18.3.1                - UI библиотека
+react-dom@18.3.1            - React DOM рендерер
+typescript@5.6.3            - TypeScript компилятор
+tsx@4.19.1                  - TypeScript executor для dev
+vite@5.4.14                 - Сборщик и dev сервер
+esbuild@0.25.0              - JavaScript bundler
+wouter@3.3.5                - Клиентская маршрутизация
 ```
 
-## Шаг 2: Настройка базы данных PostgreSQL
+#### Database & ORM
+```
+@neondatabase/serverless@0.10.4  - PostgreSQL драйвер
+drizzle-orm@0.39.1               - ORM для TypeScript
+drizzle-kit@0.30.4               - Drizzle CLI инструменты
+drizzle-zod@0.7.0                - Интеграция Drizzle + Zod
+connect-pg-simple@10.0.0         - PostgreSQL session store
+```
 
-### 2.1 Создание базы данных
+#### Authentication & Session
+```
+express-session@1.18.1      - Session middleware
+passport@0.7.0              - Аутентификация
+passport-local@1.0.0        - Local strategy
+openid-client@6.5.1         - OpenID Connect
+```
+
+#### UI Components (Radix UI - 23 пакета)
+```
+@radix-ui/react-accordion@1.2.4
+@radix-ui/react-alert-dialog@1.1.7
+@radix-ui/react-aspect-ratio@1.1.3
+@radix-ui/react-avatar@1.1.4
+@radix-ui/react-checkbox@1.1.5
+@radix-ui/react-collapsible@1.1.4
+@radix-ui/react-context-menu@2.2.7
+@radix-ui/react-dialog@1.1.7
+@radix-ui/react-dropdown-menu@2.1.7
+@radix-ui/react-hover-card@1.1.7
+@radix-ui/react-label@2.1.3
+@radix-ui/react-menubar@1.1.7
+@radix-ui/react-navigation-menu@1.2.6
+@radix-ui/react-popover@1.1.7
+@radix-ui/react-progress@1.1.3
+@radix-ui/react-radio-group@1.2.4
+@radix-ui/react-scroll-area@1.2.4
+@radix-ui/react-select@2.1.7
+@radix-ui/react-separator@1.1.3
+@radix-ui/react-slider@1.2.4
+@radix-ui/react-slot@1.2.0
+@radix-ui/react-switch@1.1.4
+@radix-ui/react-tabs@1.1.4
+@radix-ui/react-toast@1.2.7
+@radix-ui/react-toggle@1.1.3
+@radix-ui/react-toggle-group@1.1.3
+@radix-ui/react-tooltip@1.2.0
+```
+
+#### Styling & CSS
+```
+tailwindcss@3.4.17              - CSS фреймворк
+@tailwindcss/vite@4.1.3         - Tailwind Vite plugin
+@tailwindcss/typography@0.5.15  - Typography plugin
+tailwind-merge@2.6.0            - Утилита для merge классов
+tailwindcss-animate@1.0.7       - Анимации
+tw-animate-css@1.2.5            - Дополнительные анимации
+class-variance-authority@0.7.1  - Варианты компонентов
+autoprefixer@10.4.20            - CSS autoprefixer
+postcss@8.4.47                  - CSS процессор
+```
+
+#### Forms & Validation
+```
+react-hook-form@7.55.0          - Управление формами
+@hookform/resolvers@3.10.0      - Resolvers для форм
+zod@3.24.2                      - Schema валидация
+zod-validation-error@3.4.0      - Форматирование ошибок
+input-otp@1.4.2                 - OTP input компонент
+```
+
+#### State Management & Data Fetching
+```
+@tanstack/react-query@5.60.5    - Server state management
+memoizee@0.4.17                 - Мemoization утилита
+memorystore@1.6.7               - Memory session store
+```
+
+#### QR Code & PDF Generation
+```
+html5-qrcode@2.3.8              - QR код сканер
+qrcode@1.5.4                    - QR код генератор
+jspdf@3.0.3                     - PDF генерация
+jspdf-autotable@5.0.2           - Таблицы в PDF
+```
+
+#### Data Processing & Export
+```
+xlsx@0.18.5                     - Excel экспорт/импорт
+```
+
+#### Icons & UI Utilities
+```
+lucide-react@0.453.0            - Библиотека иконок
+react-icons@5.4.0               - Дополнительные иконки
+cmdk@1.1.1                      - Command palette
+vaul@1.1.2                      - Drawer компонент
+embla-carousel-react@8.6.0      - Carousel компонент
+react-resizable-panels@2.1.7    - Resizable panels
+```
+
+#### Date & Time
+```
+date-fns@3.6.0                  - Date утилиты
+react-day-picker@8.10.1         - Date picker компонент
+```
+
+#### Charts & Visualization
+```
+recharts@2.15.2                 - Библиотека графиков
+framer-motion@11.13.1           - Анимации
+```
+
+#### WebSocket & Real-time
+```
+ws@8.18.0                       - WebSocket библиотека
+```
+
+#### Theming
+```
+next-themes@0.4.6               - Управление темами
+```
+
+#### Utilities
+```
+clsx@2.1.1                      - Утилита для classnames
+@jridgewell/trace-mapping@0.3.25 - Source map tracing
+```
+
+### Development Dependencies (13 пакетов)
+
+#### TypeScript Type Definitions
+```
+@types/connect-pg-simple@7.0.3
+@types/express@4.17.21
+@types/express-session@1.18.0
+@types/memoizee@0.4.12
+@types/node@20.16.11
+@types/passport@1.0.16
+@types/passport-local@1.0.38
+@types/qrcode@1.5.5
+@types/react@18.3.11
+@types/react-dom@18.3.1
+@types/ws@8.5.13
+```
+
+#### Vite Plugins & Build Tools
+```
+@vitejs/plugin-react@4.3.2                      - React plugin для Vite
+@replit/vite-plugin-cartographer@0.2.7          - Replit интеграция
+@replit/vite-plugin-runtime-error-modal@0.0.3   - Error modal
+```
+
+### Optional Dependencies (1 пакет)
+```
+bufferutil@4.0.8                - WebSocket оптимизация
+```
+
+**Итого: 99 пакетов** (85 production + 13 dev + 1 optional)
+
+---
+
+## 🔧 Установка на локальный сервер
+
+### Шаг 1: Установка Node.js
+
+#### Ubuntu/Debian:
+```bash
+# Установка через NodeSource
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Проверка установки
+node --version
+npm --version
+```
+
+#### CentOS/RHEL:
+```bash
+# Установка через NodeSource
+curl -fsSL https://rpm.nodesource.com/setup_20.x | sudo bash -
+sudo yum install -y nodejs
+
+# Проверка установки
+node --version
+npm --version
+```
+
+#### macOS:
+```bash
+# Установка через Homebrew
+brew install node@20
+
+# Проверка установки
+node --version
+npm --version
+```
 
 #### Windows:
-1. Откройте командную строку (cmd)
-2. Подключитесь к PostgreSQL:
-```cmd
-psql -U postgres
+1. Скачайте установщик с [nodejs.org](https://nodejs.org/)
+2. Запустите установщик (рекомендуется LTS версия 20.x)
+3. Проверьте установку в PowerShell:
+```powershell
+node --version
+npm --version
 ```
 
-3. Создайте базу данных:
-```sql
-CREATE DATABASE foodorder;
-\q
-```
+---
 
-#### Linux/macOS:
+### Шаг 2: Установка PostgreSQL
+
+#### Ubuntu/Debian:
 ```bash
-# Подключиться к PostgreSQL
+# Установка PostgreSQL
+sudo apt update
+sudo apt install -y postgresql postgresql-contrib
+
+# Запуск сервиса
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+
+# Проверка статуса
+sudo systemctl status postgresql
+```
+
+#### CentOS/RHEL:
+```bash
+# Установка PostgreSQL
+sudo yum install -y postgresql-server postgresql-contrib
+
+# Инициализация БД
+sudo postgresql-setup initdb
+
+# Запуск сервиса
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+```
+
+#### macOS:
+```bash
+# Установка через Homebrew
+brew install postgresql@16
+
+# Запуск сервиса
+brew services start postgresql@16
+```
+
+#### Windows:
+1. Скачайте установщик с [postgresql.org](https://www.postgresql.org/download/windows/)
+2. Запустите установщик
+3. Запомните пароль для пользователя `postgres`
+
+---
+
+### Шаг 3: Настройка базы данных
+
+```bash
+# Подключение к PostgreSQL
 sudo -u postgres psql
 
-# Создать базу данных
+# В psql консоли выполните:
 CREATE DATABASE foodorder;
+CREATE USER foodorder_user WITH PASSWORD 'your_secure_password';
+GRANT ALL PRIVILEGES ON DATABASE foodorder TO foodorder_user;
+
+# Для PostgreSQL 15+:
+\c foodorder
+GRANT ALL ON SCHEMA public TO foodorder_user;
+
+# Выход из psql
 \q
 ```
 
-### 2.2 Создание пользователя (опционально)
-```sql
--- В psql выполните:
-CREATE USER foodorder_user WITH PASSWORD 'your_password';
-GRANT ALL PRIVILEGES ON DATABASE foodorder TO foodorder_user;
-```
+---
 
-## Шаг 3: Настройка переменных окружения
-
-1. Создайте файл `.env` в корневой директории проекта:
+### Шаг 4: Клонирование и настройка проекта
 
 ```bash
-# Windows
-copy .env.example .env
+# 1. Клонируйте репозиторий (или распакуйте архив)
+git clone <repository-url> foodorder
+cd foodorder
 
-# Linux/macOS
-cp .env.example .env
-```
-
-2. Отредактируйте файл `.env` и укажите параметры подключения к базе данных:
-
-```env
-# Пример для локального сервера с пользователем postgres
-DATABASE_URL=postgresql://postgres:your_password@localhost:5432/foodorder
-
-# Или более детально:
+# 2. Создайте файл переменных окружения
+cat > .env << EOF
+# Database Configuration
+DATABASE_URL=postgresql://foodorder_user:your_secure_password@localhost:5432/foodorder
 PGHOST=localhost
 PGPORT=5432
-PGUSER=postgres
-PGPASSWORD=your_password
+PGUSER=foodorder_user
+PGPASSWORD=your_secure_password
 PGDATABASE=foodorder
 
-# Порт для приложения (по умолчанию 5000)
-PORT=5000
-
-# Режим разработки
+# Node Environment
 NODE_ENV=development
-```
 
-**Важно:** Замените `your_password` на реальный пароль от PostgreSQL
+# Session Configuration (сгенерируйте случайную строку)
+SESSION_SECRET=$(openssl rand -base64 32)
+EOF
 
-## Шаг 4: Установка зависимостей
+# Для Windows PowerShell:
+# $env:SESSION_SECRET = -join ((65..90) + (97..122) | Get-Random -Count 32 | % {[char]$_})
+# @"
+# DATABASE_URL=postgresql://foodorder_user:your_password@localhost:5432/foodorder
+# PGHOST=localhost
+# PGPORT=5432
+# PGUSER=foodorder_user
+# PGPASSWORD=your_password
+# PGDATABASE=foodorder
+# NODE_ENV=development
+# SESSION_SECRET=$env:SESSION_SECRET
+# "@ | Out-File -FilePath .env -Encoding utf8
 
-Откройте терминал в директории проекта и выполните:
-
-```bash
+# 3. Установите зависимости
 npm install
 ```
 
-Этот процесс может занять несколько минут.
+---
 
-## Шаг 5: Инициализация базы данных
-
-### 5.1 Применение миграций
+### Шаг 5: Инициализация базы данных
 
 ```bash
-# Создать таблицы в базе данных
+# Применение миграций к базе данных
 npm run db:push
+
+# Эта команда создаст все необходимые таблицы:
+# - users (пользователи)
+# - organizations (организации)
+# - pickup_locations (точки выдачи)
+# - orders (заказы)
+# - session (сессии)
 ```
 
-### 5.2 Создание первого администратора (опционально)
+---
 
-Вы можете создать администратора через интерфейс приложения или напрямую через SQL:
+### Шаг 6: Запуск приложения
 
-```sql
--- Подключитесь к базе данных
-psql -U postgres -d foodorder
-
--- Создайте администратора
-INSERT INTO users (employee_id, full_name, password, role, organization_id)
-VALUES ('admin', 'Администратор', 'admin123', 'admin', NULL);
-```
-
-## Шаг 6: Запуск приложения
-
-### Режим разработки (с hot-reload):
+#### Режим разработки (Development):
 ```bash
 npm run dev
+
+# Приложение будет доступно по адресу:
+# http://localhost:5000
 ```
 
-### Производственный режим:
+#### Режим production:
+
 ```bash
-# Сборка проекта
+# 1. Сборка проекта
 npm run build
 
-# Запуск
+# Эта команда создаст:
+# - dist/client/ — оптимизированные frontend файлы
+# - dist/index.js — собранный backend код
+
+# 2. Установите переменную окружения для production
+export NODE_ENV=production
+
+# Или в .env файле измените:
+# NODE_ENV=production
+
+# 3. Запуск приложения
 npm start
+
+# Приложение будет доступно по адресу:
+# http://localhost:5000
 ```
 
-## Шаг 7: Доступ к приложению
+---
 
-После успешного запуска приложение будет доступно по адресу:
+## 🌐 Настройка для production
+
+### 1. Использование Process Manager (PM2)
+
+```bash
+# Установка PM2 глобально
+npm install -g pm2
+
+# Создание файла конфигурации PM2
+cat > ecosystem.config.js << EOF
+module.exports = {
+  apps: [{
+    name: 'foodorder',
+    script: './dist/index.js',
+    instances: 'max',
+    exec_mode: 'cluster',
+    env: {
+      NODE_ENV: 'production',
+      PORT: 5000
+    },
+    error_file: './logs/err.log',
+    out_file: './logs/out.log',
+    log_date_format: 'YYYY-MM-DD HH:mm Z',
+    autorestart: true,
+    watch: false,
+    max_memory_restart: '1G'
+  }]
+}
+EOF
+
+# Создание директории для логов
+mkdir -p logs
+
+# Запуск приложения
+pm2 start ecosystem.config.js
+
+# Просмотр статуса
+pm2 status
+
+# Просмотр логов
+pm2 logs foodorder
+
+# Автозапуск при перезагрузке сервера
+pm2 startup
+pm2 save
 ```
-http://localhost:5000
+
+---
+
+### 2. Настройка Nginx как Reverse Proxy
+
+```bash
+# Установка Nginx
+sudo apt install nginx  # Ubuntu/Debian
+# или
+sudo yum install nginx  # CentOS/RHEL
+
+# Создание конфигурации
+sudo nano /etc/nginx/sites-available/foodorder
 ```
 
-### Учетные данные для входа:
-- **Табельный номер:** admin
-- **Пароль:** admin123
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
 
-**Важно:** Смените пароль администратора после первого входа!
+    # Лимиты для загрузки файлов
+    client_max_body_size 50M;
 
-## Устранение неполадок
+    # Проксирование к Node.js приложению
+    location / {
+        proxy_pass http://localhost:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+        
+        # Таймауты
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
 
-### Проблема: Ошибка подключения к базе данных
+    # WebSocket поддержка
+    location /ws {
+        proxy_pass http://localhost:5000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "Upgrade";
+        proxy_set_header Host $host;
+    }
 
-**Решение:**
-1. Убедитесь, что PostgreSQL запущен:
-   - Windows: Проверьте службы Windows (services.msc)
-   - Linux: `sudo systemctl status postgresql`
-   - macOS: `brew services list`
-
-2. Проверьте параметры подключения в `.env`
-3. Убедитесь, что база данных создана:
-   ```bash
-   psql -U postgres -l | grep foodorder
-   ```
-
-### Проблема: Порт 5000 занят
-
-**Решение:**
-Измените порт в файле `.env`:
-```env
-PORT=3000
+    # Статические файлы с кешированием
+    location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        proxy_pass http://localhost:5000;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+}
 ```
 
-### Проблема: Ошибки при установке зависимостей
+```bash
+# Активация конфигурации
+sudo ln -s /etc/nginx/sites-available/foodorder /etc/nginx/sites-enabled/
+
+# Проверка конфигурации
+sudo nginx -t
+
+# Перезапуск Nginx
+sudo systemctl restart nginx
+```
+
+---
+
+## 🎓 Первый запуск и инициализация данных
+
+После успешной установки и запуска приложения:
+
+### Создание первого SuperAdmin пользователя
+
+Подключитесь к БД и выполните:
+
+```sql
+-- Подключение к БД
+psql -h localhost -U foodorder_user -d foodorder
+
+-- Создание SuperAdmin (замените значения на свои)
+INSERT INTO users (username, full_name, password, email, role, organization_id, pickup_location_id, needs_password_setup)
+VALUES (
+    'admin',                    -- username для входа
+    'Системный Администратор',  -- полное имя
+    '123456',                   -- временный пароль (потребует смены при первом входе)
+    'admin@example.com',        -- email
+    'superadmin',               -- роль
+    NULL,                       -- SuperAdmin не привязан к организации
+    NULL,                       -- SuperAdmin не привязан к точке выдачи
+    true                        -- потребует смены пароля
+);
+```
+
+### Вход в систему
+
+1. Откройте браузер: `http://localhost:5000`
+2. Нажмите "Вход для администратора"
+3. Введите учетные данные:
+   - Username: `admin`
+   - Password: `123456`
+4. Установите новый пароль
+5. Начните настройку системы
+
+---
+
+## 🔐 Безопасность
+
+### 1. Создание надежного SESSION_SECRET
+
+```bash
+# Генерация случайного секрета
+openssl rand -base64 64
+
+# Добавьте результат в .env:
+# SESSION_SECRET=<сгенерированная_строка>
+```
+
+### 2. Настройка PostgreSQL для безопасности
+
+Отредактируйте `/etc/postgresql/16/main/pg_hba.conf`:
+
+```
+# Локальные соединения
+local   all             all                                     peer
+host    all             all             127.0.0.1/32            scram-sha-256
+host    all             all             ::1/128                 scram-sha-256
+```
+
+---
+
+## 🆘 Решение проблем
+
+### Проблема: Не удается подключиться к БД
 
 **Решение:**
-1. Очистите кеш npm:
-   ```bash
-   npm cache clean --force
-   ```
+```bash
+# Проверьте статус PostgreSQL
+sudo systemctl status postgresql
 
-2. Удалите node_modules и установите заново:
-   ```bash
-   # Windows
-   rmdir /s /q node_modules
-   del package-lock.json
-   npm install
+# Проверьте подключение
+psql -h localhost -U foodorder_user -d foodorder
 
-   # Linux/macOS
-   rm -rf node_modules package-lock.json
-   npm install
-   ```
+# Проверьте логи PostgreSQL
+sudo tail -f /var/log/postgresql/postgresql-16-main.log
 
-### Проблема: Миграции не применяются
+# Проверьте переменные окружения
+cat .env | grep DATABASE_URL
+```
+
+### Проблема: Порт 5000 уже занят
 
 **Решение:**
-1. Проверьте подключение к базе данных
-2. Убедитесь, что база данных пуста или удалите старые таблицы:
-   ```sql
-   DROP SCHEMA public CASCADE;
-   CREATE SCHEMA public;
-   ```
-3. Запустите миграции снова:
-   ```bash
-   npm run db:push
-   ```
+```bash
+# Найдите процесс, использующий порт
+sudo lsof -i :5000
 
-## Структура проекта
+# Остановите процесс
+sudo kill -9 <PID>
+```
+
+### Проблема: Ошибки при установке модулей
+
+**Решение:**
+```bash
+# Очистка кеша npm
+npm cache clean --force
+
+# Удаление node_modules и переустановка
+rm -rf node_modules package-lock.json
+npm install
+
+# Если не помогло, обновите npm
+npm install -g npm@latest
+```
+
+---
+
+## 📁 Структура проекта
 
 ```
 foodorder/
-├── client/              # Frontend (React + Vite)
+├── client/                    # Frontend код
 │   ├── src/
-│   │   ├── pages/      # Страницы приложения
-│   │   ├── components/ # Компоненты UI
-│   │   └── lib/        # Утилиты
-├── server/             # Backend (Express)
-│   ├── routes.ts       # API маршруты
-│   ├── storage.ts      # Работа с БД
-│   └── index.ts        # Точка входа
-├── shared/             # Общий код
-│   └── schema.ts       # Схемы БД и типы
-├── .env                # Переменные окружения
-└── package.json        # Зависимости
+│   │   ├── components/       # React компоненты
+│   │   ├── context/          # React Context
+│   │   ├── hooks/            # Custom hooks
+│   │   ├── lib/              # Утилиты
+│   │   ├── pages/            # Страницы
+│   │   ├── translations/     # Переводы (ru, en, tr)
+│   │   ├── App.tsx
+│   │   └── main.tsx
+│   └── index.html
+├── server/                    # Backend код
+│   ├── index.ts              # Express server
+│   ├── routes.ts             # API routes
+│   ├── storage.ts            # Слой работы с БД
+│   └── vite.ts               # Vite интеграция
+├── shared/                    # Общий код
+│   └── schema.ts             # Drizzle схема БД
+├── migrations/                # Миграции БД
+├── dist/                      # Production build
+├── .env                       # Переменные окружения
+├── package.json              # npm зависимости
+└── DEPLOYMENT.md             # Этот файл
 ```
 
-## Резервное копирование
+---
 
-### Создание резервной копии базы данных:
-```bash
-# Windows
-pg_dump -U postgres -d foodorder > backup.sql
+## ✅ Контрольный список установки
 
-# Linux/macOS
-pg_dump -U postgres foodorder > backup.sql
-```
+- [ ] Node.js 20.x установлен
+- [ ] PostgreSQL 14+ установлен и запущен
+- [ ] База данных `foodorder` создана
+- [ ] Пользователь БД `foodorder_user` создан
+- [ ] Файл `.env` создан с корректными данными
+- [ ] Зависимости установлены (`npm install`)
+- [ ] Миграции применены (`npm run db:push`)
+- [ ] Приложение запускается (`npm run dev`)
+- [ ] SuperAdmin пользователь создан
+- [ ] Вход в систему работает
 
-### Восстановление из резервной копии:
-```bash
-# Windows
-psql -U postgres -d foodorder < backup.sql
+---
 
-# Linux/macOS
-psql -U postgres foodorder < backup.sql
-```
+## 📞 Поддержка
 
-## Производственное развертывание
+При возникновении проблем проверьте:
+1. Логи приложения (консоль или `pm2 logs`)
+2. Логи PostgreSQL
+3. Переменные окружения в `.env`
+4. Подключение к базе данных
 
-Для развертывания в производственной среде:
+---
 
-1. Измените `NODE_ENV` на `production` в `.env`
-2. Настройте HTTPS (например, через Nginx)
-3. Используйте менеджер процессов (PM2):
-   ```bash
-   npm install -g pm2
-   pm2 start npm --name "foodorder" -- start
-   pm2 save
-   pm2 startup
-   ```
-
-4. Настройте автоматическое резервное копирование базы данных
-5. Настройте мониторинг и логирование
-
-## Дополнительные команды
-
-```bash
-# Просмотр логов разработки
-npm run dev
-
-# Проверка TypeScript
-npm run type-check
-
-# Генерация типов из схемы БД
-npm run db:generate
-
-# Открыть студию Drizzle (GUI для БД)
-npm run db:studio
-```
-
-## Поддержка
-
-Если у вас возникли проблемы:
-1. Проверьте логи приложения в консоли
-2. Проверьте логи PostgreSQL
-3. Убедитесь, что все зависимости установлены корректно
-4. Проверьте версии Node.js и PostgreSQL
-
-## Лицензия и контакты
-
-Проект разработан для управления корпоративным питанием.
+**Версия документа:** 2.0  
+**Дата обновления:** 27 октября 2025  
+**Совместимость:** Node.js 20.x, PostgreSQL 14+
