@@ -401,4 +401,10 @@ export default {
   "pickup.showQrToOperator":
     "Show this QR code to operator to receive your order",
   "pickup.qrNotGenerated": "QR code not generated. Contact administrator.",
+  
+  // Email Settings
+  'emailSettings': 'Email Settings',
+  'success': 'Success',
+  'error': 'Error',
+  'logout': 'Logout',
 };

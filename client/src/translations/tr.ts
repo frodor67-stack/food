@@ -408,4 +408,10 @@ export default {
     "Siparişinizi almak için bu QR kodu operatöre gösterin",
   "pickup.qrNotGenerated":
     "QR kod oluşturulmadı. Yönetici ile iletişime geçin.",
+  
+  // Email Settings
+  'emailSettings': 'E-posta Ayarları',
+  'success': 'Başarılı',
+  'error': 'Hata',
+  'logout': 'Çıkış',
 };

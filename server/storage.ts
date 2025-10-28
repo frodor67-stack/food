@@ -1,9 +1,10 @@
 import { 
-  users, organizations, menuItems, orders, orderItems, pickupLocations,
+  users, organizations, menuItems, orders, orderItems, pickupLocations, smtpSettings, emailRecipients,
   type User, type InsertUser, type Organization, type InsertOrganization,
   type MenuItem, type InsertMenuItem, type Order, type InsertOrder, 
   type OrderItem, type InsertOrderItem, type PickupLocation, type InsertPickupLocation,
-  type OrderWithLocation
+  type OrderWithLocation, type SmtpSettings, type InsertSmtpSettings,
+  type EmailRecipient, type InsertEmailRecipient
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, gte } from "drizzle-orm";
@@ -76,6 +77,18 @@ export interface IStorage {
   updateOrderPickupLocation(orderId: number, pickupLocationId: number): Promise<Order>;
   addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
   getOrderItems(orderId: number): Promise<OrderItem[]>;
+  
+  // SMTP Settings
+  getSmtpSettings(): Promise<SmtpSettings | undefined>;
+  createSmtpSettings(settings: InsertSmtpSettings): Promise<SmtpSettings>;
+  updateSmtpSettings(id: number, settings: Partial<InsertSmtpSettings>): Promise<SmtpSettings>;
+  
+  // Email Recipients
+  getAllEmailRecipients(): Promise<EmailRecipient[]>;
+  getEmailRecipientById(id: number): Promise<EmailRecipient | undefined>;
+  createEmailRecipient(recipient: InsertEmailRecipient): Promise<EmailRecipient>;
+  updateEmailRecipient(id: number, recipient: Partial<InsertEmailRecipient>): Promise<EmailRecipient>;
+  deleteEmailRecipient(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -396,6 +409,59 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(orders.date);
+  }
+
+  async getSmtpSettings(): Promise<SmtpSettings | undefined> {
+    const [settings] = await db.select().from(smtpSettings).limit(1);
+    return settings || undefined;
+  }
+
+  async createSmtpSettings(insertSettings: InsertSmtpSettings): Promise<SmtpSettings> {
+    await db.delete(smtpSettings);
+    const [settings] = await db
+      .insert(smtpSettings)
+      .values(insertSettings)
+      .returning();
+    return settings;
+  }
+
+  async updateSmtpSettings(id: number, settingsData: Partial<InsertSmtpSettings>): Promise<SmtpSettings> {
+    const [settings] = await db
+      .update(smtpSettings)
+      .set({ ...settingsData, updatedAt: new Date() })
+      .where(eq(smtpSettings.id, id))
+      .returning();
+    return settings;
+  }
+
+  async getAllEmailRecipients(): Promise<EmailRecipient[]> {
+    return await db.select().from(emailRecipients).orderBy(emailRecipients.name);
+  }
+
+  async getEmailRecipientById(id: number): Promise<EmailRecipient | undefined> {
+    const [recipient] = await db.select().from(emailRecipients).where(eq(emailRecipients.id, id));
+    return recipient || undefined;
+  }
+
+  async createEmailRecipient(insertRecipient: InsertEmailRecipient): Promise<EmailRecipient> {
+    const [recipient] = await db
+      .insert(emailRecipients)
+      .values(insertRecipient)
+      .returning();
+    return recipient;
+  }
+
+  async updateEmailRecipient(id: number, recipientData: Partial<InsertEmailRecipient>): Promise<EmailRecipient> {
+    const [recipient] = await db
+      .update(emailRecipients)
+      .set({ ...recipientData, updatedAt: new Date() })
+      .where(eq(emailRecipients.id, id))
+      .returning();
+    return recipient;
+  }
+
+  async deleteEmailRecipient(id: number): Promise<void> {
+    await db.delete(emailRecipients).where(eq(emailRecipients.id, id));
   }
 }
 

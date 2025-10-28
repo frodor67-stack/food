@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, createUserWithPasswordSchema, type Order } from "@shared/schema";
+import { insertUserSchema, createUserWithPasswordSchema, insertSmtpSettingsSchema, insertEmailRecipientSchema, type Order } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { z } from "zod";
 import { db } from "./db";
@@ -1825,6 +1825,158 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Generate QR codes error:", error);
       res.status(500).json({ message: "Ошибка генерации QR кодов", error: error.message });
+    }
+  });
+
+  // SMTP Settings endpoints
+  app.get("/api/superadmin/smtp-settings", async (req, res) => {
+    try {
+      if (req.session?.user?.role !== "superadmin") {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const settings = await storage.getSmtpSettings();
+      res.json(settings || null);
+    } catch (error: any) {
+      console.error("Get SMTP settings error:", error);
+      res.status(500).json({ message: "Ошибка получения настроек SMTP" });
+    }
+  });
+
+  app.post("/api/superadmin/smtp-settings", async (req, res) => {
+    try {
+      if (req.session?.user?.role !== "superadmin") {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const validatedData = insertSmtpSettingsSchema.parse(req.body);
+      const existingSettings = await storage.getSmtpSettings();
+      
+      let settings;
+      if (existingSettings) {
+        settings = await storage.updateSmtpSettings(existingSettings.id, validatedData);
+      } else {
+        settings = await storage.createSmtpSettings(validatedData);
+      }
+
+      res.json(settings);
+    } catch (error: any) {
+      console.error("Save SMTP settings error:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).message });
+      }
+      res.status(500).json({ message: "Ошибка сохранения настроек SMTP" });
+    }
+  });
+
+  app.post("/api/superadmin/test-smtp", async (req, res) => {
+    try {
+      if (req.session?.user?.role !== "superadmin") {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { testEmail } = req.body;
+      if (!testEmail || typeof testEmail !== 'string') {
+        return res.status(400).json({ message: "Email адрес обязателен" });
+      }
+
+      const settings = await storage.getSmtpSettings();
+
+      if (!settings || !settings.active) {
+        return res.status(400).json({ message: "SMTP настройки не настроены или не активны" });
+      }
+
+      const nodemailer = await import("nodemailer");
+      const transporter = nodemailer.default.createTransport({
+        host: settings.host,
+        port: settings.port,
+        secure: settings.secure,
+        auth: {
+          user: settings.username,
+          pass: settings.password,
+        },
+      });
+
+      await transporter.sendMail({
+        from: `"${settings.fromName}" <${settings.fromEmail}>`,
+        to: testEmail,
+        subject: "Тест подключения SMTP",
+        text: "Это тестовое сообщение для проверки настроек SMTP.",
+        html: "<p>Это тестовое сообщение для проверки настроек SMTP.</p>",
+      });
+
+      res.json({ message: "Тестовое письмо отправлено успешно" });
+    } catch (error: any) {
+      console.error("Test SMTP error:", error);
+      res.status(500).json({ message: "Ошибка отправки тестового письма" });
+    }
+  });
+
+  // Email Recipients endpoints
+  app.get("/api/superadmin/email-recipients", async (req, res) => {
+    try {
+      if (req.session?.user?.role !== "superadmin") {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const recipients = await storage.getAllEmailRecipients();
+      res.json(recipients);
+    } catch (error: any) {
+      console.error("Get email recipients error:", error);
+      res.status(500).json({ message: "Ошибка получения списка получателей" });
+    }
+  });
+
+  app.post("/api/superadmin/email-recipients", async (req, res) => {
+    try {
+      if (req.session?.user?.role !== "superadmin") {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const validatedData = insertEmailRecipientSchema.parse(req.body);
+      const recipient = await storage.createEmailRecipient(validatedData);
+      res.json(recipient);
+    } catch (error: any) {
+      console.error("Create email recipient error:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).message });
+      }
+      res.status(500).json({ message: "Ошибка создания получателя" });
+    }
+  });
+
+  app.put("/api/superadmin/email-recipients/:id", async (req, res) => {
+    try {
+      if (req.session?.user?.role !== "superadmin") {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const id = parseInt(req.params.id);
+      const updateSchema = insertEmailRecipientSchema.partial();
+      const validatedData = updateSchema.parse(req.body);
+      const recipient = await storage.updateEmailRecipient(id, validatedData);
+      res.json(recipient);
+    } catch (error: any) {
+      console.error("Update email recipient error:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).message });
+      }
+      res.status(500).json({ message: "Ошибка обновления получателя" });
+    }
+  });
+
+  app.delete("/api/superadmin/email-recipients/:id", async (req, res) => {
+    try {
+      if (req.session?.user?.role !== "superadmin") {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const id = parseInt(req.params.id);
+      await storage.deleteEmailRecipient(id);
+      res.json({ message: "Получатель удален" });
+    } catch (error: any) {
+      console.error("Delete email recipient error:", error);
+      res.status(500).json({ message: "Ошибка удаления получателя" });
     }
   });
 

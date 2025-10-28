@@ -395,4 +395,10 @@ export default {
   'pickup.yourQrCode': 'Ваш QR-код для получения заказа',
   'pickup.showQrToOperator': 'Покажите этот QR-код оператору для получения вашего заказа',
   'pickup.qrNotGenerated': 'QR-код не сгенерирован. Обратитесь к администратору.',
+  
+  // Email Settings
+  'emailSettings': 'Настройки Email',
+  'success': 'Успех',
+  'error': 'Ошибка',
+  'logout': 'Выйти',
 };
