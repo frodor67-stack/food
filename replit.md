@@ -73,6 +73,18 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 
 ## Debugging & Troubleshooting
 
+### Operator Order Search Issues (Fixed: October 28, 2025)
+**Problem**: Operators could not find and issue orders when searching by employee QR code or employee ID in production.
+
+**Root Cause**: The `getEmployeeOrdersForPickup` method in `server/storage.ts` was filtering orders by `currentMealType` (current time-based meal period), which prevented operators from seeing orders outside the current meal period. For example, if it was lunch time, operators couldn't issue breakfast orders even if those orders existed.
+
+**Solution Applied**: Removed the `eq(orders.mealType, currentMealType)` filter from `getEmployeeOrdersForPickup`. Now the method returns ALL confirmed orders for the current date, and filtering by operator's `allowedMealTypes` happens in the API route (`/api/operator/employee-orders/:employeeId` in `server/routes.ts`).
+
+**Current Behavior**:
+- Operators can search and issue orders for ANY meal period they are authorized for
+- Orders are filtered by: current date, selected pickup location, confirmed status, and operator's allowed meal types
+- Operators working on multiple meal periods can manage all their assigned periods throughout the day
+
 ### Password Change Issues (Production)
 If users report that they are constantly prompted to change their password even after setting a new one, follow these steps:
 

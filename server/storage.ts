@@ -394,7 +394,6 @@ export class DatabaseStorage implements IStorage {
 
   async getEmployeeOrdersForPickup(userId: number, pickupLocationId: number): Promise<Order[]> {
     const currentDate = getTodayDate();
-    const currentMealType = getCurrentMealType();
     
     return await db
       .select()
@@ -404,8 +403,7 @@ export class DatabaseStorage implements IStorage {
           eq(orders.userId, userId),
           eq(orders.pickupLocationId, pickupLocationId),
           eq(orders.status, 'confirmed'),
-          eq(orders.date, currentDate),
-          eq(orders.mealType, currentMealType)
+          eq(orders.date, currentDate)
         )
       )
       .orderBy(orders.date);
