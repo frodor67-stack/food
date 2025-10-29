@@ -804,24 +804,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Доступ только для СуперАдминов" });
       }
 
-      // Сохраняем пользователя в сессии
-      req.session.user = {
-        id: user.id,
-        username: user.username,
-        role: user.role,
-        fullName: user.fullName || undefined,
-        organizationId: user.organizationId || undefined,
-        pickupLocationId: user.pickupLocationId || undefined,
-        allowedMealTypes: user.allowedMealTypes || undefined,
-      };
-
       res.json({ 
         message: "Успешный вход СуперАдмина", 
         user: { 
           id: user.id, 
           username: user.username, 
           role: user.role,
-          fullName: user.fullName 
+          fullName: user.fullName,
+          organizationId: user.organizationId,
+          pickupLocationId: user.pickupLocationId
         } 
       });
     } catch (error) {
@@ -1842,7 +1833,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // SMTP Settings endpoints
   app.get("/api/superadmin/smtp-settings", async (req, res) => {
     try {
-      if (req.session?.user?.role !== "superadmin") {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
         return res.status(403).json({ message: "Access denied" });
       }
 
@@ -1856,7 +1848,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/superadmin/smtp-settings", async (req, res) => {
     try {
-      if (req.session?.user?.role !== "superadmin") {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
         return res.status(403).json({ message: "Access denied" });
       }
 
@@ -1882,7 +1875,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/superadmin/test-smtp", async (req, res) => {
     try {
-      if (req.session?.user?.role !== "superadmin") {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
         return res.status(403).json({ message: "Access denied" });
       }
 
@@ -1926,7 +1920,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Email Recipients endpoints
   app.get("/api/superadmin/email-recipients", async (req, res) => {
     try {
-      if (req.session?.user?.role !== "superadmin") {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
         return res.status(403).json({ message: "Access denied" });
       }
 
@@ -1940,7 +1935,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/superadmin/email-recipients", async (req, res) => {
     try {
-      if (req.session?.user?.role !== "superadmin") {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
         return res.status(403).json({ message: "Access denied" });
       }
 
@@ -1958,7 +1954,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/superadmin/email-recipients/:id", async (req, res) => {
     try {
-      if (req.session?.user?.role !== "superadmin") {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
         return res.status(403).json({ message: "Access denied" });
       }
 
@@ -1978,7 +1975,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/superadmin/email-recipients/:id", async (req, res) => {
     try {
-      if (req.session?.user?.role !== "superadmin") {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
         return res.status(403).json({ message: "Access denied" });
       }
 
