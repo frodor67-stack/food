@@ -291,6 +291,15 @@ export default function SuperAdminUsers() {
             </div>
             <div className="flex gap-2">
               <Button
+                onClick={() => setLocation("/superadmin/audit-logs")}
+                variant="outline"
+                className="text-gray-700 border-gray-300"
+                data-testid="button-audit-logs"
+              >
+                <FileText className="w-4 h-4 mr-2" />
+                {t('auditLogs')}
+              </Button>
+              <Button
                 onClick={() => setLocation("/superadmin/smtp")}
                 variant="outline"
                 className="text-gray-700 border-gray-300"
