@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LogOut, FileText, Filter, X, Users, Shield, Mail, Settings } from "lucide-react";
+import { LogOut, FileText, Filter, X, Users, Shield, Mail, Settings, ChevronDown, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 import { ru, enUS, tr } from 'date-fns/locale';
 import { useLanguage } from '@/context/LanguageContext';
@@ -68,6 +68,7 @@ export default function SuperAdminAuditLogs() {
   });
   
   const [page, setPage] = useState(1);
+  const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
   const limit = 50;
 
   useEffect(() => {
@@ -137,6 +138,16 @@ export default function SuperAdminAuditLogs() {
 
   const getActionTranslation = (action: string) => {
     return actionTranslations[language]?.[action] || action;
+  };
+
+  const toggleRowExpansion = (logId: number) => {
+    const newExpandedRows = new Set(expandedRows);
+    if (newExpandedRows.has(logId)) {
+      newExpandedRows.delete(logId);
+    } else {
+      newExpandedRows.add(logId);
+    }
+    setExpandedRows(newExpandedRows);
   };
 
   return (
@@ -371,47 +382,108 @@ export default function SuperAdminAuditLogs() {
                       <Table>
                         <TableHeader>
                           <TableRow>
+                            <TableHead className="w-12"></TableHead>
                             <TableHead>{t('timestamp')}</TableHead>
                             <TableHead>{t('user')}</TableHead>
                             <TableHead>{t('action')}</TableHead>
                             <TableHead>{t('entityType')}</TableHead>
                             <TableHead>{t('status')}</TableHead>
-                            <TableHead>{t('details')}</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {logsData.logs.map((log: any) => (
-                            <TableRow key={log.id} data-testid={`row-log-${log.id}`}>
-                              <TableCell className="font-mono text-sm">
-                                {format(new Date(log.createdAt), "dd.MM.yyyy HH:mm:ss", { locale: getDateLocale() })}
-                              </TableCell>
-                              <TableCell>
-                                {log.userFullName || log.username || t('system')}
-                              </TableCell>
-                              <TableCell>
-                                {getActionTranslation(log.action)}
-                              </TableCell>
-                              <TableCell>
-                                {log.entityType || "-"}
-                              </TableCell>
-                              <TableCell>
-                                <Badge className={statusColors[log.status] || "bg-gray-100 text-gray-800"}>
-                                  {log.status === 'success' ? t('success') : t('error')}
-                                </Badge>
-                              </TableCell>
-                              <TableCell className="max-w-md truncate">
-                                {log.errorMessage ? (
-                                  <span className="text-red-600">{log.errorMessage}</span>
-                                ) : log.details ? (
-                                  <span className="text-sm text-gray-600">
-                                    {JSON.stringify(log.details)}
-                                  </span>
-                                ) : (
-                                  "-"
+                          {logsData.logs.map((log: any) => {
+                            const isExpanded = expandedRows.has(log.id);
+                            return (
+                              <>
+                                <TableRow key={log.id} data-testid={`row-log-${log.id}`}>
+                                  <TableCell>
+                                    <Button
+                                      variant="ghost"
+                                      size="sm"
+                                      onClick={() => toggleRowExpansion(log.id)}
+                                      className="h-8 w-8 p-0"
+                                      data-testid={`button-expand-${log.id}`}
+                                    >
+                                      {isExpanded ? (
+                                        <ChevronDown className="h-4 w-4" />
+                                      ) : (
+                                        <ChevronRight className="h-4 w-4" />
+                                      )}
+                                    </Button>
+                                  </TableCell>
+                                  <TableCell className="font-mono text-sm">
+                                    {format(new Date(log.createdAt), "dd.MM.yyyy HH:mm:ss", { locale: getDateLocale() })}
+                                  </TableCell>
+                                  <TableCell>
+                                    {log.userFullName || log.username || t('system')}
+                                  </TableCell>
+                                  <TableCell>
+                                    {getActionTranslation(log.action)}
+                                  </TableCell>
+                                  <TableCell>
+                                    {log.entityType || "-"}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Badge className={statusColors[log.status] || "bg-gray-100 text-gray-800"}>
+                                      {log.status === 'success' ? t('success') : t('error')}
+                                    </Badge>
+                                  </TableCell>
+                                </TableRow>
+                                {isExpanded && (
+                                  <TableRow key={`${log.id}-details`}>
+                                    <TableCell colSpan={6} className="bg-gray-50 border-t-0">
+                                      <div className="py-4 space-y-3">
+                                        <div className="grid grid-cols-2 gap-4">
+                                          <div>
+                                            <p className="text-sm font-medium text-gray-700">ID записи:</p>
+                                            <p className="text-sm text-gray-900">{log.id}</p>
+                                          </div>
+                                          {log.userId && (
+                                            <div>
+                                              <p className="text-sm font-medium text-gray-700">User ID:</p>
+                                              <p className="text-sm text-gray-900">{log.userId}</p>
+                                            </div>
+                                          )}
+                                          {log.entityId && (
+                                            <div>
+                                              <p className="text-sm font-medium text-gray-700">Entity ID:</p>
+                                              <p className="text-sm text-gray-900">{log.entityId}</p>
+                                            </div>
+                                          )}
+                                          {log.ipAddress && (
+                                            <div>
+                                              <p className="text-sm font-medium text-gray-700">IP Адрес:</p>
+                                              <p className="text-sm text-gray-900 font-mono">{log.ipAddress}</p>
+                                            </div>
+                                          )}
+                                        </div>
+                                        {log.userAgent && (
+                                          <div>
+                                            <p className="text-sm font-medium text-gray-700">User Agent:</p>
+                                            <p className="text-sm text-gray-900 font-mono break-all">{log.userAgent}</p>
+                                          </div>
+                                        )}
+                                        {log.errorMessage && (
+                                          <div>
+                                            <p className="text-sm font-medium text-red-700">Сообщение об ошибке:</p>
+                                            <p className="text-sm text-red-600 bg-red-50 p-3 rounded border border-red-200">{log.errorMessage}</p>
+                                          </div>
+                                        )}
+                                        {log.details && (
+                                          <div>
+                                            <p className="text-sm font-medium text-gray-700">Детали:</p>
+                                            <pre className="text-xs bg-white p-3 rounded border border-gray-200 overflow-x-auto">
+                                              {JSON.stringify(log.details, null, 2)}
+                                            </pre>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </TableCell>
+                                  </TableRow>
                                 )}
-                              </TableCell>
-                            </TableRow>
-                          ))}
+                              </>
+                            );
+                          })}
                         </TableBody>
                       </Table>
                     </div>
