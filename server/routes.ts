@@ -1915,26 +1915,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/superadmin/smtp-settings", async (req, res) => {
+    console.log('[SMTP SAVE] POST /api/superadmin/smtp-settings called');
+    console.log('[SMTP SAVE] Request body:', JSON.stringify(req.body, null, 2));
+    console.log('[SMTP SAVE] User role:', req.headers['x-user-role']);
+    
     try {
       const userRole = req.headers['x-user-role'];
       if (userRole !== 'superadmin') {
+        console.log('[SMTP SAVE] Access denied - not superadmin');
         return res.status(403).json({ message: "Access denied" });
       }
 
+      console.log('[SMTP SAVE] Validating data...');
       const validatedData = insertSmtpSettingsSchema.parse(req.body);
+      console.log('[SMTP SAVE] Data validated successfully');
+      
+      console.log('[SMTP SAVE] Checking for existing settings...');
       const existingSettings = await storage.getSmtpSettings();
+      console.log('[SMTP SAVE] Existing settings:', existingSettings ? `ID: ${existingSettings.id}` : 'None');
       
       let settings;
       if (existingSettings) {
+        console.log('[SMTP SAVE] Updating existing settings...');
         settings = await storage.updateSmtpSettings(existingSettings.id, validatedData);
+        console.log('[SMTP SAVE] Settings updated successfully');
       } else {
+        console.log('[SMTP SAVE] Creating new settings...');
         settings = await storage.createSmtpSettings(validatedData);
+        console.log('[SMTP SAVE] Settings created successfully');
       }
 
+      console.log('[SMTP SAVE] Returning settings to client');
       res.json(settings);
     } catch (error: any) {
-      console.error("Save SMTP settings error:", error);
+      console.error("[SMTP SAVE] Error:", error);
+      console.error("[SMTP SAVE] Error stack:", error.stack);
       if (error.name === "ZodError") {
+        console.log('[SMTP SAVE] Validation error:', fromZodError(error).message);
         return res.status(400).json({ message: fromZodError(error).message });
       }
       res.status(500).json({ message: "Ошибка сохранения настроек SMTP" });
