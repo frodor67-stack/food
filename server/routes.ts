@@ -804,6 +804,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Доступ только для СуперАдминов" });
       }
 
+      // Сохраняем пользователя в сессии
+      req.session.user = {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        fullName: user.fullName || undefined,
+        organizationId: user.organizationId || undefined,
+        pickupLocationId: user.pickupLocationId || undefined,
+        allowedMealTypes: user.allowedMealTypes || undefined,
+      };
+
       res.json({ 
         message: "Успешный вход СуперАдмина", 
         user: { 
