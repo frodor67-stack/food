@@ -386,7 +386,7 @@ export default function SuperAdminAuditLogs() {
                                 {format(new Date(log.createdAt), "dd.MM.yyyy HH:mm:ss", { locale: getDateLocale() })}
                               </TableCell>
                               <TableCell>
-                                {log.username || log.userId || t('system')}
+                                {log.userFullName || log.username || t('system')}
                               </TableCell>
                               <TableCell>
                                 {getActionTranslation(log.action)}

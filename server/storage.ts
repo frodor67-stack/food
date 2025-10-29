@@ -492,7 +492,7 @@ export class DatabaseStorage implements IStorage {
     endDate?: string;
     limit?: number;
     offset?: number;
-  }): Promise<{ logs: AuditLog[]; total: number }> {
+  }): Promise<{ logs: any[]; total: number }> {
     const conditions = [];
     
     if (filters?.userId) {
@@ -524,8 +524,23 @@ export class DatabaseStorage implements IStorage {
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
     const logs = await db
-      .select()
+      .select({
+        id: auditLogs.id,
+        userId: auditLogs.userId,
+        username: auditLogs.username,
+        userFullName: users.fullName,
+        action: auditLogs.action,
+        entityType: auditLogs.entityType,
+        entityId: auditLogs.entityId,
+        details: auditLogs.details,
+        ipAddress: auditLogs.ipAddress,
+        userAgent: auditLogs.userAgent,
+        status: auditLogs.status,
+        errorMessage: auditLogs.errorMessage,
+        createdAt: auditLogs.createdAt,
+      })
       .from(auditLogs)
+      .leftJoin(users, eq(auditLogs.userId, users.id))
       .where(whereClause)
       .orderBy(desc(auditLogs.createdAt))
       .limit(filters?.limit || 100)
