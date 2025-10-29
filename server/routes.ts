@@ -7,6 +7,7 @@ import { z } from "zod";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
 import { generateEmployeeQRCode } from "./qr";
+import { logAuditAction } from "./audit-logger";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Validate database connection at startup
@@ -137,11 +138,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Ищем по username (очищенный табельный номер типа "3018")
       let user = await storage.getUserByUsername(username);
       if (!user || user.password !== password) {
+        await logAuditAction(req, {
+          username,
+          action: "login_failed",
+          entityType: "user",
+          status: "error",
+          errorMessage: "Неверные учетные данные",
+        });
         return res.status(401).json({ message: "Неверные учетные данные" });
       }
 
       // Проверяем, что это обычный пользователь (не администратор)
       if (user.role === 'admin') {
+        await logAuditAction(req, {
+          userId: user.id,
+          username: user.username,
+          action: "login_failed",
+          entityType: "user",
+          status: "error",
+          errorMessage: "Попытка входа администратора через пользовательский интерфейс",
+        });
         return res.status(401).json({ message: "Используйте вход для администраторов" });
       }
 
@@ -157,6 +173,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           user = await storage.updateUser(user.id, { qrCode });
         }
       }
+
+      await logAuditAction(req, {
+        userId: user.id,
+        username: user.username,
+        action: "login",
+        entityType: "user",
+        entityId: user.id,
+      });
 
       res.json({ 
         message: "Успешный вход", 
@@ -761,6 +785,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/operator/issue-order/:orderId", async (req, res) => {
     try {
       const orderId = parseInt(req.params.orderId);
+      const operatorId = parseInt(req.headers['x-user-id'] as string);
       
       const order = await storage.getOrderById(orderId);
       if (!order) {
@@ -772,6 +797,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const updatedOrder = await storage.updateOrderStatus(orderId, 'picked_up');
+      
+      await logAuditAction(req, {
+        userId: operatorId,
+        action: "issue_order",
+        entityType: "order",
+        entityId: orderId,
+        details: { orderUserId: order.userId, mealType: order.mealType },
+      });
       
       res.json({ 
         message: "Заказ выдан успешно",
@@ -900,6 +933,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const newUser = await storage.createUser(userData);
       
+      await logAuditAction(req, {
+        userId: parseInt(userId as string),
+        action: "create_user",
+        entityType: "user",
+        entityId: newUser.id,
+        details: { username: newUser.username, role: newUser.role },
+      });
+      
       res.json({ 
         message: "Пользователь создан успешно",
         user: newUser
@@ -933,6 +974,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Обновляем пользователя
       const updatedUser = await storage.updateUser(userId, userData);
       
+      await logAuditAction(req, {
+        userId: parseInt(requestUserId as string),
+        action: "update_user",
+        entityType: "user",
+        entityId: userId,
+        details: { username: updatedUser.username, role: updatedUser.role },
+      });
+      
       res.json({ 
         message: "Пользователь обновлен успешно",
         user: updatedUser
@@ -962,8 +1011,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const userId = parseInt(req.params.id);
       
+      // Получаем информацию о пользователе для логирования
+      const userToDelete = await storage.getUser(userId);
+      
       // Удаляем пользователя вместе с его заказами
       await storage.deleteUserWithOrders(userId);
+      
+      await logAuditAction(req, {
+        userId: parseInt(requestUserId as string),
+        action: "delete_user",
+        entityType: "user",
+        entityId: userId,
+        details: { username: userToDelete?.username, role: userToDelete?.role },
+      });
       
       res.json({ message: "Пользователь удален успешно" });
     } catch (error) {
@@ -1028,6 +1088,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalAmount: "0",
         deliveryTime: new Date(date),
         notes: notes || null
+      });
+
+      await logAuditAction(req, {
+        userId,
+        action: "create_order",
+        entityType: "order",
+        entityId: order.id,
+        details: { mealType, pickupLocationId, date },
       });
 
       res.json({ message: "Заказ создан", orderId: order.id });
