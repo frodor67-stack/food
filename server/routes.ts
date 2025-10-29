@@ -1959,6 +1959,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "SMTP настройки не настроены или не активны" });
       }
 
+      console.log(`[SMTP TEST] Attempting to send test email to ${testEmail}`);
+      console.log(`[SMTP TEST] Using SMTP server: ${settings.host}:${settings.port}`);
+      console.log(`[SMTP TEST] Secure connection: ${settings.secure}`);
+
       const nodemailer = await import("nodemailer");
       const transporter = nodemailer.default.createTransport({
         host: settings.host,
@@ -1968,8 +1972,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           user: settings.username,
           pass: settings.password,
         },
+        connectionTimeout: 10000,
+        greetingTimeout: 5000,
       });
 
+      // Проверяем подключение
+      console.log('[SMTP TEST] Verifying SMTP connection...');
+      await transporter.verify();
+      console.log('[SMTP TEST] SMTP connection verified successfully');
+
+      // Отправляем тестовое письмо
+      console.log('[SMTP TEST] Sending test email...');
       await transporter.sendMail({
         from: `"${settings.fromName}" <${settings.fromEmail}>`,
         to: testEmail,
@@ -1978,10 +1991,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         html: "<p>Это тестовое сообщение для проверки настроек SMTP.</p>",
       });
 
+      console.log('[SMTP TEST] Test email sent successfully');
       res.json({ message: "Тестовое письмо отправлено успешно" });
     } catch (error: any) {
       console.error("Test SMTP error:", error);
-      res.status(500).json({ message: "Ошибка отправки тестового письма" });
+      
+      let errorMessage = "Ошибка отправки тестового письма";
+      
+      // Детальная обработка различных типов ошибок
+      if (error.code === 'EDNS' || error.code === 'ENOTFOUND') {
+        errorMessage = `Не удается найти SMTP сервер "${error.hostname}". Проверьте правильность адреса сервера или попробуйте другой SMTP сервер (например, smtp.gmail.com для Gmail).`;
+      } else if (error.code === 'ETIMEDOUT' || error.code === 'ESOCKET') {
+        errorMessage = `Превышено время ожидания подключения к SMTP серверу. Проверьте порт (обычно 587 для TLS, 465 для SSL) и настройки безопасности.`;
+      } else if (error.code === 'EAUTH' || error.responseCode === 535) {
+        errorMessage = `Ошибка аутентификации. Проверьте имя пользователя и пароль для SMTP сервера.`;
+      } else if (error.code === 'ECONNECTION') {
+        errorMessage = `Не удалось установить соединение с SMTP сервером. Проверьте настройки порта и безопасного соединения.`;
+      } else if (error.message) {
+        errorMessage = `Ошибка SMTP: ${error.message}`;
+      }
+      
+      res.status(500).json({ 
+        message: errorMessage,
+        details: {
+          code: error.code,
+          command: error.command,
+          response: error.response
+        }
+      });
     }
   });
 
