@@ -1942,6 +1942,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   app.post("/api/superadmin/test-smtp", async (req, res) => {
+    const userId = req.headers['x-user-id'];
+    const username = req.headers['x-username'];
+    
     try {
       const userRole = req.headers['x-user-role'];
       if (userRole !== 'superadmin') {
@@ -1996,6 +1999,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       console.log('[SMTP TEST] Test email sent successfully');
+      
+      // Логируем успешную отправку тестового письма
+      await logAuditAction(req, {
+        userId: userId ? parseInt(userId as string) : undefined,
+        username: username as string,
+        action: "test_smtp",
+        entityType: "smtp_settings",
+        entityId: settings.id,
+        status: "success",
+        details: {
+          testEmail,
+          smtpHost: settings.host,
+          smtpPort: settings.port,
+        },
+      });
+      
       res.json({ message: "Тестовое письмо отправлено успешно" });
     } catch (error: any) {
       console.error("Test SMTP error:", error);
@@ -2014,6 +2033,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else if (error.message) {
         errorMessage = `Ошибка SMTP: ${error.message}`;
       }
+      
+      // Логируем неудачную попытку отправки
+      await logAuditAction(req, {
+        userId: userId ? parseInt(userId as string) : undefined,
+        username: username as string,
+        action: "test_smtp",
+        entityType: "smtp_settings",
+        status: "error",
+        errorMessage: error.message || errorMessage,
+        details: {
+          testEmail: req.body.testEmail,
+          errorCode: error.code,
+          errorCommand: error.command,
+        },
+      });
       
       res.status(500).json({ 
         message: errorMessage,

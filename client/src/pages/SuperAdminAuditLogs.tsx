@@ -29,6 +29,7 @@ const actionTranslations: Record<string, Record<string, string>> = {
     create_user: "Создание пользователя",
     update_user: "Обновление пользователя",
     delete_user: "Удаление пользователя",
+    test_smtp: "Тест SMTP",
   },
   en: {
     login: "Login",
@@ -38,6 +39,7 @@ const actionTranslations: Record<string, Record<string, string>> = {
     create_user: "Create User",
     update_user: "Update User",
     delete_user: "Delete User",
+    test_smtp: "Test SMTP",
   },
   tr: {
     login: "Giriş",
@@ -47,6 +49,7 @@ const actionTranslations: Record<string, Record<string, string>> = {
     create_user: "Kullanıcı Oluştur",
     update_user: "Kullanıcıyı Güncelle",
     delete_user: "Kullanıcıyı Sil",
+    test_smtp: "SMTP Testi",
   }
 };
 
@@ -258,6 +261,7 @@ export default function SuperAdminAuditLogs() {
                         <SelectItem value="create_user">{getActionTranslation('create_user')}</SelectItem>
                         <SelectItem value="update_user">{getActionTranslation('update_user')}</SelectItem>
                         <SelectItem value="delete_user">{getActionTranslation('delete_user')}</SelectItem>
+                        <SelectItem value="test_smtp">{getActionTranslation('test_smtp')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -279,6 +283,7 @@ export default function SuperAdminAuditLogs() {
                         <SelectItem value="user">{t('user')}</SelectItem>
                         <SelectItem value="order">{t('order')}</SelectItem>
                         <SelectItem value="organization">{t('organization')}</SelectItem>
+                        <SelectItem value="smtp_settings">SMTP Settings</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
