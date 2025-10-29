@@ -48,7 +48,7 @@ export default function SuperAdminSmtp() {
     return null;
   }
 
-  const { data: smtpSettings, isLoading } = useQuery({
+  const { data: smtpSettings, isLoading } = useQuery<any>({
     queryKey: ["/api/superadmin/smtp-settings"],
   });
 

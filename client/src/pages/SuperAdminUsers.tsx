@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LogOut, UserPlus, Pencil, Trash2, Users, Shield } from "lucide-react";
+import { LogOut, UserPlus, Pencil, Trash2, Users, Shield, Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -289,15 +289,26 @@ export default function SuperAdminUsers() {
                 <p className="text-sm text-gray-600 mt-1">{user.fullName || user.username}</p>
               </div>
             </div>
-            <Button
-              onClick={handleLogout}
-              variant="outline"
-              className="text-gray-700 border-gray-300"
-              data-testid="button-logout"
-            >
-              <LogOut className="w-4 h-4 mr-2" />
-              Выход
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                onClick={() => setLocation("/superadmin/smtp")}
+                variant="outline"
+                className="text-gray-700 border-gray-300"
+                data-testid="button-email-settings"
+              >
+                <Mail className="w-4 h-4 mr-2" />
+                Email настройки
+              </Button>
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                className="text-gray-700 border-gray-300"
+                data-testid="button-logout"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                Выход
+              </Button>
+            </div>
           </div>
         </div>
       </header>
