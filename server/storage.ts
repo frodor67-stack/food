@@ -7,7 +7,7 @@ import {
   type EmailRecipient, type InsertEmailRecipient, type AuditLog, type InsertAuditLog
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, gte, lte } from "drizzle-orm";
+import { eq, desc, and, gte, lte, count } from "drizzle-orm";
 
 export function getCurrentMealType(): string {
   const now = new Date();
@@ -531,12 +531,12 @@ export class DatabaseStorage implements IStorage {
       .limit(filters?.limit || 100)
       .offset(filters?.offset || 0);
 
-    const [{ count }] = await db
-      .select({ count: db.$count(auditLogs.id) })
+    const [{ total }] = await db
+      .select({ total: count() })
       .from(auditLogs)
       .where(whereClause);
 
-    return { logs, total: Number(count) };
+    return { logs, total: Number(total) };
   }
 }
 

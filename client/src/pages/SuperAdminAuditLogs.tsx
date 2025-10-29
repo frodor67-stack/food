@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LogOut, FileText, Filter, X } from "lucide-react";
+import { LogOut, FileText, Filter, X, Users, Shield, Mail, Settings } from "lucide-react";
 import { format } from "date-fns";
 import { ru, enUS, tr } from 'date-fns/locale';
 import { useLanguage } from '@/context/LanguageContext';
@@ -137,49 +137,84 @@ export default function SuperAdminAuditLogs() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="flex">
-        <aside className="w-64 bg-white shadow-md h-screen sticky top-0">
-          <div className="p-6">
-            <h2 className="text-xl font-bold text-gray-800 mb-6">{t('superAdminPanel')}</h2>
-            <nav className="space-y-2">
-              <button
-                onClick={() => setLocation("/superadmin/users")}
-                className="w-full flex items-center gap-3 px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
-                data-testid="link-users"
-              >
-                <FileText className="h-5 w-5" />
-                <span>{t('users')}</span>
-              </button>
-              <button
-                onClick={() => setLocation("/superadmin/audit-logs")}
-                className="w-full flex items-center gap-3 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg font-medium"
-                data-testid="link-audit-logs"
-              >
-                <FileText className="h-5 w-5" />
-                <span>{t('auditLogs')}</span>
-              </button>
-            </nav>
-          </div>
-        </aside>
-
-        <main className="flex-1 p-8">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex justify-between items-center mb-8">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900">{t('auditLogs')}</h1>
-                <p className="text-gray-600 mt-1">{t('auditLogsDescription')}</p>
-              </div>
-              <Button
-                onClick={handleLogout}
-                variant="outline"
-                data-testid="button-logout"
-              >
-                <LogOut className="mr-2 h-4 w-4" />
-                {t('logout')}
-              </Button>
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Sidebar */}
+      <aside className="w-64 bg-white shadow-md border-r border-gray-200 min-h-screen sticky top-0">
+        <div className="p-6">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center">
+              <Shield className="w-6 h-6 text-white" />
             </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">{t('superAdminPanel')}</h2>
+              <p className="text-xs text-gray-500">{user.fullName || user.username}</p>
+            </div>
+          </div>
+          
+          <nav className="space-y-2">
+            <button
+              onClick={() => setLocation("/superadmin/users")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-users"
+            >
+              <Users className="h-5 w-5" />
+              <span>{t('users')}</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/smtp")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-smtp"
+            >
+              <Settings className="h-5 w-5" />
+              <span>SMTP {t('emailSettings')}</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/email-recipients")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-email-recipients"
+            >
+              <Mail className="h-5 w-5" />
+              <span>Email Получатели</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/audit-logs")}
+              className="w-full flex items-center gap-3 px-4 py-3 bg-purple-50 text-purple-700 rounded-lg font-medium transition-colors"
+              data-testid="link-audit-logs"
+            >
+              <FileText className="h-5 w-5" />
+              <span>{t('auditLogs')}</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
 
+      {/* Main Content */}
+      <main className="flex-1">
+        {/* Top Bar */}
+        <div className="bg-white border-b border-gray-200 px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">{t('auditLogs')}</h1>
+              <p className="text-sm text-gray-600 mt-1">{t('auditLogsDescription')}</p>
+            </div>
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              className="text-gray-700 border-gray-300"
+              data-testid="button-logout"
+            >
+              <LogOut className="w-4 h-4 mr-2" />
+              {t('common.logout')}
+            </Button>
+          </div>
+        </div>
+
+        {/* Content Area */}
+        <div className="p-8">
+          <div className="max-w-7xl mx-auto">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
@@ -414,8 +449,8 @@ export default function SuperAdminAuditLogs() {
               </CardContent>
             </Card>
           </div>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
