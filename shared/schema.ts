@@ -105,6 +105,21 @@ export const emailRecipients = pgTable("email_recipients", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const auditLogs = pgTable("audit_logs", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").references(() => users.id),
+  username: text("username"),
+  action: text("action").notNull(), // create_order, issue_order, create_user, update_user, delete_user, login, etc.
+  entityType: text("entity_type"), // order, user, organization, etc.
+  entityId: integer("entity_id"),
+  details: jsonb("details"), // JSON с деталями действия
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  status: text("status").notNull().default("success"), // success, error
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -158,6 +173,11 @@ export const insertEmailRecipientSchema = createInsertSchema(emailRecipients).om
   updatedAt: true,
 });
 
+export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Organization = typeof organizations.$inferSelect;
@@ -174,6 +194,8 @@ export type SmtpSettings = typeof smtpSettings.$inferSelect;
 export type InsertSmtpSettings = z.infer<typeof insertSmtpSettingsSchema>;
 export type EmailRecipient = typeof emailRecipients.$inferSelect;
 export type InsertEmailRecipient = z.infer<typeof insertEmailRecipientSchema>;
+export type AuditLog = typeof auditLogs.$inferSelect;
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
 
 // Расширенный тип Order с информацией о месте выдачи
 export type OrderWithLocation = Order & {
