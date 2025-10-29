@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LogOut, Save, Mail, TestTube } from "lucide-react";
+import { LogOut, Save, Mail, TestTube, Users, Shield, FileText, Settings } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -133,44 +133,90 @@ export default function SuperAdminSmtp() {
     saveMutation.mutate(data);
   };
 
+  const handleLogout = () => {
+    logout();
+    setLocation("/superadmin/login");
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto p-4 max-w-4xl">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
-              {t('emailSettings')}
-            </h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              Настройка SMTP для рассылки отчетов
-            </p>
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Sidebar */}
+      <aside className="w-64 bg-white shadow-md border-r border-gray-200 min-h-screen sticky top-0">
+        <div className="p-6">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center">
+              <Shield className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">{t('superAdminPanel')}</h2>
+              <p className="text-xs text-gray-500">{user.fullName || user.username}</p>
+            </div>
           </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => setLocation("/superadmin/email-recipients")}
-              data-testid="button-email-recipients"
-            >
-              <Mail className="h-4 w-4 mr-2" />
-              Получатели
-            </Button>
-            <Button
-              variant="outline"
+          
+          <nav className="space-y-2">
+            <button
               onClick={() => setLocation("/superadmin/users")}
-              data-testid="button-users"
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-users"
             >
-              Пользователи
-            </Button>
+              <Users className="h-5 w-5" />
+              <span>{t('users')}</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/smtp")}
+              className="w-full flex items-center gap-3 px-4 py-3 bg-purple-50 text-purple-700 rounded-lg font-medium transition-colors"
+              data-testid="link-smtp"
+            >
+              <Settings className="h-5 w-5" />
+              <span>SMTP {t('emailSettings')}</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/email-recipients")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-email-recipients"
+            >
+              <Mail className="h-5 w-5" />
+              <span>Email Получатели</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/audit-logs")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-audit-logs"
+            >
+              <FileText className="h-5 w-5" />
+              <span>{t('auditLogs')}</span>
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {/* Top Bar */}
+        <div className="bg-white border-b border-gray-200 px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">{t('emailSettings')}</h1>
+              <p className="text-sm text-gray-600 mt-1">Настройка SMTP сервера для отправки автоматических email отчетов</p>
+            </div>
             <Button
+              onClick={handleLogout}
               variant="outline"
-              onClick={logout}
+              className="text-gray-700 border-gray-300"
               data-testid="button-logout"
             >
-              <LogOut className="h-4 w-4 mr-2" />
-              {t('logout')}
+              <LogOut className="w-4 h-4 mr-2" />
+              {t('common.logout')}
             </Button>
           </div>
         </div>
+
+        {/* Content Area */}
+        <div className="p-8">
+          <div className="max-w-4xl mx-auto">
 
         {isLoading ? (
           <Card>
@@ -343,7 +389,9 @@ export default function SuperAdminSmtp() {
             </Card>
           </form>
         )}
-      </div>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }
