@@ -1,13 +1,13 @@
 import { 
-  users, organizations, menuItems, orders, orderItems, pickupLocations, smtpSettings, emailRecipients,
+  users, organizations, menuItems, orders, orderItems, pickupLocations, smtpSettings, emailRecipients, auditLogs,
   type User, type InsertUser, type Organization, type InsertOrganization,
   type MenuItem, type InsertMenuItem, type Order, type InsertOrder, 
   type OrderItem, type InsertOrderItem, type PickupLocation, type InsertPickupLocation,
   type OrderWithLocation, type SmtpSettings, type InsertSmtpSettings,
-  type EmailRecipient, type InsertEmailRecipient
+  type EmailRecipient, type InsertEmailRecipient, type AuditLog, type InsertAuditLog
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, gte } from "drizzle-orm";
+import { eq, desc, and, gte, lte } from "drizzle-orm";
 
 export function getCurrentMealType(): string {
   const now = new Date();
@@ -89,6 +89,19 @@ export interface IStorage {
   createEmailRecipient(recipient: InsertEmailRecipient): Promise<EmailRecipient>;
   updateEmailRecipient(id: number, recipient: Partial<InsertEmailRecipient>): Promise<EmailRecipient>;
   deleteEmailRecipient(id: number): Promise<void>;
+  
+  // Audit Logs
+  createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
+  getAuditLogs(filters?: {
+    userId?: number;
+    action?: string;
+    entityType?: string;
+    status?: string;
+    startDate?: string;
+    endDate?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{ logs: AuditLog[]; total: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -460,6 +473,70 @@ export class DatabaseStorage implements IStorage {
 
   async deleteEmailRecipient(id: number): Promise<void> {
     await db.delete(emailRecipients).where(eq(emailRecipients.id, id));
+  }
+
+  async createAuditLog(insertLog: InsertAuditLog): Promise<AuditLog> {
+    const [log] = await db
+      .insert(auditLogs)
+      .values(insertLog)
+      .returning();
+    return log;
+  }
+
+  async getAuditLogs(filters?: {
+    userId?: number;
+    action?: string;
+    entityType?: string;
+    status?: string;
+    startDate?: string;
+    endDate?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<{ logs: AuditLog[]; total: number }> {
+    const conditions = [];
+    
+    if (filters?.userId) {
+      conditions.push(eq(auditLogs.userId, filters.userId));
+    }
+    
+    if (filters?.action) {
+      conditions.push(eq(auditLogs.action, filters.action));
+    }
+    
+    if (filters?.entityType) {
+      conditions.push(eq(auditLogs.entityType, filters.entityType));
+    }
+    
+    if (filters?.status) {
+      conditions.push(eq(auditLogs.status, filters.status));
+    }
+    
+    if (filters?.startDate) {
+      conditions.push(gte(auditLogs.createdAt, new Date(filters.startDate)));
+    }
+    
+    if (filters?.endDate) {
+      const endDate = new Date(filters.endDate);
+      endDate.setHours(23, 59, 59, 999);
+      conditions.push(lte(auditLogs.createdAt, endDate));
+    }
+
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+
+    const logs = await db
+      .select()
+      .from(auditLogs)
+      .where(whereClause)
+      .orderBy(desc(auditLogs.createdAt))
+      .limit(filters?.limit || 100)
+      .offset(filters?.offset || 0);
+
+    const [{ count }] = await db
+      .select({ count: db.$count(auditLogs.id) })
+      .from(auditLogs)
+      .where(whereClause);
+
+    return { logs, total: Number(count) };
   }
 }
 
