@@ -1989,6 +1989,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/superadmin/audit-logs", async (req, res) => {
+    try {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const filters = {
+        userId: req.query.userId ? parseInt(req.query.userId as string) : undefined,
+        action: req.query.action as string | undefined,
+        entityType: req.query.entityType as string | undefined,
+        status: req.query.status as string | undefined,
+        startDate: req.query.startDate as string | undefined,
+        endDate: req.query.endDate as string | undefined,
+        limit: req.query.limit ? parseInt(req.query.limit as string) : 100,
+        offset: req.query.offset ? parseInt(req.query.offset as string) : 0,
+      };
+
+      const result = await storage.getAuditLogs(filters);
+      res.json(result);
+    } catch (error: any) {
+      console.error("Get audit logs error:", error);
+      res.status(500).json({ message: "Ошибка получения логов" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
