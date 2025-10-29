@@ -31,6 +31,7 @@ import { SuperAdminLogin } from "@/pages/SuperAdminLogin";
 import SuperAdminUsers from "@/pages/SuperAdminUsers";
 import SuperAdminSmtp from "@/pages/SuperAdminSmtp";
 import SuperAdminEmailRecipients from "@/pages/SuperAdminEmailRecipients";
+import SuperAdminAuditLogs from "@/pages/SuperAdminAuditLogs";
 
 function AppContent() {
   const { isAuthenticated, user } = useAuth();
@@ -73,6 +74,7 @@ function AppContent() {
           <Route path="/superadmin/users" component={SuperAdminUsers} />
           <Route path="/superadmin/smtp" component={SuperAdminSmtp} />
           <Route path="/superadmin/email-recipients" component={SuperAdminEmailRecipients} />
+          <Route path="/superadmin/audit-logs" component={SuperAdminAuditLogs} />
         </>
       ) : user?.role === 'admin' ? (
         <>
