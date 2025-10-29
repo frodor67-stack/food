@@ -132,10 +132,14 @@ async function sendEmailReport(recipient: any, reportType: string, reportData: R
   const transporter = nodemailer.createTransport({
     host: smtpSettings.host,
     port: smtpSettings.port,
-    secure: smtpSettings.secure,
+    secure: smtpSettings.secure, // true для SSL (порт 465), false для STARTTLS (порт 587)
     auth: {
       user: smtpSettings.username,
       pass: smtpSettings.password,
+    },
+    requireTLS: true, // Требовать TLS для порта 587 (STARTTLS)
+    tls: {
+      rejectUnauthorized: false, // Разрешить самоподписанные сертификаты
     },
   });
 

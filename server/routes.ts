@@ -1967,10 +1967,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const transporter = nodemailer.default.createTransport({
         host: settings.host,
         port: settings.port,
-        secure: settings.secure,
+        secure: settings.secure, // true для SSL (порт 465), false для STARTTLS (порт 587)
         auth: {
           user: settings.username,
           pass: settings.password,
+        },
+        requireTLS: true, // Требовать TLS для порта 587 (STARTTLS)
+        tls: {
+          rejectUnauthorized: false, // Разрешить самоподписанные сертификаты (для тестирования)
         },
         connectionTimeout: 10000,
         greetingTimeout: 5000,
