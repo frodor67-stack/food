@@ -38,14 +38,14 @@ export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps
     <header className="bg-white shadow-sm border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">{title}</h1>
             {subtitle && (
-              <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
+              <p className="text-sm text-gray-600 mt-1 truncate">{subtitle}</p>
             )}
           </div>
           
-          <div className="flex gap-2 items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             {/* Additional action buttons */}
             {actions}
             
@@ -56,12 +56,14 @@ export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="text-gray-700 border-gray-300"
+                  className="text-gray-700 border-gray-300 min-w-0"
                   data-testid="button-user-menu"
                 >
-                  <User className="w-4 h-4 mr-2" />
-                  {user?.fullName || user?.username}
-                  <ChevronDown className="w-4 h-4 ml-2" />
+                  <User className="w-4 h-4 mr-2 flex-shrink-0" />
+                  <span className="truncate max-w-[150px] sm:max-w-none">
+                    {user?.fullName || user?.username}
+                  </span>
+                  <ChevronDown className="w-4 h-4 ml-2 flex-shrink-0" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">

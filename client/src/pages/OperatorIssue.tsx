@@ -309,14 +309,16 @@ export default function OperatorIssue() {
         <Card className="mb-6 border-blue-200 bg-blue-50">
           <CardContent className="pt-6">
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-sm">
-                <Calendar className="w-5 h-5 text-blue-600" />
-                <span className="font-medium text-blue-900">{t('operator.dateLabel')}</span>
-                <span className="text-blue-700 font-semibold">{format(new Date(), "d MMMM yyyy", { locale: getDateLocale() })}</span>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-sm">
+                <div className="flex items-center gap-2">
+                  <Calendar className="w-5 h-5 text-blue-600 flex-shrink-0" />
+                  <span className="font-medium text-blue-900">{t('operator.dateLabel')}</span>
+                </div>
+                <span className="text-blue-700 font-semibold sm:ml-1">{format(new Date(), "d MMMM yyyy", { locale: getDateLocale() })}</span>
               </div>
               {user.allowedMealTypes && user.allowedMealTypes.length > 0 && (
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-blue-900">{t('operator.allowedIssuePeriods')}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-sm">
+                  <span className="font-medium text-blue-900">{t('operator.allowedIssuePeriods')}:</span>
                   <span className="text-blue-700 font-semibold">
                     {user.allowedMealTypes.map(type => getMealTypeTranslation(type)).join(', ')}
                   </span>
@@ -411,18 +413,21 @@ export default function OperatorIssue() {
         {employee && (
           <Card className="mb-6 border-green-200 bg-green-50">
             <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center">
-                  <User className="w-6 h-6 text-white" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-gray-900">{employee.fullName}</h3>
-                  <p className="text-sm text-gray-600">{t('operator.employeeIdShort')} {employee.employeeId}</p>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div className="flex items-center gap-4 flex-1 w-full">
+                  <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <User className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-lg font-semibold text-gray-900 truncate">{employee.fullName}</h3>
+                    <p className="text-sm text-gray-600">{t('operator.employeeIdShort')} {employee.employeeId}</p>
+                  </div>
                 </div>
                 <Button
                   onClick={handleReset}
                   variant="outline"
                   size="sm"
+                  className="w-full sm:w-auto"
                   data-testid="button-reset"
                 >
                   {t('operator.newSearch')}
@@ -445,11 +450,11 @@ export default function OperatorIssue() {
                 {orders.map((order) => (
                   <div
                     key={order.id}
-                    className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
+                    className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-white border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
                     data-testid={`order-card-${order.id}`}
                   >
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
                         <span className="font-semibold text-gray-900">
                           {t('common.order')} #{order.id}
                         </span>
@@ -458,14 +463,14 @@ export default function OperatorIssue() {
                         </Badge>
                       </div>
                       <div className="flex items-center gap-1 text-sm text-gray-600">
-                        <Calendar className="w-4 h-4" />
+                        <Calendar className="w-4 h-4 flex-shrink-0" />
                         {format(new Date(order.date), "d MMMM yyyy", { locale: getDateLocale() })}
                       </div>
                     </div>
                     <Button
                       onClick={() => handleIssue(order.id)}
                       disabled={issueMutation.isPending}
-                      className="bg-green-600 hover:bg-green-700 text-white"
+                      className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto"
                       data-testid={`button-issue-${order.id}`}
                     >
                       <CheckCircle className="w-4 h-4 mr-2" />

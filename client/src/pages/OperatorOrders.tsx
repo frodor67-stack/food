@@ -135,12 +135,17 @@ export default function OperatorOrders() {
               </div>
               
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Calendar className="w-4 h-4 text-blue-600" />
-                  <span className="font-medium text-blue-900">{t('operator.currentPeriod')}:</span>
-                  <span className="text-blue-700">{currentMealInfo.label}</span>
-                  <span className="text-blue-600">({currentMealInfo.timeRange})</span>
-                  <span className="text-blue-600 ml-2">• {format(new Date(), "d MMMM yyyy", { locale: getDateLocale() })}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-sm">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                    <span className="font-medium text-blue-900">{t('operator.currentPeriod')}:</span>
+                    <span className="text-blue-700 font-semibold">{currentMealInfo.label}</span>
+                  </div>
+                  <div className="flex items-center gap-2 sm:ml-2">
+                    <span className="text-blue-600">({currentMealInfo.timeRange})</span>
+                    <span className="text-blue-600 hidden sm:inline">•</span>
+                    <span className="text-blue-600 font-medium">{format(new Date(), "d MMMM yyyy", { locale: getDateLocale() })}</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -150,48 +155,92 @@ export default function OperatorOrders() {
             {isLoading ? (
               <div className="space-y-3">
                 {[...Array(5)].map((_, i) => (
-                  <Skeleton key={i} className="h-16 w-full" />
+                  <Skeleton key={i} className="h-32 w-full" />
                 ))}
               </div>
             ) : orders && orders.length > 0 ? (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>{t('myOrders.id')}</TableHead>
-                      <TableHead>{t('operator.employee')}</TableHead>
-                      <TableHead>{t('operator.employeeNumber')}</TableHead>
-                      <TableHead>{t('operator.mealType')}</TableHead>
-                      <TableHead>{t('myOrders.date')}</TableHead>
-                      <TableHead>{t('common.status')}</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {orders.map((order: any) => (
-                      <TableRow key={order.id} data-testid={`row-order-${order.id}`}>
-                        <TableCell className="font-medium">#{order.id}</TableCell>
-                        <TableCell>{order.user?.fullName || "—"}</TableCell>
-                        <TableCell>{order.user?.employeeId || "—"}</TableCell>
-                        <TableCell>{t(`order.${order.mealType}` as any)}</TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1">
-                            <Calendar className="w-4 h-4 text-gray-500" />
-                            {format(new Date(order.date), "dd.MM.yyyy")}
-                          </div>
-                        </TableCell>
-                        <TableCell>
+              <>
+                {/* Desktop view - Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t('myOrders.id')}</TableHead>
+                        <TableHead>{t('operator.employee')}</TableHead>
+                        <TableHead>{t('operator.employeeNumber')}</TableHead>
+                        <TableHead>{t('operator.mealType')}</TableHead>
+                        <TableHead>{t('myOrders.date')}</TableHead>
+                        <TableHead>{t('common.status')}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {orders.map((order: any) => (
+                        <TableRow key={order.id} data-testid={`row-order-${order.id}`}>
+                          <TableCell className="font-medium">#{order.id}</TableCell>
+                          <TableCell>{order.user?.fullName || "—"}</TableCell>
+                          <TableCell>{order.user?.employeeId || "—"}</TableCell>
+                          <TableCell>{t(`order.${order.mealType}` as any)}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1">
+                              <Calendar className="w-4 h-4 text-gray-500" />
+                              {format(new Date(order.date), "dd.MM.yyyy")}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge 
+                              className={statusColors[order.status] || "bg-gray-100 text-gray-800"}
+                              data-testid={`status-${order.id}`}
+                            >
+                              {t(`myOrders.status.${order.status}` as any)}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile view - Cards */}
+                <div className="md:hidden space-y-3">
+                  {orders.map((order: any) => (
+                    <Card key={order.id} className="border-l-4 border-l-blue-500" data-testid={`card-order-${order.id}`}>
+                      <CardContent className="pt-4 space-y-2">
+                        <div className="flex justify-between items-start">
+                          <div className="font-semibold text-lg">#{order.id}</div>
                           <Badge 
                             className={statusColors[order.status] || "bg-gray-100 text-gray-800"}
                             data-testid={`status-${order.id}`}
                           >
                             {t(`myOrders.status.${order.status}` as any)}
                           </Badge>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                        </div>
+                        
+                        <div className="space-y-1 text-sm">
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">{t('operator.employee')}:</span>
+                            <span className="font-medium">{order.user?.fullName || "—"}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">{t('operator.employeeNumber')}:</span>
+                            <span className="font-medium">{order.user?.employeeId || "—"}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span className="text-gray-600">{t('operator.mealType')}:</span>
+                            <span className="font-medium">{t(`order.${order.mealType}` as any)}</span>
+                          </div>
+                          <div className="flex justify-between items-center">
+                            <span className="text-gray-600">{t('myOrders.date')}:</span>
+                            <div className="flex items-center gap-1">
+                              <Calendar className="w-4 h-4 text-gray-500" />
+                              <span className="font-medium">{format(new Date(order.date), "dd.MM.yyyy")}</span>
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="text-center py-12">
                 <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
