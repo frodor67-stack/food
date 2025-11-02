@@ -1215,7 +1215,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const results = {
         success: 0,
         errors: 0,
-        duplicates: usersData.length - uniqueUsersData.length,
+        duplicates: usersData.length - uniqueUsersData.length, // Дубли в файле
+        duplicatesInDb: 0, // Дубли с БД
         organizations: { created: 0, existing: 0 },
         details: [] as Array<{ user: string; error?: string; status?: string }>
       };
@@ -1248,20 +1249,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
             results.organizations.existing++;
           }
 
+          // Проверяем, существует ли пользователь с таким кодом в БД
+          const existingUserByCode = await storage.getUserByEmployeeCode(ФизическоеЛицоКод);
+          
+          if (existingUserByCode) {
+            (results.details as any[]).push({
+              user: ФизическоеЛицоКод,
+              status: "пропущен (уже существует в БД)"
+            });
+            results.duplicatesInDb++;
+            continue;
+          }
+
           // Создаем пользователя с username на основе кода сотрудника
           // Убираем все символы слева до первой цифры больше 0
           // Например: "ЗК-0003018" → "3018"
           const username = ФизическоеЛицоКод.replace(/^[^1-9]*/, '');
-          const existingUser = await storage.getUserByUsername(username);
-          
-          if (existingUser) {
-            (results.details as any[]).push({
-              user: ФизическоеЛицоКод,
-              error: "Пользователь уже существует"
-            });
-            results.errors++;
-            continue;
-          }
 
           // employeeId равен username (очищенный номер)
           const employeeId = username;
@@ -1298,8 +1301,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      const message = results.duplicates > 0 
-        ? `Загрузка завершена: ${results.success} успешно, ${results.errors} ошибок, ${results.duplicates} дублей пропущено`
+      const totalDuplicates = results.duplicates + results.duplicatesInDb;
+      const message = totalDuplicates > 0 
+        ? `Загрузка завершена: ${results.success} успешно, ${results.errors} ошибок, ${totalDuplicates} дублей пропущено (${results.duplicates} в файле, ${results.duplicatesInDb} уже в БД)`
         : `Загрузка завершена: ${results.success} успешно, ${results.errors} ошибок`;
       
       res.json({
