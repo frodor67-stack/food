@@ -13,7 +13,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import type { Organization, PickupLocation } from "@shared/schema";
+import type { Organization, PickupLocation, Location } from "@shared/schema";
 
 const createOrganizationSchema = z.object({
   name: z.string().min(1, "Введите наименование организации"),
@@ -28,9 +28,15 @@ const createLocationSchema = z.object({
   locationId: z.number().optional(),
 });
 
+const createLocationRefSchema = z.object({
+  name: z.string().min(1, "Введите название местоположения"),
+  address: z.string().optional(),
+});
+
 type CreateOrganizationForm = z.infer<typeof createOrganizationSchema>;
 type EditOrganizationForm = z.infer<typeof editOrganizationSchema>;
 type CreateLocationForm = z.infer<typeof createLocationSchema>;
+type CreateLocationRefForm = z.infer<typeof createLocationRefSchema>;
 
 export const AdminOrganizations = (): JSX.Element => {
   const { user, logout } = useAuth();
@@ -40,6 +46,7 @@ export const AdminOrganizations = (): JSX.Element => {
   const [editingOrg, setEditingOrg] = React.useState<Organization | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [isLocationsDialogOpen, setIsLocationsDialogOpen] = React.useState(false);
+  const [isLocationRefsDialogOpen, setIsLocationRefsDialogOpen] = React.useState(false);
 
   const { data: organizations = [], isLoading } = useQuery({
     queryKey: ['/api/organizations'],
@@ -49,6 +56,11 @@ export const AdminOrganizations = (): JSX.Element => {
   // Загружаем все места выдачи (глобальные)
   const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
     queryKey: ['/api/pickup-locations'],
+  });
+
+  // Загружаем все местоположения (справочник)
+  const { data: locationRefs = [] } = useQuery<Location[]>({
+    queryKey: ['/api/locations'],
   });
 
   const form = useForm<CreateOrganizationForm>({
@@ -70,6 +82,14 @@ export const AdminOrganizations = (): JSX.Element => {
     defaultValues: {
       name: "",
       locationId: undefined,
+    },
+  });
+
+  const locationRefForm = useForm<CreateLocationRefForm>({
+    resolver: zodResolver(createLocationRefSchema),
+    defaultValues: {
+      name: "",
+      address: "",
     },
   });
 
@@ -191,6 +211,50 @@ export const AdminOrganizations = (): JSX.Element => {
     },
   });
 
+  const createLocationRefMutation = useMutation({
+    mutationFn: async (data: CreateLocationRefForm) => {
+      return await apiRequest("/api/locations", "POST", {
+        name: data.name,
+        address: data.address || null,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Местоположение создано",
+        description: "Новое местоположение успешно добавлено в справочник",
+      });
+      locationRefForm.reset();
+      queryClient.invalidateQueries({ queryKey: ['/api/locations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка создания",
+        description: error.message || "Не удалось создать местоположение",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteLocationRefMutation = useMutation({
+    mutationFn: async (locationId: number) => {
+      return await apiRequest(`/api/locations/${locationId}`, "DELETE");
+    },
+    onSuccess: () => {
+      toast({
+        title: "Успешно",
+        description: "Местоположение удалено из справочника",
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/locations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Не удалось удалить",
+        description: error.message || "Не удалось удалить местоположение",
+        variant: "destructive",
+      });
+    },
+  });
+
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
                      location.includes('/admin/reports') ? 'reports' : 'orders';
@@ -216,6 +280,10 @@ export const AdminOrganizations = (): JSX.Element => {
     createLocationMutation.mutate(data);
   };
 
+  const onLocationRefSubmit = (data: CreateLocationRefForm) => {
+    createLocationRefMutation.mutate(data);
+  };
+
   const handleEditOrganization = (org: Organization) => {
     setEditingOrg(org);
     editForm.reset({
@@ -228,6 +296,10 @@ export const AdminOrganizations = (): JSX.Element => {
     setIsLocationsDialogOpen(true);
   };
 
+  const handleManageLocationRefs = () => {
+    setIsLocationRefsDialogOpen(true);
+  };
+
   const handleDeleteOrganization = (organizationId: number) => {
     if (window.confirm("Вы уверены, что хотите удалить эту организацию?")) {
       deleteOrganizationMutation.mutate(organizationId);
@@ -237,6 +309,12 @@ export const AdminOrganizations = (): JSX.Element => {
   const handleDeleteLocation = (locationId: number) => {
     if (window.confirm("Вы уверены, что хотите удалить это место выдачи?")) {
       deleteLocationMutation.mutate(locationId);
+    }
+  };
+
+  const handleDeleteLocationRef = (locationId: number) => {
+    if (window.confirm("Вы уверены, что хотите удалить это местоположение из справочника?")) {
+      deleteLocationRefMutation.mutate(locationId);
     }
   };
 
@@ -395,18 +473,30 @@ export const AdminOrganizations = (): JSX.Element => {
           {/* Organizations List */}
           <Card className="border border-gray-200">
             <CardContent className="p-4 sm:p-6">
-              <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-4 sm:mb-6">
                 <h2 className="text-base sm:text-lg font-semibold text-gray-900">Список организаций</h2>
-                <Button 
-                  variant="outline"
-                  size="sm"
-                  className="text-blue-600 border-blue-600 hover:bg-blue-50"
-                  onClick={handleManageLocations}
-                  data-testid="button-manage-global-locations"
-                >
-                  <MapPin className="w-4 h-4 mr-2" />
-                  Места выдачи
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline"
+                    size="sm"
+                    className="text-purple-600 border-purple-600 hover:bg-purple-50"
+                    onClick={handleManageLocationRefs}
+                    data-testid="button-manage-location-refs"
+                  >
+                    <MapPin className="w-4 h-4 mr-2" />
+                    Местоположения
+                  </Button>
+                  <Button 
+                    variant="outline"
+                    size="sm"
+                    className="text-blue-600 border-blue-600 hover:bg-blue-50"
+                    onClick={handleManageLocations}
+                    data-testid="button-manage-global-locations"
+                  >
+                    <MapPin className="w-4 h-4 mr-2" />
+                    Места выдачи
+                  </Button>
+                </div>
               </div>
 
               {/* Desktop Table */}
@@ -569,12 +659,18 @@ export const AdminOrganizations = (): JSX.Element => {
                 <div className="flex items-center space-x-2">
                   <MapPin className="w-4 h-4 text-gray-400" />
                   <select
-                    {...locationForm.register("locationId", { valueAsNumber: true })}
+                    {...locationForm.register("locationId", { 
+                      setValueAs: (v) => v === "" ? undefined : Number(v)
+                    })}
                     className="flex-1 h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
                     data-testid="select-location"
                   >
                     <option value="">Без местоположения</option>
-                    {/* Здесь будут подгружаться местоположения из справочника */}
+                    {locationRefs.map((loc) => (
+                      <option key={loc.id} value={loc.id}>
+                        {loc.name} {loc.address && `(${loc.address})`}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 {locationForm.formState.errors.name && (
@@ -616,6 +712,92 @@ export const AdminOrganizations = (): JSX.Element => {
                         className="text-red-600 hover:text-red-700"
                         onClick={() => handleDeleteLocation(location.id)}
                         data-testid={`button-delete-location-${location.id}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Manage Location Refs Dialog */}
+      <Dialog open={isLocationRefsDialogOpen} onOpenChange={setIsLocationRefsDialogOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Управление справочником местоположений</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Add Location Ref Form */}
+            <div className="border-b pb-4">
+              <h3 className="text-sm font-semibold mb-3">Добавить новое местоположение</h3>
+              <form onSubmit={locationRefForm.handleSubmit(onLocationRefSubmit)} className="space-y-3">
+                <div className="flex space-x-2">
+                  <Input
+                    placeholder="Название местоположения"
+                    {...locationRefForm.register("name")}
+                    className="flex-1"
+                    data-testid="input-location-ref-name"
+                  />
+                  <Button 
+                    type="submit"
+                    className="bg-purple-600 hover:bg-purple-700"
+                    disabled={createLocationRefMutation.isPending}
+                    data-testid="button-add-location-ref"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    {createLocationRefMutation.isPending ? "Добавление..." : "Добавить"}
+                  </Button>
+                </div>
+                <Input
+                  placeholder="Адрес (необязательно)"
+                  {...locationRefForm.register("address")}
+                  className="w-full"
+                  data-testid="input-location-ref-address"
+                />
+                {locationRefForm.formState.errors.name && (
+                  <p className="text-sm text-red-600">{locationRefForm.formState.errors.name.message}</p>
+                )}
+              </form>
+            </div>
+
+            {/* Location Refs List */}
+            <div>
+              <h3 className="text-sm font-semibold mb-3">Список местоположений</h3>
+              {locationRefs.length === 0 ? (
+                <p className="text-sm text-gray-500 text-center py-4">Нет местоположений в справочнике</p>
+              ) : (
+                <div className="space-y-2">
+                  {locationRefs.map((locationRef) => (
+                    <div 
+                      key={locationRef.id} 
+                      className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                      data-testid={`location-ref-item-${locationRef.id}`}
+                    >
+                      <div className="flex items-center space-x-3 flex-1">
+                        <MapPin className="w-4 h-4 text-purple-500" />
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2">
+                            <span className="text-sm font-medium">{locationRef.name}</span>
+                            {!locationRef.active && (
+                              <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded">Неактивно</span>
+                            )}
+                          </div>
+                          {locationRef.address && (
+                            <p className="text-xs text-gray-500 mt-0.5">{locationRef.address}</p>
+                          )}
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-600 hover:text-red-700"
+                        onClick={() => handleDeleteLocationRef(locationRef.id)}
+                        data-testid={`button-delete-location-ref-${locationRef.id}`}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
