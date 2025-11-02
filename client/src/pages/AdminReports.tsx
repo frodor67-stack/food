@@ -115,7 +115,7 @@ export const AdminReports = (): JSX.Element => {
   const [selectedOrganizations, setSelectedOrganizations] = useState<number[]>([]);
   const [selectedPickupLocationIds, setSelectedPickupLocationIds] = useState<number[]>([]);
   const [selectedMealTypes, setSelectedMealTypes] = useState<string[]>([]);
-  const [reportFormat, setReportFormat] = useState<'detailed' | 'summary'>('detailed');
+  const [reportFormat, setReportFormat] = useState<'detailed' | 'summary'>(user?.role === 'supplier' ? 'summary' : 'detailed');
   const [reportResult, setReportResult] = useState<ReportResponse | null>(null);
   const [summaryReportResult, setSummaryReportResult] = useState<SummaryReportResponse | null>(null);
 
