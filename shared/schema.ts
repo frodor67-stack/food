@@ -48,6 +48,7 @@ export const users = pgTable("users", {
   allowedMealTypes: text("allowed_meal_types").array(), // Для операторов и поставщиков - разрешенные периоды выдачи (breakfast, lunch, dinner, night)
   allowedOrganizationIds: integer("allowed_organization_ids").array(), // Для поставщиков - разрешенные организации
   allowedPickupLocationIds: integer("allowed_pickup_location_ids").array(), // Для поставщиков - разрешенные места выдачи
+  supplierReportFormat: text("supplier_report_format"), // Для поставщиков - формат отчета (detailed, summary)
   employeeId: text("employee_id"),
   employeeCode: text("employee_code"), // Код физического лица
   fullName: text("full_name"),

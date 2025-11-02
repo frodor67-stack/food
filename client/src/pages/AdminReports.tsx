@@ -115,7 +115,9 @@ export const AdminReports = (): JSX.Element => {
   const [selectedOrganizations, setSelectedOrganizations] = useState<number[]>([]);
   const [selectedPickupLocationIds, setSelectedPickupLocationIds] = useState<number[]>([]);
   const [selectedMealTypes, setSelectedMealTypes] = useState<string[]>([]);
-  const [reportFormat, setReportFormat] = useState<'detailed' | 'summary'>(user?.role === 'supplier' ? 'summary' : 'detailed');
+  const [reportFormat, setReportFormat] = useState<'detailed' | 'summary'>(
+    user?.role === 'supplier' ? (user.supplierReportFormat as 'detailed' | 'summary' || 'summary') : 'detailed'
+  );
   const [reportResult, setReportResult] = useState<ReportResponse | null>(null);
   const [summaryReportResult, setSummaryReportResult] = useState<SummaryReportResponse | null>(null);
 
@@ -1034,26 +1036,28 @@ export const AdminReports = (): JSX.Element => {
                   )}
                 </div>
 
-                {/* Report Format */}
-                <div className="space-y-3">
-                  <Label className="text-sm font-medium text-gray-700">Формат отчета</Label>
-                  <RadioGroup value={reportFormat} onValueChange={(value: 'detailed' | 'summary') => setReportFormat(value)} className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                      <RadioGroupItem value="detailed" id="detailed" />
-                      <Label htmlFor="detailed" className="cursor-pointer flex-1">
-                        <div className="font-medium text-sm">Детальный отчет</div>
-                        <p className="text-xs text-gray-500">Подробный список всех заказов</p>
-                      </Label>
-                    </div>
-                    <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
-                      <RadioGroupItem value="summary" id="summary" />
-                      <Label htmlFor="summary" className="cursor-pointer flex-1">
-                        <div className="font-medium text-sm">Сводный отчет</div>
-                        <p className="text-xs text-gray-500">Группировка по организациям и точкам выдачи</p>
-                      </Label>
-                    </div>
-                  </RadioGroup>
-                </div>
+                {/* Report Format - скрыто для поставщиков */}
+                {user?.role !== 'supplier' && (
+                  <div className="space-y-3">
+                    <Label className="text-sm font-medium text-gray-700">Формат отчета</Label>
+                    <RadioGroup value={reportFormat} onValueChange={(value: 'detailed' | 'summary') => setReportFormat(value)} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <RadioGroupItem value="detailed" id="detailed" />
+                        <Label htmlFor="detailed" className="cursor-pointer flex-1">
+                          <div className="font-medium text-sm">Детальный отчет</div>
+                          <p className="text-xs text-gray-500">Подробный список всех заказов</p>
+                        </Label>
+                      </div>
+                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                        <RadioGroupItem value="summary" id="summary" />
+                        <Label htmlFor="summary" className="cursor-pointer flex-1">
+                          <div className="font-medium text-sm">Сводный отчет</div>
+                          <p className="text-xs text-gray-500">Группировка по организациям и точкам выдачи</p>
+                        </Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                )}
 
                 {/* Report Type - только для детального отчета */}
                 {reportFormat === 'detailed' && (

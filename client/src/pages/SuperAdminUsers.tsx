@@ -49,6 +49,7 @@ const userFormSchema = z.object({
   allowedMealTypes: z.array(z.string()).optional(),
   allowedOrganizationIds: z.array(z.number()).optional(),
   allowedPickupLocationIds: z.array(z.number()).optional(),
+  supplierReportFormat: z.enum(["detailed", "summary"]).optional(),
 });
 
 type UserFormData = z.infer<typeof userFormSchema>;
@@ -101,6 +102,7 @@ export default function SuperAdminUsers() {
     allowedMealTypes: z.array(z.string()).optional(),
     allowedOrganizationIds: z.array(z.number()).optional(),
     allowedPickupLocationIds: z.array(z.number()).optional(),
+    supplierReportFormat: z.enum(["detailed", "summary"]).optional(),
   });
 
   const editForm = useForm<z.infer<typeof editFormSchema>>({
@@ -262,6 +264,7 @@ export default function SuperAdminUsers() {
       email: userData.email || "",
       organizationId: userData.organizationId || null,
       pickupLocationId: userData.pickupLocationId || null,
+      supplierReportFormat: userData.supplierReportFormat || "summary",
       allowedMealTypes: userData.allowedMealTypes || [],
       allowedOrganizationIds: userData.allowedOrganizationIds || [],
       allowedPickupLocationIds: userData.allowedPickupLocationIds || [],
@@ -771,6 +774,25 @@ export default function SuperAdminUsers() {
                           </div>
                         ))}
                       </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Формат отчета</Label>
+                      <Select
+                        value={editForm.watch("supplierReportFormat") || "summary"}
+                        onValueChange={(value: "detailed" | "summary") => editForm.setValue("supplierReportFormat", value)}
+                      >
+                        <SelectTrigger data-testid="select-edit-supplier-report-format">
+                          <SelectValue placeholder="Выберите формат отчета" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="detailed">Детальный отчет</SelectItem>
+                          <SelectItem value="summary">Сводный отчет</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <p className="text-xs text-gray-600">
+                        Какой формат отчета будет доступен этому поставщику
+                      </p>
                     </div>
                   </div>
                 </>
