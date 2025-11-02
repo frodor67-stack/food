@@ -208,8 +208,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json({ exists: false, needsPasswordSetup: false });
       }
 
-      // Ищем пользователя по username (очищенный табельный номер типа "3018")
-      const user = await storage.getUserByUsername(employeeId);
+      // Ищем пользователя по employeeId
+      const user = await storage.getUserByEmployeeId(employeeId.trim());
 
       if (!user) {
         console.log(`[CHECK-USER] Пользователь с employeeId ${employeeId} не найден`);
