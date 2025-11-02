@@ -566,19 +566,19 @@ export const AdminReports = (): JSX.Element => {
     // Заголовок с датой
     const startDate = new Date(summaryReportResult.meta.period.startDate).toLocaleDateString('ru-RU');
     const endDate = new Date(summaryReportResult.meta.period.endDate).toLocaleDateString('ru-RU');
-    wsData.push([`Сводный отчет за период: ${startDate} - ${endDate}`]);
+    wsData.push([`${startDate} - ${endDate}`]);
     wsData.push([]); // Пустая строка
 
-    // Заголовки колонок
+    // Заголовки колонок (двуязычные: русский / турецкий)
     wsData.push([
-      'Местоположение / Точка выдачи',
-      'Всего',
-      'Обед русский',
-      'Обед турецкий',
-      'Ужин русский',
-      'Ужин турецкий',
-      'Завтрак русский',
-      'Завтрак турецкий'
+      'Местоположение / Точка выдачи\nKonum / Teslimat Noktası',
+      'Всего\nToplam',
+      'Обед русский\nÖğle Yemeği Rusça',
+      'Обед турецкий\nÖğle Yemeği Türkçe',
+      'Ужин русский\nAkşam Yemeği Rusça',
+      'Ужин турецкий\nAkşam Yemeği Türkçe',
+      'Завтрак русский\nKahvaltı Rusça',
+      'Завтрак турецкий\nKahvaltı Türkçe'
     ]);
 
     // Данные по каждому местоположению
@@ -633,15 +633,55 @@ export const AdminReports = (): JSX.Element => {
 
     // Настройка ширины столбцов
     ws['!cols'] = [
-      { wch: 40 }, // Местоположение/Точка выдачи
-      { wch: 10 }, // Всего
-      { wch: 15 }, // Обед русский
-      { wch: 15 }, // Обед турецкий
-      { wch: 15 }, // Ужин русский
-      { wch: 15 }, // Ужин турецкий
-      { wch: 17 }, // Завтрак русский
-      { wch: 17 }  // Завтрак турецкий
+      { wch: 45 }, // Местоположение/Точка выдачи (шире для двуязычного текста)
+      { wch: 12 }, // Всего
+      { wch: 18 }, // Обед русский
+      { wch: 18 }, // Обед турецкий
+      { wch: 18 }, // Ужин русский
+      { wch: 18 }, // Ужин турецкий
+      { wch: 18 }, // Завтрак русский
+      { wch: 18 }  // Завтрак турецкий
     ];
+
+    // Устанавливаем высоту строк для заголовков (чтобы было место для двух строк текста)
+    if (!ws['!rows']) ws['!rows'] = [];
+    ws['!rows'][2] = { hpt: 40 }; // Строка с заголовками (индекс 2, т.к. 0-indexed)
+
+    // Добавляем форматирование для ячеек
+    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
+    
+    // Форматируем заголовки (строка 3, индекс 2)
+    for (let C = range.s.c; C <= range.e.c; C++) {
+      const headerCell = XLSX.utils.encode_cell({ r: 2, c: C });
+      if (!ws[headerCell]) continue;
+      
+      if (!ws[headerCell].s) ws[headerCell].s = {};
+      ws[headerCell].s = {
+        fill: { fgColor: { rgb: "D3D3D3" } }, // Серый фон
+        font: { bold: true },
+        alignment: { wrapText: true, vertical: "center", horizontal: "center" }
+      };
+    }
+
+    // Форматируем итоговые строки (те, что начинаются с "Итого")
+    for (let R = range.s.r; R <= range.e.r; R++) {
+      const cellA = ws[XLSX.utils.encode_cell({ r: R, c: 0 })];
+      if (cellA && cellA.v && typeof cellA.v === 'string' && 
+          (cellA.v.startsWith('Итого') || cellA.v === 'ОБЩИЙ ИТОГ')) {
+        // Жирный шрифт для всей строки итогов
+        for (let C = range.s.c; C <= range.e.c; C++) {
+          const cell = XLSX.utils.encode_cell({ r: R, c: C });
+          if (!ws[cell]) continue;
+          if (!ws[cell].s) ws[cell].s = {};
+          ws[cell].s.font = { bold: true };
+          
+          // Для ОБЩЕГО ИТОГА добавляем желтоватый фон
+          if (cellA.v === 'ОБЩИЙ ИТОГ') {
+            ws[cell].s.fill = { fgColor: { rgb: "FFFF99" } };
+          }
+        }
+      }
+    }
 
     // Добавляем worksheet в workbook
     XLSX.utils.book_append_sheet(wb, ws, "Сводный отчет");
