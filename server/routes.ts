@@ -300,14 +300,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Пароль не может быть \"123456\". Придумайте другой пароль" });
       }
 
-      // ИСПРАВЛЕНИЕ: Ищем по username (очищенный табельный номер), а не по employeeId
-      const user = await storage.getUserByUsername(employeeId);
+      // Ищем пользователя по employeeId
+      const user = await storage.getUserByEmployeeId(employeeId);
       if (!user) {
-        console.log(`[SET-PASSWORD] Пользователь с username ${employeeId} не найден`);
+        console.log(`[SET-PASSWORD] Пользователь с employeeId ${employeeId} не найден`);
         return res.status(404).json({ message: "Пользователь не найден" });
       }
 
-      console.log(`[SET-PASSWORD] Найден пользователь: id=${user.id}, username=${user.username}, текущий пароль=${user.password}`);
+      console.log(`[SET-PASSWORD] Найден пользователь: id=${user.id}, username=${user.username}, employeeId=${user.employeeId}, текущий пароль=${user.password}`);
 
       // Обновляем пароль
       let updatedUser = await storage.updateUser(user.id, { password: newPassword });
