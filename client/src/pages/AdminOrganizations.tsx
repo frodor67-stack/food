@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ShoppingCart, Users, Building2, FileText, Upload, Trash2, Plus, LogOut, Edit, MapPin, Lock } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -683,12 +684,13 @@ export const AdminOrganizations = (): JSX.Element => {
 
       {/* Manage Locations Dialog */}
       <Dialog open={isLocationsDialogOpen} onOpenChange={setIsLocationsDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Управление местами выдачи</DialogTitle>
           </DialogHeader>
           
-          <div className="space-y-6">
+          <ScrollArea className="flex-1 -mx-6 px-6">
+            <div className="space-y-6 pr-4">
             {/* Edit Location Form */}
             {editingPickupLocation ? (
               <div className="border-b pb-4 bg-blue-50 p-4 rounded-lg">
@@ -849,18 +851,20 @@ export const AdminOrganizations = (): JSX.Element => {
                 </div>
               )}
             </div>
-          </div>
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
 
       {/* Manage Location Refs Dialog */}
       <Dialog open={isLocationRefsDialogOpen} onOpenChange={setIsLocationRefsDialogOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
             <DialogTitle>Управление справочником местоположений</DialogTitle>
           </DialogHeader>
           
-          <div className="space-y-6">
+          <ScrollArea className="flex-1 -mx-6 px-6">
+            <div className="space-y-6 pr-4">
             {/* Add Location Ref Form */}
             <div className="border-b pb-4">
               <h3 className="text-sm font-semibold mb-3">Добавить новое местоположение</h3>
@@ -935,7 +939,8 @@ export const AdminOrganizations = (): JSX.Element => {
                 </div>
               )}
             </div>
-          </div>
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </div>
