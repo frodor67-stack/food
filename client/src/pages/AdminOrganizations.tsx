@@ -28,6 +28,11 @@ const createLocationSchema = z.object({
   locationId: z.number().optional(),
 });
 
+const editLocationSchema = z.object({
+  name: z.string().min(1, "Введите название места выдачи"),
+  locationId: z.number().optional(),
+});
+
 const createLocationRefSchema = z.object({
   name: z.string().min(1, "Введите название местоположения"),
   address: z.string().optional(),
@@ -36,6 +41,7 @@ const createLocationRefSchema = z.object({
 type CreateOrganizationForm = z.infer<typeof createOrganizationSchema>;
 type EditOrganizationForm = z.infer<typeof editOrganizationSchema>;
 type CreateLocationForm = z.infer<typeof createLocationSchema>;
+type EditLocationForm = z.infer<typeof editLocationSchema>;
 type CreateLocationRefForm = z.infer<typeof createLocationRefSchema>;
 
 export const AdminOrganizations = (): JSX.Element => {
@@ -47,6 +53,7 @@ export const AdminOrganizations = (): JSX.Element => {
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [isLocationsDialogOpen, setIsLocationsDialogOpen] = React.useState(false);
   const [isLocationRefsDialogOpen, setIsLocationRefsDialogOpen] = React.useState(false);
+  const [editingPickupLocation, setEditingPickupLocation] = React.useState<PickupLocation | null>(null);
 
   const { data: organizations = [], isLoading } = useQuery({
     queryKey: ['/api/organizations'],
@@ -90,6 +97,14 @@ export const AdminOrganizations = (): JSX.Element => {
     defaultValues: {
       name: "",
       address: "",
+    },
+  });
+
+  const editLocationForm = useForm<EditLocationForm>({
+    resolver: zodResolver(editLocationSchema),
+    defaultValues: {
+      name: "",
+      locationId: undefined,
     },
   });
 
@@ -255,6 +270,31 @@ export const AdminOrganizations = (): JSX.Element => {
     },
   });
 
+  const updatePickupLocationMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: EditLocationForm }) => {
+      return await apiRequest(`/api/pickup-locations/${id}`, "PUT", {
+        name: data.name,
+        locationId: data.locationId || null,
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Место выдачи обновлено",
+        description: "Изменения успешно сохранены",
+      });
+      setEditingPickupLocation(null);
+      editLocationForm.reset();
+      queryClient.invalidateQueries({ queryKey: ['/api/pickup-locations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Ошибка обновления",
+        description: error.message || "Не удалось обновить место выдачи",
+        variant: "destructive",
+      });
+    },
+  });
+
   const currentPage = location.includes('/admin/users') ? 'users' :
                      location.includes('/admin/organizations') ? 'organizations' :
                      location.includes('/admin/reports') ? 'reports' : 'orders';
@@ -284,12 +324,26 @@ export const AdminOrganizations = (): JSX.Element => {
     createLocationRefMutation.mutate(data);
   };
 
+  const onEditLocationSubmit = (data: EditLocationForm) => {
+    if (editingPickupLocation) {
+      updatePickupLocationMutation.mutate({ id: editingPickupLocation.id, data });
+    }
+  };
+
   const handleEditOrganization = (org: Organization) => {
     setEditingOrg(org);
     editForm.reset({
       name: org.name,
     });
     setIsEditDialogOpen(true);
+  };
+
+  const handleEditPickupLocation = (pickupLocation: PickupLocation) => {
+    setEditingPickupLocation(pickupLocation);
+    editLocationForm.reset({
+      name: pickupLocation.name,
+      locationId: pickupLocation.locationId || undefined,
+    });
   };
 
   const handleManageLocations = () => {
@@ -635,49 +689,107 @@ export const AdminOrganizations = (): JSX.Element => {
           </DialogHeader>
           
           <div className="space-y-6">
-            {/* Add Location Form */}
-            <div className="border-b pb-4">
-              <h3 className="text-sm font-semibold mb-3">Добавить новое место выдачи</h3>
-              <form onSubmit={locationForm.handleSubmit(onLocationSubmit)} className="space-y-3">
-                <div className="flex space-x-2">
-                  <Input
-                    placeholder="Название места выдачи"
-                    {...locationForm.register("name")}
-                    className="flex-1"
-                    data-testid="input-location-name"
-                  />
+            {/* Edit Location Form */}
+            {editingPickupLocation ? (
+              <div className="border-b pb-4 bg-blue-50 p-4 rounded-lg">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-semibold">Редактировать место выдачи</h3>
                   <Button 
-                    type="submit"
-                    className="bg-red-600 hover:bg-red-700"
-                    disabled={createLocationMutation.isPending}
-                    data-testid="button-add-location"
+                    variant="ghost" 
+                    size="sm"
+                    onClick={() => {
+                      setEditingPickupLocation(null);
+                      editLocationForm.reset();
+                    }}
+                    data-testid="button-cancel-edit-location"
                   >
-                    <Plus className="w-4 h-4 mr-1" />
-                    {createLocationMutation.isPending ? "Добавление..." : "Добавить"}
+                    Отмена
                   </Button>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <MapPin className="w-4 h-4 text-gray-400" />
-                  <select
-                    {...locationForm.register("locationId", { 
-                      setValueAs: (v) => v === "" ? undefined : Number(v)
-                    })}
-                    className="flex-1 h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                    data-testid="select-location"
-                  >
-                    <option value="">Без местоположения</option>
-                    {locationRefs.map((loc) => (
-                      <option key={loc.id} value={loc.id}>
-                        {loc.name} {loc.address && `(${loc.address})`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                {locationForm.formState.errors.name && (
-                  <p className="text-sm text-red-600">{locationForm.formState.errors.name.message}</p>
-                )}
-              </form>
-            </div>
+                <form onSubmit={editLocationForm.handleSubmit(onEditLocationSubmit)} className="space-y-3">
+                  <div className="flex space-x-2">
+                    <Input
+                      placeholder="Название места выдачи"
+                      {...editLocationForm.register("name")}
+                      className="flex-1"
+                      data-testid="input-edit-location-name"
+                    />
+                    <Button 
+                      type="submit"
+                      className="bg-blue-600 hover:bg-blue-700"
+                      disabled={updatePickupLocationMutation.isPending}
+                      data-testid="button-update-location"
+                    >
+                      {updatePickupLocationMutation.isPending ? "Сохранение..." : "Сохранить"}
+                    </Button>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <MapPin className="w-4 h-4 text-gray-400" />
+                    <select
+                      {...editLocationForm.register("locationId", { 
+                        setValueAs: (v) => v === "" ? undefined : Number(v)
+                      })}
+                      className="flex-1 h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      data-testid="select-edit-location"
+                    >
+                      <option value="">Без местоположения</option>
+                      {locationRefs.map((loc) => (
+                        <option key={loc.id} value={loc.id}>
+                          {loc.name} {loc.address && `(${loc.address})`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {editLocationForm.formState.errors.name && (
+                    <p className="text-sm text-red-600">{editLocationForm.formState.errors.name.message}</p>
+                  )}
+                </form>
+              </div>
+            ) : (
+              /* Add Location Form */
+              <div className="border-b pb-4">
+                <h3 className="text-sm font-semibold mb-3">Добавить новое место выдачи</h3>
+                <form onSubmit={locationForm.handleSubmit(onLocationSubmit)} className="space-y-3">
+                  <div className="flex space-x-2">
+                    <Input
+                      placeholder="Название места выдачи"
+                      {...locationForm.register("name")}
+                      className="flex-1"
+                      data-testid="input-location-name"
+                    />
+                    <Button 
+                      type="submit"
+                      className="bg-red-600 hover:bg-red-700"
+                      disabled={createLocationMutation.isPending}
+                      data-testid="button-add-location"
+                    >
+                      <Plus className="w-4 h-4 mr-1" />
+                      {createLocationMutation.isPending ? "Добавление..." : "Добавить"}
+                    </Button>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <MapPin className="w-4 h-4 text-gray-400" />
+                    <select
+                      {...locationForm.register("locationId", { 
+                        setValueAs: (v) => v === "" ? undefined : Number(v)
+                      })}
+                      className="flex-1 h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                      data-testid="select-location"
+                    >
+                      <option value="">Без местоположения</option>
+                      {locationRefs.map((loc) => (
+                        <option key={loc.id} value={loc.id}>
+                          {loc.name} {loc.address && `(${loc.address})`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {locationForm.formState.errors.name && (
+                    <p className="text-sm text-red-600">{locationForm.formState.errors.name.message}</p>
+                  )}
+                </form>
+              </div>
+            )}
 
             {/* Locations List */}
             <div>
@@ -706,15 +818,26 @@ export const AdminOrganizations = (): JSX.Element => {
                           )}
                         </div>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-red-600 hover:text-red-700"
-                        onClick={() => handleDeleteLocation(location.id)}
-                        data-testid={`button-delete-location-${location.id}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </Button>
+                      <div className="flex gap-2">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-blue-600 hover:text-blue-700"
+                          onClick={() => handleEditPickupLocation(location)}
+                          data-testid={`button-edit-location-${location.id}`}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-red-600 hover:text-red-700"
+                          onClick={() => handleDeleteLocation(location.id)}
+                          data-testid={`button-delete-location-${location.id}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
                     </div>
                   ))}
                 </div>
