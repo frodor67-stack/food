@@ -1523,18 +1523,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pickup-locations', async (req, res) => {
     try {
-      const { name } = req.body;
+      const { name, location } = req.body;
       
       if (!name) {
         return res.status(400).json({ message: "Название обязательно" });
       }
 
-      const location = await storage.createPickupLocation({
+      const newLocation = await storage.createPickupLocation({
         name,
+        location: location || null,
         active: true
       });
       
-      res.status(201).json(location);
+      res.status(201).json(newLocation);
     } catch (error) {
       console.error("Create pickup location error:", error);
       res.status(500).json({ message: "Ошибка создания места выдачи" });
@@ -1544,14 +1545,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/pickup-locations/:id', async (req, res) => {
     try {
       const locationId = parseInt(req.params.id);
-      const { name, active } = req.body;
+      const { name, location, active } = req.body;
       
       if (isNaN(locationId)) {
         return res.status(400).json({ message: "Некорректный ID места выдачи" });
       }
 
-      const location = await storage.updatePickupLocation(locationId, { name, active });
-      res.json(location);
+      const updatedLocation = await storage.updatePickupLocation(locationId, { 
+        name, 
+        location: location !== undefined ? location : undefined,
+        active 
+      });
+      res.json(updatedLocation);
     } catch (error) {
       console.error("Update pickup location error:", error);
       res.status(500).json({ message: "Ошибка обновления места выдачи" });

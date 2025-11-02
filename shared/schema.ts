@@ -25,6 +25,7 @@ export const organizations = pgTable("organizations", {
 export const pickupLocations = pgTable("pickup_locations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  location: text("location"),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });

@@ -25,6 +25,7 @@ const editOrganizationSchema = z.object({
 
 const createLocationSchema = z.object({
   name: z.string().min(1, "Введите название места выдачи"),
+  location: z.string().optional(),
 });
 
 type CreateOrganizationForm = z.infer<typeof createOrganizationSchema>;
@@ -68,6 +69,7 @@ export const AdminOrganizations = (): JSX.Element => {
     resolver: zodResolver(createLocationSchema),
     defaultValues: {
       name: "",
+      location: "",
     },
   });
 
@@ -148,6 +150,7 @@ export const AdminOrganizations = (): JSX.Element => {
     mutationFn: async (data: CreateLocationForm) => {
       return await apiRequest("/api/pickup-locations", "POST", {
         name: data.name,
+        location: data.location || undefined,
       });
     },
     onSuccess: () => {
@@ -545,26 +548,37 @@ export const AdminOrganizations = (): JSX.Element => {
             {/* Add Location Form */}
             <div className="border-b pb-4">
               <h3 className="text-sm font-semibold mb-3">Добавить новое место выдачи</h3>
-              <form onSubmit={locationForm.handleSubmit(onLocationSubmit)} className="flex space-x-2">
-                <Input
-                  placeholder="Название места выдачи"
-                  {...locationForm.register("name")}
-                  className="flex-1"
-                  data-testid="input-location-name"
-                />
-                <Button 
-                  type="submit"
-                  className="bg-red-600 hover:bg-red-700"
-                  disabled={createLocationMutation.isPending}
-                  data-testid="button-add-location"
-                >
-                  <Plus className="w-4 h-4 mr-1" />
-                  {createLocationMutation.isPending ? "Добавление..." : "Добавить"}
-                </Button>
+              <form onSubmit={locationForm.handleSubmit(onLocationSubmit)} className="space-y-3">
+                <div className="flex space-x-2">
+                  <Input
+                    placeholder="Название места выдачи"
+                    {...locationForm.register("name")}
+                    className="flex-1"
+                    data-testid="input-location-name"
+                  />
+                  <Button 
+                    type="submit"
+                    className="bg-red-600 hover:bg-red-700"
+                    disabled={createLocationMutation.isPending}
+                    data-testid="button-add-location"
+                  >
+                    <Plus className="w-4 h-4 mr-1" />
+                    {createLocationMutation.isPending ? "Добавление..." : "Добавить"}
+                  </Button>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <MapPin className="w-4 h-4 text-gray-400" />
+                  <Input
+                    placeholder="Местоположение (необязательно)"
+                    {...locationForm.register("location")}
+                    className="flex-1"
+                    data-testid="input-location-address"
+                  />
+                </div>
+                {locationForm.formState.errors.name && (
+                  <p className="text-sm text-red-600">{locationForm.formState.errors.name.message}</p>
+                )}
               </form>
-              {locationForm.formState.errors.name && (
-                <p className="text-sm text-red-600 mt-1">{locationForm.formState.errors.name.message}</p>
-              )}
             </div>
 
             {/* Locations List */}
@@ -580,12 +594,19 @@ export const AdminOrganizations = (): JSX.Element => {
                       className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
                       data-testid={`location-item-${location.id}`}
                     >
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-3 flex-1">
                         <MapPin className="w-4 h-4 text-gray-500" />
-                        <span className="text-sm font-medium">{location.name}</span>
-                        {!location.active && (
-                          <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded">Неактивно</span>
-                        )}
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-2">
+                            <span className="text-sm font-medium">{location.name}</span>
+                            {!location.active && (
+                              <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded">Неактивно</span>
+                            )}
+                          </div>
+                          {location.location && (
+                            <p className="text-xs text-gray-500 mt-0.5">{location.location}</p>
+                          )}
+                        </div>
                       </div>
                       <Button
                         variant="ghost"
