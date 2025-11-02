@@ -1352,26 +1352,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
       
-      // Если изменились критические данные для QR кода, генерируем новый
-      const needsNewQR = requestData.fullName || requestData.employeeId || requestData.organizationId;
-      
-      if (needsNewQR) {
-        const fullName = requestData.fullName ? requestData.fullName.trim() : currentUser.fullName;
-        const employeeId = requestData.employeeId ? requestData.employeeId.trim() : currentUser.employeeId;
-        const orgId = requestData.organizationId !== undefined ? requestData.organizationId : currentUser.organizationId;
-        
-        if (fullName && employeeId && orgId) {
-          const organization = await storage.getOrganizationById(orgId);
-          if (organization) {
-            const qrCode = await generateEmployeeQRCode({
-              fullName,
-              employeeId,
-              organization: organization.name
-            });
-            updateData.qrCode = qrCode;
-          }
-        }
-      }
+      // QR код постоянный - не обновляется при изменении данных сотрудника
       
       const user = await storage.updateUser(userId, updateData);
       res.json(user);
