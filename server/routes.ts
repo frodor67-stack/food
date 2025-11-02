@@ -1332,18 +1332,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Создаем объект только с разрешенными для обновления полями
       const updateData: any = {};
       if (requestData.password !== undefined) updateData.password = requestData.password;
-      if (requestData.fullName !== undefined) updateData.fullName = requestData.fullName;
+      if (requestData.fullName !== undefined) updateData.fullName = requestData.fullName.trim();
       if (requestData.email !== undefined) updateData.email = requestData.email;
-      if (requestData.employeeId !== undefined) updateData.employeeId = requestData.employeeId;
+      if (requestData.employeeId !== undefined) updateData.employeeId = requestData.employeeId.trim();
       if (requestData.organizationId !== undefined) updateData.organizationId = requestData.organizationId;
+      
+      // Если изменился employeeId или organizationId, нужно пересчитать username
+      const employeeIdChanged = requestData.employeeId !== undefined;
+      const orgIdChanged = requestData.organizationId !== undefined;
+      
+      if (employeeIdChanged || orgIdChanged) {
+        const newEmployeeId = (requestData.employeeId !== undefined ? requestData.employeeId.trim() : currentUser.employeeId);
+        const newOrgId = requestData.organizationId !== undefined ? requestData.organizationId : currentUser.organizationId;
+        
+        const organization = await storage.getOrganizationById(newOrgId);
+        if (organization) {
+          // Пересчитываем username на основе нового employeeId и/или организации
+          updateData.username = `${organization.code}-${newEmployeeId}`;
+        }
+      }
       
       // Если изменились критические данные для QR кода, генерируем новый
       const needsNewQR = requestData.fullName || requestData.employeeId || requestData.organizationId;
       
       if (needsNewQR) {
-        const fullName = requestData.fullName || currentUser.fullName;
-        const employeeId = requestData.employeeId || currentUser.employeeId;
-        const orgId = requestData.organizationId || currentUser.organizationId;
+        const fullName = requestData.fullName ? requestData.fullName.trim() : currentUser.fullName;
+        const employeeId = requestData.employeeId ? requestData.employeeId.trim() : currentUser.employeeId;
+        const orgId = requestData.organizationId !== undefined ? requestData.organizationId : currentUser.organizationId;
         
         if (fullName && employeeId && orgId) {
           const organization = await storage.getOrganizationById(orgId);
