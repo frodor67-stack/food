@@ -1331,7 +1331,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Проверяем только те поля, которые действительно обновляем
-      const { username, ...requestData } = req.body;
+      const requestData = req.body;
       
       // Создаем объект только с разрешенными для обновления полями
       const updateData: any = {};
@@ -1341,8 +1341,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (requestData.employeeId !== undefined) updateData.employeeId = requestData.employeeId.trim();
       if (requestData.organizationId !== undefined) updateData.organizationId = requestData.organizationId;
       
-      // Username не изменяется при редактировании - это постоянный идентификатор сотрудника
-      // QR код также постоянный - не обновляется при изменении данных сотрудника
+      // Если изменяется username, проверяем на уникальность
+      if (requestData.username !== undefined && requestData.username !== currentUser.username) {
+        const trimmedUsername = requestData.username.trim();
+        const existingUser = await storage.getUserByUsername(trimmedUsername);
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(400).json({ message: "Пользователь с таким логином уже существует" });
+        }
+        updateData.username = trimmedUsername;
+      }
+      
+      // QR код постоянный - не обновляется при изменении данных сотрудника
       
       const user = await storage.updateUser(userId, updateData);
       res.json(user);

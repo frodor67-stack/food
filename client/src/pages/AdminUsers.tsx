@@ -30,6 +30,7 @@ const createUserSchema = z.object({
 });
 
 const editUserSchema = z.object({
+  username: z.string().min(1, "Введите логин (username)"),
   fullName: z.string().min(1, "Введите ФИО"),
   email: z.string().email("Некорректный email").optional().or(z.literal("")),
   organizationId: z.string().min(1, "Выберите организацию"),
@@ -80,6 +81,7 @@ export const AdminUsers = (): JSX.Element => {
   const editForm = useForm<EditUserForm>({
     resolver: zodResolver(editUserSchema),
     defaultValues: {
+      username: "",
       fullName: "",
       email: "",
       organizationId: "",
@@ -120,9 +122,9 @@ export const AdminUsers = (): JSX.Element => {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number, data: EditUserForm }) => {
-      // Не передаем username при обновлении - он уже установлен и не должен изменяться
       // Передаем password только если он заполнен (не пустая строка)
       const updatePayload: any = {
+        username: data.username,
         fullName: data.fullName,
         email: data.email || null,
         organizationId: parseInt(data.organizationId),
@@ -338,6 +340,7 @@ export const AdminUsers = (): JSX.Element => {
     setEditingUser(user);
     const org = (organizations as Organization[]).find(o => o.id === user.organizationId);
     editForm.reset({
+      username: user.username || "",
       fullName: user.fullName || "",
       email: user.email || "",
       organizationId: user.organizationId?.toString() || "",
@@ -862,6 +865,21 @@ export const AdminUsers = (): JSX.Element => {
           </DialogHeader>
           
           <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-username" className="text-sm font-medium text-gray-700">
+                Логин (Username)
+              </Label>
+              <Input
+                id="edit-username"
+                placeholder="Введите логин"
+                {...editForm.register("username")}
+                data-testid="input-edit-username"
+              />
+              {editForm.formState.errors.username && (
+                <p className="text-sm text-red-600">{editForm.formState.errors.username.message}</p>
+              )}
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="edit-fullName" className="text-sm font-medium text-gray-700">
                 ФИО
