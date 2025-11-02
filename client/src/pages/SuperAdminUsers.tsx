@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LogOut, UserPlus, Pencil, Trash2, Users, Shield, Mail, FileText, Settings } from "lucide-react";
+import { LogOut, UserPlus, Pencil, Trash2, Users, Shield, Mail, FileText, Settings, Database, Upload, Download } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -277,6 +277,74 @@ export default function SuperAdminUsers() {
     setIsDeleteDialogOpen(true);
   };
 
+  const handleExportDatabase = async () => {
+    try {
+      const response = await fetch('/api/superadmin/database/export', {
+        method: 'GET',
+        headers: {
+          'x-user-role': user.role,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Ошибка экспорта базы данных');
+      }
+
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `database_export_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      toast({
+        title: "База данных экспортирована",
+        description: "Файл успешно загружен",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Ошибка экспорта",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleImportDatabase = () => {
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.json';
+    fileInput.onchange = async (e: any) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+
+        const response = await apiRequest('/api/superadmin/database/import', 'POST', data);
+
+        toast({
+          title: "База данных импортирована",
+          description: response.message || "Импорт завершен успешно",
+        });
+
+        // Обновляем данные
+        queryClient.invalidateQueries({ queryKey: ["/api/superadmin/users"] });
+      } catch (error: any) {
+        toast({
+          title: "Ошибка импорта",
+          description: error.message,
+          variant: "destructive",
+        });
+      }
+    };
+    fileInput.click();
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 flex">
       {/* Sidebar */}
@@ -329,6 +397,29 @@ export default function SuperAdminUsers() {
               <span>{t('auditLogs')}</span>
             </button>
           </nav>
+
+          <div className="mt-8 pt-6 border-t border-gray-200">
+            <h3 className="text-xs font-semibold text-gray-500 uppercase mb-3 px-4">База данных</h3>
+            <div className="space-y-2">
+              <button
+                onClick={handleExportDatabase}
+                className="w-full flex items-center gap-3 px-4 py-3 text-green-700 hover:bg-green-50 rounded-lg transition-colors font-medium"
+                data-testid="button-export-db"
+              >
+                <Download className="h-5 w-5" />
+                <span>Экспорт БД</span>
+              </button>
+              
+              <button
+                onClick={handleImportDatabase}
+                className="w-full flex items-center gap-3 px-4 py-3 text-blue-700 hover:bg-blue-50 rounded-lg transition-colors font-medium"
+                data-testid="button-import-db"
+              >
+                <Upload className="h-5 w-5" />
+                <span>Импорт БД</span>
+              </button>
+            </div>
+          </div>
         </div>
       </aside>
 

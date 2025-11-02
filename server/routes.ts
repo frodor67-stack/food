@@ -1,11 +1,11 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, createUserWithPasswordSchema, insertSmtpSettingsSchema, insertEmailRecipientSchema, type Order } from "@shared/schema";
+import { insertUserSchema, createUserWithPasswordSchema, insertSmtpSettingsSchema, insertEmailRecipientSchema, type Order, organizations, locations, pickupLocations, users, menuItems, orders, orderItems, smtpSettings, emailRecipients, auditLogs } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { z } from "zod";
 import { db } from "./db";
-import { sql } from "drizzle-orm";
+import { sql, eq } from "drizzle-orm";
 import { generateEmployeeQRCode } from "./qr";
 import { logAuditAction } from "./audit-logger";
 
@@ -2502,6 +2502,267 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Get audit logs error:", error);
       res.status(500).json({ message: "Ошибка получения логов" });
+    }
+  });
+
+  // Экспорт всей БД
+  app.get("/api/superadmin/database/export", async (req, res) => {
+    try {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      console.log("[DB EXPORT] Starting database export...");
+
+      // Экспортируем все таблицы
+      const [
+        organizationsData,
+        locationsData,
+        pickupLocationsData,
+        usersData,
+        menuItemsData,
+        ordersData,
+        orderItemsData,
+        smtpSettingsData,
+        emailRecipientsData,
+        auditLogsData
+      ] = await Promise.all([
+        db.select().from(organizations),
+        db.select().from(locations),
+        db.select().from(pickupLocations),
+        db.select().from(users),
+        db.select().from(menuItems),
+        db.select().from(orders),
+        db.select().from(orderItems),
+        db.select().from(smtpSettings),
+        db.select().from(emailRecipients),
+        db.select().from(auditLogs)
+      ]);
+
+      const exportData = {
+        version: "1.0",
+        exportDate: new Date().toISOString(),
+        tables: {
+          organizations: organizationsData,
+          locations: locationsData,
+          pickupLocations: pickupLocationsData,
+          users: usersData,
+          menuItems: menuItemsData,
+          orders: ordersData,
+          orderItems: orderItemsData,
+          smtpSettings: smtpSettingsData,
+          emailRecipients: emailRecipientsData,
+          auditLogs: auditLogsData
+        }
+      };
+
+      console.log(`[DB EXPORT] Export completed: ${Object.keys(exportData.tables).map(k => `${k}=${(exportData.tables as any)[k].length}`).join(', ')}`);
+
+      // Отправляем как JSON файл для скачивания
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="database_export_${new Date().toISOString().split('T')[0]}.json"`);
+      res.json(exportData);
+
+    } catch (error: any) {
+      console.error("[DB EXPORT] Error:", error);
+      res.status(500).json({ message: "Ошибка экспорта базы данных", error: error.message });
+    }
+  });
+
+  // Импорт БД
+  app.post("/api/superadmin/database/import", async (req, res) => {
+    try {
+      const userRole = req.headers['x-user-role'];
+      if (userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const importData = req.body;
+
+      if (!importData.version || !importData.tables) {
+        return res.status(400).json({ message: "Некорректный формат файла импорта" });
+      }
+
+      console.log("[DB IMPORT] Starting database import...");
+      console.log(`[DB IMPORT] Import data: ${Object.keys(importData.tables).map(k => `${k}=${importData.tables[k].length}`).join(', ')}`);
+
+      const results = {
+        organizations: 0,
+        locations: 0,
+        pickupLocations: 0,
+        users: 0,
+        menuItems: 0,
+        orders: 0,
+        orderItems: 0,
+        smtpSettings: 0,
+        emailRecipients: 0,
+        auditLogs: 0,
+        errors: [] as string[]
+      };
+
+      // Импортируем в правильном порядке (сначала таблицы без зависимостей)
+      
+      // 1. Organizations
+      if (importData.tables.organizations) {
+        for (const org of importData.tables.organizations) {
+          try {
+            const existing = await storage.getOrganizationById(org.id);
+            if (!existing) {
+              await db.insert(organizations).values(org);
+              results.organizations++;
+            }
+          } catch (error: any) {
+            results.errors.push(`Organization ${org.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 2. Locations
+      if (importData.tables.locations) {
+        for (const loc of importData.tables.locations) {
+          try {
+            const existing = await storage.getLocationById(loc.id);
+            if (!existing) {
+              await db.insert(locations).values(loc);
+              results.locations++;
+            }
+          } catch (error: any) {
+            results.errors.push(`Location ${loc.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 3. Pickup Locations (зависит от locations)
+      if (importData.tables.pickupLocations) {
+        for (const pickupLoc of importData.tables.pickupLocations) {
+          try {
+            const existing = await storage.getPickupLocationById(pickupLoc.id);
+            if (!existing) {
+              await db.insert(pickupLocations).values(pickupLoc);
+              results.pickupLocations++;
+            }
+          } catch (error: any) {
+            results.errors.push(`PickupLocation ${pickupLoc.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 4. Users (зависит от organizations, pickupLocations)
+      if (importData.tables.users) {
+        for (const user of importData.tables.users) {
+          try {
+            const existing = await storage.getUser(user.id);
+            if (!existing) {
+              await db.insert(users).values(user);
+              results.users++;
+            }
+          } catch (error: any) {
+            results.errors.push(`User ${user.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 5. Menu Items
+      if (importData.tables.menuItems) {
+        for (const item of importData.tables.menuItems) {
+          try {
+            const [existing] = await db.select().from(menuItems).where(eq(menuItems.id, item.id));
+            if (!existing) {
+              await db.insert(menuItems).values(item);
+              results.menuItems++;
+            }
+          } catch (error: any) {
+            results.errors.push(`MenuItem ${item.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 6. Orders (зависит от users, pickupLocations)
+      if (importData.tables.orders) {
+        for (const order of importData.tables.orders) {
+          try {
+            const existing = await storage.getOrderById(order.id);
+            if (!existing) {
+              await db.insert(orders).values(order);
+              results.orders++;
+            }
+          } catch (error: any) {
+            results.errors.push(`Order ${order.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 7. Order Items (зависит от orders, menuItems)
+      if (importData.tables.orderItems) {
+        for (const item of importData.tables.orderItems) {
+          try {
+            const [existing] = await db.select().from(orderItems).where(eq(orderItems.id, item.id));
+            if (!existing) {
+              await db.insert(orderItems).values(item);
+              results.orderItems++;
+            }
+          } catch (error: any) {
+            results.errors.push(`OrderItem ${item.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 8. SMTP Settings
+      if (importData.tables.smtpSettings) {
+        for (const setting of importData.tables.smtpSettings) {
+          try {
+            const existing = await storage.getSmtpSettings();
+            if (!existing) {
+              await db.insert(smtpSettings).values(setting);
+              results.smtpSettings++;
+            }
+          } catch (error: any) {
+            results.errors.push(`SMTPSettings ${setting.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 9. Email Recipients
+      if (importData.tables.emailRecipients) {
+        for (const recipient of importData.tables.emailRecipients) {
+          try {
+            const existing = await storage.getEmailRecipientById(recipient.id);
+            if (!existing) {
+              await db.insert(emailRecipients).values(recipient);
+              results.emailRecipients++;
+            }
+          } catch (error: any) {
+            results.errors.push(`EmailRecipient ${recipient.id}: ${error.message}`);
+          }
+        }
+      }
+
+      // 10. Audit Logs
+      if (importData.tables.auditLogs) {
+        for (const log of importData.tables.auditLogs) {
+          try {
+            const [existing] = await db.select().from(auditLogs).where(eq(auditLogs.id, log.id));
+            if (!existing) {
+              await db.insert(auditLogs).values(log);
+              results.auditLogs++;
+            }
+          } catch (error: any) {
+            results.errors.push(`AuditLog ${log.id}: ${error.message}`);
+          }
+        }
+      }
+
+      console.log("[DB IMPORT] Import completed:", results);
+
+      res.json({
+        message: "Импорт завершен",
+        results
+      });
+
+    } catch (error: any) {
+      console.error("[DB IMPORT] Error:", error);
+      res.status(500).json({ message: "Ошибка импорта базы данных", error: error.message });
     }
   });
 

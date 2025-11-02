@@ -46,6 +46,7 @@ FoodOrder is a full-stack web application for corporate food order management, o
 -   **Operator Interface**: Dedicated interface with multiple meal period support (breakfast, lunch, dinner, night shift) configured via profile settings (`allowedMealTypes`). Operators see only orders for their authorized meal types. Search employees by ID or QR code. Issuing orders updates status and tracks delivery time.
 -   **User Profile**: Page for personal information and secure password change.
 -   **Audit Logging System**: Tracks critical user actions (login, order creation/issue, user management) in a dedicated `audit_logs` table. SuperAdmin interface provides filtering and pagination for audit logs.
+-   **Database Backup & Restore**: SuperAdmins can export entire database to JSON file (all tables except sessions) and import from backup. Export includes version control and timestamps. Import validates existing records to prevent duplicates, maintaining data integrity during migration.
 -   **Internationalization**: Full multi-language support (Russian, English, Turkish) across the entire application using a `LanguageContext`, `LanguageSwitcher` component, comprehensive translation files, and dynamic date localization. Selected language persists across sessions.
 
 ### System Design Choices
@@ -63,6 +64,7 @@ FoodOrder is a full-stack web application for corporate food order management, o
 -   **Date Handling**: `date-fns`.
 -   **HTTP Client**: Fetch API, integrated with TanStack React Query.
 -   **QR Scanner**: `html5-qrcode`.
+-   **Excel Export**: `exceljs` (for advanced Excel formatting with colors, borders, and styles).
 -   **Database Driver**: `@neondatabase/serverless` (for PostgreSQL).
 -   **ORM**: `drizzle-orm`, `drizzle-kit`.
 -   **Session Store**: `connect-pg-simple`.
