@@ -17,6 +17,7 @@ import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import * as XLSX from "xlsx";
+import ExcelJS from "exceljs";
 import { useLanguage } from '@/context/LanguageContext';
 import { SummaryReport } from "@/components/SummaryReport";
 
@@ -556,39 +557,74 @@ export const AdminReports = (): JSX.Element => {
     });
   };
 
-  const exportSummaryExcel = () => {
+  const exportSummaryExcel = async () => {
     if (!summaryReportResult) return;
 
-    // Создаем workbook и worksheet вручную для полного контроля форматирования
-    const wb = XLSX.utils.book_new();
-    const wsData: any[][] = [];
+    // Создаем workbook с ExcelJS для полноценного форматирования
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Сводный отчет');
 
-    // Заголовок с датой
     const startDate = new Date(summaryReportResult.meta.period.startDate).toLocaleDateString('ru-RU');
     const endDate = new Date(summaryReportResult.meta.period.endDate).toLocaleDateString('ru-RU');
-    wsData.push([`${startDate} - ${endDate}`]);
-    wsData.push([]); // Пустая строка
 
-    // Заголовки колонок (двуязычные: русский / турецкий)
-    wsData.push([
-      'Местоположение / Точка выдачи\nKonum / Teslimat Noktası',
-      'Всего\nToplam',
-      'Обед русский\nÖğle Yemeği Rusça',
-      'Обед турецкий\nÖğle Yemeği Türkçe',
-      'Ужин русский\nAkşam Yemeği Rusça',
-      'Ужин турецкий\nAkşam Yemeği Türkçe',
-      'Завтрак русский\nKahvaltı Rusça',
-      'Завтрак турецкий\nKahvaltı Türkçe'
-    ]);
+    let currentRow = 1;
+
+    // Заголовок с датой
+    const dateRow = worksheet.getRow(currentRow);
+    dateRow.getCell(1).value = `${startDate} - ${endDate}`;
+    dateRow.getCell(1).font = { bold: true, size: 12 };
+    currentRow += 2; // Пропускаем строку
+
+    // Заголовки колонок (двуязычные через "/")
+    const headerRow = worksheet.getRow(currentRow);
+    const headers = [
+      'Местоположение / Точка выдачи / Konum / Teslimat Noktası',
+      'Всего / Toplam',
+      'Обед русский / Öğle Yemeği Rusça',
+      'Обед турецкий / Öğle Yemeği Türkçe',
+      'Ужин русский / Akşam Yemeği Rusça',
+      'Ужин турецкий / Akşam Yemeği Türkçe',
+      'Завтрак русский / Kahvaltı Rusça',
+      'Завтрак турецкий / Kahvaltı Türkçe'
+    ];
+
+    headers.forEach((header, idx) => {
+      const cell = headerRow.getCell(idx + 1);
+      cell.value = header;
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF808080' } // Серый фон
+      };
+      cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+      cell.border = {
+        top: { style: 'thin' },
+        left: { style: 'thin' },
+        bottom: { style: 'thin' },
+        right: { style: 'thin' }
+      };
+    });
+    headerRow.height = 30;
+    currentRow++;
 
     // Данные по каждому местоположению
     summaryReportResult.locations.forEach(location => {
       // Заголовок местоположения
-      wsData.push([location.name, '', '', '', '', '', '', '']);
+      const locationHeaderRow = worksheet.getRow(currentRow);
+      locationHeaderRow.getCell(1).value = location.name;
+      locationHeaderRow.getCell(1).font = { bold: true };
+      locationHeaderRow.getCell(1).fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FFE0E0E0' } // Светло-серый фон
+      };
+      currentRow++;
 
-      // Данные по точкам выдачи в этом местоположении
+      // Данные по точкам выдачи
       location.pickupLocations.forEach(pickupLoc => {
-        wsData.push([
+        const dataRow = worksheet.getRow(currentRow);
+        const values = [
           `  ${pickupLoc.name}`,
           pickupLoc.total,
           pickupLoc.lunchRussian,
@@ -597,11 +633,27 @@ export const AdminReports = (): JSX.Element => {
           pickupLoc.dinnerTurkish,
           pickupLoc.breakfastRussian,
           pickupLoc.breakfastTurkish
-        ]);
+        ];
+
+        values.forEach((value, idx) => {
+          const cell = dataRow.getCell(idx + 1);
+          cell.value = value;
+          if (idx > 0) {
+            cell.alignment = { horizontal: 'center' };
+          }
+          cell.border = {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'thin' },
+            right: { style: 'thin' }
+          };
+        });
+        currentRow++;
       });
 
-      // Итого по местоположению (с жирным шрифтом)
-      wsData.push([
+      // Итого по местоположению
+      const subtotalRow = worksheet.getRow(currentRow);
+      const subtotalValues = [
         `Итого по ${location.name}`,
         location.subtotal.total,
         location.subtotal.lunchRussian,
@@ -610,14 +662,33 @@ export const AdminReports = (): JSX.Element => {
         location.subtotal.dinnerTurkish,
         location.subtotal.breakfastRussian,
         location.subtotal.breakfastTurkish
-      ]);
+      ];
 
-      // Пустая строка между местоположениями
-      wsData.push([]);
+      subtotalValues.forEach((value, idx) => {
+        const cell = subtotalRow.getCell(idx + 1);
+        cell.value = value;
+        cell.font = { bold: true };
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFFFD966' } // Желтый фон
+        };
+        if (idx > 0) {
+          cell.alignment = { horizontal: 'center' };
+        }
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' }
+        };
+      });
+      currentRow += 2; // Пустая строка
     });
 
     // Общий итог
-    wsData.push([
+    const grandTotalRow = worksheet.getRow(currentRow);
+    const grandTotalValues = [
       'ОБЩИЙ ИТОГ',
       summaryReportResult.grandTotal.total,
       summaryReportResult.grandTotal.lunchRussian,
@@ -626,69 +697,50 @@ export const AdminReports = (): JSX.Element => {
       summaryReportResult.grandTotal.dinnerTurkish,
       summaryReportResult.grandTotal.breakfastRussian,
       summaryReportResult.grandTotal.breakfastTurkish
-    ]);
-
-    // Создаем worksheet из массива данных
-    const ws = XLSX.utils.aoa_to_sheet(wsData);
-
-    // Настройка ширины столбцов
-    ws['!cols'] = [
-      { wch: 45 }, // Местоположение/Точка выдачи (шире для двуязычного текста)
-      { wch: 12 }, // Всего
-      { wch: 18 }, // Обед русский
-      { wch: 18 }, // Обед турецкий
-      { wch: 18 }, // Ужин русский
-      { wch: 18 }, // Ужин турецкий
-      { wch: 18 }, // Завтрак русский
-      { wch: 18 }  // Завтрак турецкий
     ];
 
-    // Устанавливаем высоту строк для заголовков (чтобы было место для двух строк текста)
-    if (!ws['!rows']) ws['!rows'] = [];
-    ws['!rows'][2] = { hpt: 40 }; // Строка с заголовками (индекс 2, т.к. 0-indexed)
-
-    // Добавляем форматирование для ячеек
-    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
-    
-    // Форматируем заголовки (строка 3, индекс 2)
-    for (let C = range.s.c; C <= range.e.c; C++) {
-      const headerCell = XLSX.utils.encode_cell({ r: 2, c: C });
-      if (!ws[headerCell]) continue;
-      
-      if (!ws[headerCell].s) ws[headerCell].s = {};
-      ws[headerCell].s = {
-        fill: { fgColor: { rgb: "D3D3D3" } }, // Серый фон
-        font: { bold: true },
-        alignment: { wrapText: true, vertical: "center", horizontal: "center" }
+    grandTotalValues.forEach((value, idx) => {
+      const cell = grandTotalRow.getCell(idx + 1);
+      cell.value = value;
+      cell.font = { bold: true, size: 12, color: { argb: 'FFFFFFFF' } };
+      cell.fill = {
+        type: 'pattern',
+        pattern: 'solid',
+        fgColor: { argb: 'FF4472C4' } // Синий фон
       };
-    }
-
-    // Форматируем итоговые строки (те, что начинаются с "Итого")
-    for (let R = range.s.r; R <= range.e.r; R++) {
-      const cellA = ws[XLSX.utils.encode_cell({ r: R, c: 0 })];
-      if (cellA && cellA.v && typeof cellA.v === 'string' && 
-          (cellA.v.startsWith('Итого') || cellA.v === 'ОБЩИЙ ИТОГ')) {
-        // Жирный шрифт для всей строки итогов
-        for (let C = range.s.c; C <= range.e.c; C++) {
-          const cell = XLSX.utils.encode_cell({ r: R, c: C });
-          if (!ws[cell]) continue;
-          if (!ws[cell].s) ws[cell].s = {};
-          ws[cell].s.font = { bold: true };
-          
-          // Для ОБЩЕГО ИТОГА добавляем желтоватый фон
-          if (cellA.v === 'ОБЩИЙ ИТОГ') {
-            ws[cell].s.fill = { fgColor: { rgb: "FFFF99" } };
-          }
-        }
+      if (idx > 0) {
+        cell.alignment = { horizontal: 'center' };
       }
-    }
+      cell.border = {
+        top: { style: 'medium' },
+        left: { style: 'medium' },
+        bottom: { style: 'medium' },
+        right: { style: 'medium' }
+      };
+    });
 
-    // Добавляем worksheet в workbook
-    XLSX.utils.book_append_sheet(wb, ws, "Сводный отчет");
+    // Настройка ширины столбцов
+    worksheet.columns = [
+      { width: 45 },
+      { width: 12 },
+      { width: 20 },
+      { width: 20 },
+      { width: 20 },
+      { width: 20 },
+      { width: 20 },
+      { width: 20 }
+    ];
 
     // Генерация и скачивание файла
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
     const fileName = `summary_report_${startDate.replace(/\./g, '-')}_${endDate.replace(/\./g, '-')}.xlsx`;
-    XLSX.writeFile(wb, fileName);
+    link.download = fileName;
+    link.click();
+    window.URL.revokeObjectURL(url);
 
     toast({
       title: "Excel файл сохранен",
