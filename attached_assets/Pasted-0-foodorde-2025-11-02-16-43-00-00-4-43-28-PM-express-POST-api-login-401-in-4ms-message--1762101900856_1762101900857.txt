@@ -1,0 +1,40 @@
+0|foodorde | 2025-11-02 16:43 +00:00: 4:43:28 PM [express] POST /api/login 401 in 4ms :: {"message":"Неверные учетные данные"}
+
+0|foodorder  | 2025-11-02 16:43 +00:00: Get pickup locations error: PostgresError: column "location_id" does not exist
+0|foodorder  |     at ErrorResponse (file:///home/frodor/foodorder/node_modules/postgres/src/connection.js:794:26)
+0|foodorder  |     at handle (file:///home/frodor/foodorder/node_modules/postgres/src/connection.js:480:6)
+0|foodorder  |     at Socket.data (file:///home/frodor/foodorder/node_modules/postgres/src/connection.js:315:9)
+0|foodorder  |     at Socket.emit (node:events:524:28)
+0|foodorder  |     at addChunk (node:internal/streams/readable:561:12)
+0|foodorder  |     at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+0|foodorder  |     at Readable.push (node:internal/streams/readable:392:5)
+0|foodorder  |     at TCP.onStreamRead (node:internal/stream_base_commons:191:23) {
+0|foodorder  |   severity_local: 'ERROR',
+0|foodorder  |   severity: 'ERROR',
+0|foodorder  |   code: '42703',
+0|foodorder  |   position: '22',
+0|foodorder  |   file: 'parse_relation.c',
+0|foodorder  |   line: '3722',
+0|foodorder  |   routine: 'errorMissingColumn'
+0|foodorder  | }
+0|foodorder  | 2025-11-02 16:43 +00:00: 4:43:51 PM [express] GET /api/pickup-locations 500 in 2ms :: {"message":"Ошибка получения мест выдач…
+0|foodorder  | 2025-11-02 16:44 +00:00: [EMAIL SCHEDULER] Checking scheduled reports at 16:44...
+0|foodorder  | 2025-11-02 16:44 +00:00: [EMAIL SCHEDULER] Error in scheduled task: relation "email_recipients" does not exist
+0|foodorder  | 2025-11-02 16:44 +00:00: [AUDIT-LOGGER] Failed to create audit log: PostgresError: relation "audit_logs" does not exist
+0|foodorder  |     at ErrorResponse (file:///home/frodor/foodorder/node_modules/postgres/src/connection.js:794:26)
+0|foodorder  |     at handle (file:///home/frodor/foodorder/node_modules/postgres/src/connection.js:480:6)
+0|foodorder  |     at Socket.data (file:///home/frodor/foodorder/node_modules/postgres/src/connection.js:315:9)
+0|foodorder  |     at Socket.emit (node:events:524:28)
+0|foodorder  |     at addChunk (node:internal/streams/readable:561:12)
+0|foodorder  |     at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)
+0|foodorder  |     at Readable.push (node:internal/streams/readable:392:5)
+0|foodorder  |     at TCP.onStreamRead (node:internal/stream_base_commons:191:23) {
+0|foodorder  |   severity_local: 'ERROR',
+0|foodorder  |   severity: 'ERROR',
+0|foodorder  |   code: '42P01',
+0|foodorder  |   position: '13',
+0|foodorder  |   file: 'parse_relation.c',
+0|foodorder  |   line: '1449',
+0|foodorder  |   routine: 'parserOpenTable'
+0|foodorder  | }
+0|foodorder  | 2025-11-02 16:44 +00:00: 4:44:07 PM [express] POST /api/login 401 in 3ms :: {"message":"Неверные учетные данные"}
