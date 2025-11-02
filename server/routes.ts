@@ -2043,11 +2043,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return true;
       });
 
-      // Группируем заказы по местоположениям и организациям
+      // Группируем заказы по местоположениям и точкам выдачи
       const locationMap = new Map<number | string, {
         id: number | string;
         name: string;
-        organizations: Map<string, {
+        pickupLocations: Map<string, {
           name: string;
           total: number;
           lunchRussian: number;
@@ -2070,19 +2070,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           locationMap.set(locationKey, {
             id: locationKey,
             name: locationName,
-            organizations: new Map(),
+            pickupLocations: new Map(),
           });
         }
 
         const location = locationMap.get(locationKey)!;
 
-        // Определяем организацию/точку выдачи
-        const orgKey = order.organization ? order.organization.name : (order.pickupLocation ? order.pickupLocation.name : 'Неизвестно');
+        // Определяем точку выдачи
+        const pickupKey = order.pickupLocation ? order.pickupLocation.name : 'Неизвестно';
 
-        // Инициализируем организацию если ее нет
-        if (!location.organizations.has(orgKey)) {
-          location.organizations.set(orgKey, {
-            name: orgKey,
+        // Инициализируем точку выдачи если ее нет
+        if (!location.pickupLocations.has(pickupKey)) {
+          location.pickupLocations.set(pickupKey, {
+            name: pickupKey,
             total: 0,
             lunchRussian: 0,
             lunchTurkish: 0,
@@ -2093,45 +2093,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
 
-        const org = location.organizations.get(orgKey)!;
+        const pickupLoc = location.pickupLocations.get(pickupKey)!;
 
         // Увеличиваем счетчики
-        org.total++;
+        pickupLoc.total++;
         
         const isRussian = !order.menuLanguage || order.menuLanguage === 'russian';
         const isTurkish = order.menuLanguage === 'turkish';
 
         if (order.mealType === 'lunch') {
-          if (isRussian) org.lunchRussian++;
-          if (isTurkish) org.lunchTurkish++;
+          if (isRussian) pickupLoc.lunchRussian++;
+          if (isTurkish) pickupLoc.lunchTurkish++;
         } else if (order.mealType === 'dinner') {
-          if (isRussian) org.dinnerRussian++;
-          if (isTurkish) org.dinnerTurkish++;
+          if (isRussian) pickupLoc.dinnerRussian++;
+          if (isTurkish) pickupLoc.dinnerTurkish++;
         } else if (order.mealType === 'breakfast') {
-          if (isRussian) org.breakfastRussian++;
-          if (isTurkish) org.breakfastTurkish++;
+          if (isRussian) pickupLoc.breakfastRussian++;
+          if (isTurkish) pickupLoc.breakfastTurkish++;
         }
       });
 
       // Формируем итоговую структуру данных
       const locations = Array.from(locationMap.values()).map(loc => {
-        const organizations = Array.from(loc.organizations.values());
+        const pickupLocations = Array.from(loc.pickupLocations.values());
         
         // Подсчитываем subtotal для местоположения
-        const subtotal = organizations.reduce((acc, org) => ({
-          total: acc.total + org.total,
-          lunchRussian: acc.lunchRussian + org.lunchRussian,
-          lunchTurkish: acc.lunchTurkish + org.lunchTurkish,
-          dinnerRussian: acc.dinnerRussian + org.dinnerRussian,
-          dinnerTurkish: acc.dinnerTurkish + org.dinnerTurkish,
-          breakfastRussian: acc.breakfastRussian + org.breakfastRussian,
-          breakfastTurkish: acc.breakfastTurkish + org.breakfastTurkish,
+        const subtotal = pickupLocations.reduce((acc, pl) => ({
+          total: acc.total + pl.total,
+          lunchRussian: acc.lunchRussian + pl.lunchRussian,
+          lunchTurkish: acc.lunchTurkish + pl.lunchTurkish,
+          dinnerRussian: acc.dinnerRussian + pl.dinnerRussian,
+          dinnerTurkish: acc.dinnerTurkish + pl.dinnerTurkish,
+          breakfastRussian: acc.breakfastRussian + pl.breakfastRussian,
+          breakfastTurkish: acc.breakfastTurkish + pl.breakfastTurkish,
         }), { total: 0, lunchRussian: 0, lunchTurkish: 0, dinnerRussian: 0, dinnerTurkish: 0, breakfastRussian: 0, breakfastTurkish: 0 });
 
         return {
           id: loc.id,
           name: loc.name,
-          organizations,
+          pickupLocations,
           subtotal,
         };
       });

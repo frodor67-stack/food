@@ -62,7 +62,7 @@ interface ReportResponse {
   data: ReportData[];
 }
 
-interface SummaryReportOrganization {
+interface SummaryReportPickupLocation {
   name: string;
   total: number;
   lunchRussian: number;
@@ -76,7 +76,7 @@ interface SummaryReportOrganization {
 interface SummaryReportLocation {
   id: number | string;
   name: string;
-  organizations: SummaryReportOrganization[];
+  pickupLocations: SummaryReportPickupLocation[];
   subtotal: {
     total: number;
     lunchRussian: number;
@@ -571,7 +571,7 @@ export const AdminReports = (): JSX.Element => {
 
     // Заголовки колонок
     wsData.push([
-      'Местоположение / Организация',
+      'Местоположение / Точка выдачи',
       'Всего',
       'Обед русский',
       'Обед турецкий',
@@ -586,17 +586,17 @@ export const AdminReports = (): JSX.Element => {
       // Заголовок местоположения
       wsData.push([location.name, '', '', '', '', '', '', '']);
 
-      // Данные по организациям в этом местоположении
-      location.organizations.forEach(org => {
+      // Данные по точкам выдачи в этом местоположении
+      location.pickupLocations.forEach(pickupLoc => {
         wsData.push([
-          `  ${org.name}`,
-          org.total,
-          org.lunchRussian,
-          org.lunchTurkish,
-          org.dinnerRussian,
-          org.dinnerTurkish,
-          org.breakfastRussian,
-          org.breakfastTurkish
+          `  ${pickupLoc.name}`,
+          pickupLoc.total,
+          pickupLoc.lunchRussian,
+          pickupLoc.lunchTurkish,
+          pickupLoc.dinnerRussian,
+          pickupLoc.dinnerTurkish,
+          pickupLoc.breakfastRussian,
+          pickupLoc.breakfastTurkish
         ]);
       });
 
@@ -633,7 +633,7 @@ export const AdminReports = (): JSX.Element => {
 
     // Настройка ширины столбцов
     ws['!cols'] = [
-      { wch: 40 }, // Местоположение/Организация
+      { wch: 40 }, // Местоположение/Точка выдачи
       { wch: 10 }, // Всего
       { wch: 15 }, // Обед русский
       { wch: 15 }, // Обед турецкий

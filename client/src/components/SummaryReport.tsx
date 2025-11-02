@@ -1,6 +1,6 @@
 import { MapPin } from "lucide-react";
 
-interface SummaryReportOrganization {
+interface SummaryReportPickupLocation {
   name: string;
   total: number;
   lunchRussian: number;
@@ -14,7 +14,7 @@ interface SummaryReportOrganization {
 interface SummaryReportLocation {
   id: number | string;
   name: string;
-  organizations: SummaryReportOrganization[];
+  pickupLocations: SummaryReportPickupLocation[];
   subtotal: {
     total: number;
     lunchRussian: number;
@@ -94,12 +94,12 @@ export const SummaryReport = ({ data }: SummaryReportProps): JSX.Element => {
                 </div>
               </div>
 
-              {/* Organizations Table */}
+              {/* Pickup Locations Table */}
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200 bg-gray-50">
-                      <th className="text-left py-3 px-6 text-sm font-medium text-gray-700">Организация</th>
+                      <th className="text-left py-3 px-6 text-sm font-medium text-gray-700">Точка выдачи</th>
                       <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Всего</th>
                       <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Обед РУ</th>
                       <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Обед TR</th>
@@ -110,16 +110,16 @@ export const SummaryReport = ({ data }: SummaryReportProps): JSX.Element => {
                     </tr>
                   </thead>
                   <tbody>
-                    {location.organizations.map((org, idx) => (
+                    {location.pickupLocations.map((pickupLoc, idx) => (
                       <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-3 px-6 text-sm text-gray-900">{org.name}</td>
-                        <td className="py-3 px-4 text-sm text-center font-medium text-gray-900">{org.total}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.lunchRussian ?? 0}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.lunchTurkish ?? 0}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.dinnerRussian ?? 0}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.dinnerTurkish ?? 0}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.breakfastRussian ?? 0}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.breakfastTurkish ?? 0}</td>
+                        <td className="py-3 px-6 text-sm text-gray-900">{pickupLoc.name}</td>
+                        <td className="py-3 px-4 text-sm text-center font-medium text-gray-900">{pickupLoc.total}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.lunchRussian ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.lunchTurkish ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.dinnerRussian ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.dinnerTurkish ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.breakfastRussian ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.breakfastTurkish ?? 0}</td>
                       </tr>
                     ))}
                     {/* Subtotal Row */}
