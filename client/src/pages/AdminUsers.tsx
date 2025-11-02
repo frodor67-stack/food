@@ -90,8 +90,8 @@ export const AdminUsers = (): JSX.Element => {
 
   const createUserMutation = useMutation({
     mutationFn: async (data: CreateUserForm) => {
-      const org = (organizations as Organization[]).find((o) => o.id.toString() === data.organizationId);
-      const username = `${org?.code}-${data.employeeId}`;
+      // Username - это табельный номер (последние 4 цифры)
+      const username = data.employeeId;
       return await apiRequest("/api/register", "POST", { 
         username,
         password: data.password,

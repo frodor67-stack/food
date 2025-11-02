@@ -1341,22 +1341,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (requestData.employeeId !== undefined) updateData.employeeId = requestData.employeeId.trim();
       if (requestData.organizationId !== undefined) updateData.organizationId = requestData.organizationId;
       
-      // Если изменился employeeId или organizationId, нужно пересчитать username
-      const employeeIdChanged = requestData.employeeId !== undefined;
-      const orgIdChanged = requestData.organizationId !== undefined;
-      
-      if (employeeIdChanged || orgIdChanged) {
-        const newEmployeeId = (requestData.employeeId !== undefined ? requestData.employeeId.trim() : currentUser.employeeId);
-        const newOrgId = requestData.organizationId !== undefined ? requestData.organizationId : currentUser.organizationId;
-        
-        const organization = await storage.getOrganizationById(newOrgId);
-        if (organization) {
-          // Пересчитываем username на основе нового employeeId и/или организации
-          updateData.username = `${organization.code}-${newEmployeeId}`;
-        }
-      }
-      
-      // QR код постоянный - не обновляется при изменении данных сотрудника
+      // Username не изменяется при редактировании - это постоянный идентификатор сотрудника
+      // QR код также постоянный - не обновляется при изменении данных сотрудника
       
       const user = await storage.updateUser(userId, updateData);
       res.json(user);
