@@ -135,12 +135,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Требуется имя пользователя и пароль" });
       }
 
-      // Нормализуем username: убираем все символы до первой цифры больше 0
-      // Например: "ЗК-0003018" → "3018"
-      const normalizedUsername = username.trim().replace(/^[^1-9]*/, '');
-
       // Ищем по username (очищенный табельный номер типа "3018")
-      let user = await storage.getUserByUsername(normalizedUsername);
+      let user = await storage.getUserByUsername(username);
       if (!user || user.password !== password) {
         await logAuditAction(req, {
           username,
