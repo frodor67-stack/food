@@ -813,9 +813,15 @@ export const AdminOrganizations = (): JSX.Element => {
                               <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded">Неактивно</span>
                             )}
                           </div>
-                          {location.locationId && (
-                            <p className="text-xs text-gray-500 mt-0.5">ID местоположения: {location.locationId}</p>
-                          )}
+                          {location.locationId && (() => {
+                            const locationRef = locationRefs.find(loc => loc.id === location.locationId);
+                            return locationRef ? (
+                              <p className="text-xs text-gray-500 mt-0.5">
+                                Местоположение: {locationRef.name}
+                                {locationRef.address && ` (${locationRef.address})`}
+                              </p>
+                            ) : null;
+                          })()}
                         </div>
                       </div>
                       <div className="flex gap-2">
