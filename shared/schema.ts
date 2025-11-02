@@ -22,10 +22,18 @@ export const organizations = pgTable("organizations", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const locations = pgTable("locations", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().unique(),
+  address: text("address"),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const pickupLocations = pgTable("pickup_locations", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  location: text("location"),
+  locationId: integer("location_id").references(() => locations.id),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -157,6 +165,11 @@ export const insertOrganizationSchema = createInsertSchema(organizations).omit({
   createdAt: true,
 });
 
+export const insertLocationSchema = createInsertSchema(locations).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertPickupLocationSchema = createInsertSchema(pickupLocations).omit({
   id: true,
   createdAt: true,
@@ -183,6 +196,8 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Organization = typeof organizations.$inferSelect;
 export type InsertOrganization = z.infer<typeof insertOrganizationSchema>;
+export type Location = typeof locations.$inferSelect;
+export type InsertLocation = z.infer<typeof insertLocationSchema>;
 export type PickupLocation = typeof pickupLocations.$inferSelect;
 export type InsertPickupLocation = z.infer<typeof insertPickupLocationSchema>;
 export type MenuItem = typeof menuItems.$inferSelect;

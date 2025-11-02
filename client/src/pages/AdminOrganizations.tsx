@@ -25,7 +25,7 @@ const editOrganizationSchema = z.object({
 
 const createLocationSchema = z.object({
   name: z.string().min(1, "Введите название места выдачи"),
-  location: z.string().optional(),
+  locationId: z.number().optional(),
 });
 
 type CreateOrganizationForm = z.infer<typeof createOrganizationSchema>;
@@ -69,7 +69,7 @@ export const AdminOrganizations = (): JSX.Element => {
     resolver: zodResolver(createLocationSchema),
     defaultValues: {
       name: "",
-      location: "",
+      locationId: undefined,
     },
   });
 
@@ -150,7 +150,7 @@ export const AdminOrganizations = (): JSX.Element => {
     mutationFn: async (data: CreateLocationForm) => {
       return await apiRequest("/api/pickup-locations", "POST", {
         name: data.name,
-        location: data.location || undefined,
+        locationId: data.locationId || null,
       });
     },
     onSuccess: () => {
@@ -568,12 +568,14 @@ export const AdminOrganizations = (): JSX.Element => {
                 </div>
                 <div className="flex items-center space-x-2">
                   <MapPin className="w-4 h-4 text-gray-400" />
-                  <Input
-                    placeholder="Местоположение (необязательно)"
-                    {...locationForm.register("location")}
-                    className="flex-1"
-                    data-testid="input-location-address"
-                  />
+                  <select
+                    {...locationForm.register("locationId", { valueAsNumber: true })}
+                    className="flex-1 h-10 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
+                    data-testid="select-location"
+                  >
+                    <option value="">Без местоположения</option>
+                    {/* Здесь будут подгружаться местоположения из справочника */}
+                  </select>
                 </div>
                 {locationForm.formState.errors.name && (
                   <p className="text-sm text-red-600">{locationForm.formState.errors.name.message}</p>
@@ -603,8 +605,8 @@ export const AdminOrganizations = (): JSX.Element => {
                               <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded">Неактивно</span>
                             )}
                           </div>
-                          {location.location && (
-                            <p className="text-xs text-gray-500 mt-0.5">{location.location}</p>
+                          {location.locationId && (
+                            <p className="text-xs text-gray-500 mt-0.5">ID местоположения: {location.locationId}</p>
                           )}
                         </div>
                       </div>

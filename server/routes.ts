@@ -1510,6 +1510,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Locations routes
+  app.get('/api/locations', async (req, res) => {
+    try {
+      const locations = await storage.getAllLocations();
+      res.json(locations);
+    } catch (error) {
+      console.error("Get locations error:", error);
+      res.status(500).json({ message: "Ошибка получения местоположений" });
+    }
+  });
+
+  app.post('/api/locations', async (req, res) => {
+    try {
+      const { name, address } = req.body;
+      
+      if (!name) {
+        return res.status(400).json({ message: "Название местоположения обязательно" });
+      }
+
+      const location = await storage.createLocation({
+        name,
+        address: address || null,
+        active: true
+      });
+      
+      res.status(201).json(location);
+    } catch (error) {
+      console.error("Create location error:", error);
+      res.status(500).json({ message: "Ошибка создания местоположения" });
+    }
+  });
+
+  app.put('/api/locations/:id', async (req, res) => {
+    try {
+      const locationId = parseInt(req.params.id);
+      const { name, address, active } = req.body;
+      
+      if (isNaN(locationId)) {
+        return res.status(400).json({ message: "Некорректный ID местоположения" });
+      }
+
+      const location = await storage.updateLocation(locationId, {
+        name,
+        address,
+        active
+      });
+      
+      res.json(location);
+    } catch (error) {
+      console.error("Update location error:", error);
+      res.status(500).json({ message: "Ошибка обновления местоположения" });
+    }
+  });
+
+  app.delete('/api/locations/:id', async (req, res) => {
+    try {
+      const locationId = parseInt(req.params.id);
+      
+      if (isNaN(locationId)) {
+        return res.status(400).json({ message: "Некорректный ID местоположения" });
+      }
+
+      await storage.deleteLocation(locationId);
+      res.json({ message: "Местоположение удалено" });
+    } catch (error) {
+      console.error("Delete location error:", error);
+      res.status(500).json({ message: "Ошибка удаления местоположения" });
+    }
+  });
+
   // Pickup Locations routes
   app.get('/api/pickup-locations', async (req, res) => {
     try {
@@ -1523,7 +1593,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pickup-locations', async (req, res) => {
     try {
-      const { name, location } = req.body;
+      const { name, locationId } = req.body;
       
       if (!name) {
         return res.status(400).json({ message: "Название обязательно" });
@@ -1531,7 +1601,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const newLocation = await storage.createPickupLocation({
         name,
-        location: location || null,
+        locationId: locationId || null,
         active: true
       });
       
@@ -1544,16 +1614,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put('/api/pickup-locations/:id', async (req, res) => {
     try {
-      const locationId = parseInt(req.params.id);
-      const { name, location, active } = req.body;
+      const pickupLocationId = parseInt(req.params.id);
+      const { name, locationId, active } = req.body;
       
-      if (isNaN(locationId)) {
+      if (isNaN(pickupLocationId)) {
         return res.status(400).json({ message: "Некорректный ID места выдачи" });
       }
 
-      const updatedLocation = await storage.updatePickupLocation(locationId, { 
+      const updatedLocation = await storage.updatePickupLocation(pickupLocationId, { 
         name, 
-        location: location !== undefined ? location : undefined,
+        locationId: locationId !== undefined ? locationId : undefined,
         active 
       });
       res.json(updatedLocation);

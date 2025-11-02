@@ -1,6 +1,7 @@
 import { 
-  users, organizations, menuItems, orders, orderItems, pickupLocations, smtpSettings, emailRecipients, auditLogs,
+  users, organizations, locations, menuItems, orders, orderItems, pickupLocations, smtpSettings, emailRecipients, auditLogs,
   type User, type InsertUser, type Organization, type InsertOrganization,
+  type Location, type InsertLocation,
   type MenuItem, type InsertMenuItem, type Order, type InsertOrder, 
   type OrderItem, type InsertOrderItem, type PickupLocation, type InsertPickupLocation,
   type OrderWithLocation, type SmtpSettings, type InsertSmtpSettings,
@@ -53,6 +54,13 @@ export interface IStorage {
   updateOrganization(id: number, org: Partial<InsertOrganization>): Promise<Organization>;
   deleteOrganization(id: number): Promise<void>;
   
+  // Locations
+  getAllLocations(): Promise<Location[]>;
+  getLocationById(id: number): Promise<Location | undefined>;
+  createLocation(location: InsertLocation): Promise<Location>;
+  updateLocation(id: number, location: Partial<InsertLocation>): Promise<Location>;
+  deleteLocation(id: number): Promise<void>;
+
   // Pickup Locations
   getAllPickupLocations(): Promise<PickupLocation[]>;
   getPickupLocationById(id: number): Promise<PickupLocation | undefined>;
@@ -222,6 +230,37 @@ export class DatabaseStorage implements IStorage {
     
     // Удалить организацию
     await db.delete(organizations).where(eq(organizations.id, id));
+  }
+
+  // Locations
+  async getAllLocations(): Promise<Location[]> {
+    return await db.select().from(locations).where(eq(locations.active, true));
+  }
+
+  async getLocationById(id: number): Promise<Location | undefined> {
+    const [location] = await db.select().from(locations).where(eq(locations.id, id));
+    return location;
+  }
+
+  async createLocation(locationData: InsertLocation): Promise<Location> {
+    const [location] = await db
+      .insert(locations)
+      .values(locationData)
+      .returning();
+    return location;
+  }
+
+  async updateLocation(id: number, locationData: Partial<InsertLocation>): Promise<Location> {
+    const [location] = await db
+      .update(locations)
+      .set(locationData)
+      .where(eq(locations.id, id))
+      .returning();
+    return location;
+  }
+
+  async deleteLocation(id: number): Promise<void> {
+    await db.delete(locations).where(eq(locations.id, id));
   }
 
   // Pickup Locations
