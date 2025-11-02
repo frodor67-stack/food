@@ -1331,11 +1331,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Создаем объект только с разрешенными для обновления полями
       const updateData: any = {};
-      if (requestData.password) updateData.password = requestData.password;
-      if (requestData.fullName) updateData.fullName = requestData.fullName;
+      if (requestData.password !== undefined) updateData.password = requestData.password;
+      if (requestData.fullName !== undefined) updateData.fullName = requestData.fullName;
       if (requestData.email !== undefined) updateData.email = requestData.email;
-      if (requestData.employeeId) updateData.employeeId = requestData.employeeId;
-      if (requestData.organizationId) updateData.organizationId = requestData.organizationId;
+      if (requestData.employeeId !== undefined) updateData.employeeId = requestData.employeeId;
+      if (requestData.organizationId !== undefined) updateData.organizationId = requestData.organizationId;
       
       // Если изменились критические данные для QR кода, генерируем новый
       const needsNewQR = requestData.fullName || requestData.employeeId || requestData.organizationId;
