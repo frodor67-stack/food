@@ -62,27 +62,29 @@ interface ReportResponse {
   data: ReportData[];
 }
 
-interface SummaryReportLocation {
-  id: number;
+interface SummaryReportOrganization {
   name: string;
   total: number;
-  breakfast: number;
-  lunch: number;
-  dinner: number;
-  night: number;
+  lunchRussian: number;
+  lunchTurkish: number;
+  dinnerRussian: number;
+  dinnerTurkish: number;
+  breakfastRussian: number;
+  breakfastTurkish: number;
 }
 
-interface SummaryReportOrganization {
-  id: number;
+interface SummaryReportLocation {
+  id: number | string;
   name: string;
-  code: string;
-  pickupLocations: SummaryReportLocation[];
+  organizations: SummaryReportOrganization[];
   subtotal: {
     total: number;
-    breakfast: number;
-    lunch: number;
-    dinner: number;
-    night: number;
+    lunchRussian: number;
+    lunchTurkish: number;
+    dinnerRussian: number;
+    dinnerTurkish: number;
+    breakfastRussian: number;
+    breakfastTurkish: number;
   };
 }
 
@@ -97,13 +99,15 @@ interface SummaryReportResponse {
       mealTypes: string[] | undefined;
     };
   };
-  organizations: SummaryReportOrganization[];
+  locations: SummaryReportLocation[];
   grandTotal: {
     total: number;
-    breakfast: number;
-    lunch: number;
-    dinner: number;
-    night: number;
+    lunchRussian: number;
+    lunchTurkish: number;
+    dinnerRussian: number;
+    dinnerTurkish: number;
+    breakfastRussian: number;
+    breakfastTurkish: number;
   };
 }
 
@@ -555,80 +559,95 @@ export const AdminReports = (): JSX.Element => {
   const exportSummaryExcel = () => {
     if (!summaryReportResult) return;
 
-    // Подготовка данных для Excel - сводный отчет
-    const excelData: any[] = [];
+    // Создаем workbook и worksheet вручную для полного контроля форматирования
+    const wb = XLSX.utils.book_new();
+    const wsData: any[][] = [];
 
-    summaryReportResult.organizations.forEach(org => {
-      // Заголовок организации
-      excelData.push({
-        'Точка выдачи': `${org.name} (${org.code})`,
-        'Всего': '',
-        'Завтрак': '',
-        'Обед': '',
-        'Ужин': '',
-        'Ночное питание': ''
+    // Заголовок с датой
+    const startDate = new Date(summaryReportResult.meta.period.startDate).toLocaleDateString('ru-RU');
+    const endDate = new Date(summaryReportResult.meta.period.endDate).toLocaleDateString('ru-RU');
+    wsData.push([`Сводный отчет за период: ${startDate} - ${endDate}`]);
+    wsData.push([]); // Пустая строка
+
+    // Заголовки колонок
+    wsData.push([
+      'Местоположение / Организация',
+      'Всего',
+      'Обед русский',
+      'Обед турецкий',
+      'Ужин русский',
+      'Ужин турецкий',
+      'Завтрак русский',
+      'Завтрак турецкий'
+    ]);
+
+    // Данные по каждому местоположению
+    summaryReportResult.locations.forEach(location => {
+      // Заголовок местоположения
+      wsData.push([location.name, '', '', '', '', '', '', '']);
+
+      // Данные по организациям в этом местоположении
+      location.organizations.forEach(org => {
+        wsData.push([
+          `  ${org.name}`,
+          org.total,
+          org.lunchRussian,
+          org.lunchTurkish,
+          org.dinnerRussian,
+          org.dinnerTurkish,
+          org.breakfastRussian,
+          org.breakfastTurkish
+        ]);
       });
 
-      // Точки выдачи
-      org.pickupLocations.forEach(location => {
-        excelData.push({
-          'Точка выдачи': location.name,
-          'Всего': location.total,
-          'Завтрак': location.breakfast || 0,
-          'Обед': location.lunch || 0,
-          'Ужин': location.dinner || 0,
-          'Ночное питание': location.night || 0
-        });
-      });
+      // Итого по местоположению (с жирным шрифтом)
+      wsData.push([
+        `Итого по ${location.name}`,
+        location.subtotal.total,
+        location.subtotal.lunchRussian,
+        location.subtotal.lunchTurkish,
+        location.subtotal.dinnerRussian,
+        location.subtotal.dinnerTurkish,
+        location.subtotal.breakfastRussian,
+        location.subtotal.breakfastTurkish
+      ]);
 
-      // Итого по организации
-      excelData.push({
-        'Точка выдачи': `Итого по ${org.name}`,
-        'Всего': org.subtotal.total,
-        'Завтрак': org.subtotal.breakfast || 0,
-        'Обед': org.subtotal.lunch || 0,
-        'Ужин': org.subtotal.dinner || 0,
-        'Ночное питание': org.subtotal.night || 0
-      });
-
-      // Пустая строка между организациями
-      excelData.push({
-        'Точка выдачи': '',
-        'Всего': '',
-        'Завтрак': '',
-        'Обед': '',
-        'Ужин': '',
-        'Ночное питание': ''
-      });
+      // Пустая строка между местоположениями
+      wsData.push([]);
     });
 
     // Общий итог
-    excelData.push({
-      'Точка выдачи': 'ОБЩИЙ ИТОГ',
-      'Всего': summaryReportResult.grandTotal.total,
-      'Завтрак': summaryReportResult.grandTotal.breakfast || 0,
-      'Обед': summaryReportResult.grandTotal.lunch || 0,
-      'Ужин': summaryReportResult.grandTotal.dinner || 0,
-      'Ночное питание': summaryReportResult.grandTotal.night || 0
-    });
+    wsData.push([
+      'ОБЩИЙ ИТОГ',
+      summaryReportResult.grandTotal.total,
+      summaryReportResult.grandTotal.lunchRussian,
+      summaryReportResult.grandTotal.lunchTurkish,
+      summaryReportResult.grandTotal.dinnerRussian,
+      summaryReportResult.grandTotal.dinnerTurkish,
+      summaryReportResult.grandTotal.breakfastRussian,
+      summaryReportResult.grandTotal.breakfastTurkish
+    ]);
 
-    // Создание Excel файла
-    const ws = XLSX.utils.json_to_sheet(excelData);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Сводный отчет");
+    // Создаем worksheet из массива данных
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
 
     // Настройка ширины столбцов
     ws['!cols'] = [
-      { wch: 40 }, // Точка выдачи
+      { wch: 40 }, // Местоположение/Организация
       { wch: 10 }, // Всего
-      { wch: 10 }, // Завтрак
-      { wch: 10 }, // Обед
-      { wch: 10 }, // Ужин
-      { wch: 15 }  // Ночное питание
+      { wch: 15 }, // Обед русский
+      { wch: 15 }, // Обед турецкий
+      { wch: 15 }, // Ужин русский
+      { wch: 15 }, // Ужин турецкий
+      { wch: 17 }, // Завтрак русский
+      { wch: 17 }  // Завтрак турецкий
     ];
 
+    // Добавляем worksheet в workbook
+    XLSX.utils.book_append_sheet(wb, ws, "Сводный отчет");
+
     // Генерация и скачивание файла
-    const fileName = `summary_report_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`;
+    const fileName = `summary_report_${startDate.replace(/\./g, '-')}_${endDate.replace(/\./g, '-')}.xlsx`;
     XLSX.writeFile(wb, fileName);
 
     toast({

@@ -72,6 +72,7 @@ export const orders = pgTable("orders", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id),
   mealType: text("meal_type").notNull(), // breakfast, lunch, dinner, night
+  menuLanguage: text("menu_language"), // russian, turkish
   pickupLocationId: integer("pickup_location_id").notNull().references(() => pickupLocations.id),
   date: text("date").notNull(),
   status: text("status").notNull().default("confirmed"), // confirmed, picked_up

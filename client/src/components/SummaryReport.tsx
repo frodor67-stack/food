@@ -1,26 +1,28 @@
-import { Building2 } from "lucide-react";
-
-interface SummaryReportLocation {
-  id: number;
-  name: string;
-  total: number;
-  breakfast: number;
-  lunch: number;
-  dinner: number;
-  night: number;
-}
+import { MapPin } from "lucide-react";
 
 interface SummaryReportOrganization {
-  id: number;
   name: string;
-  code: string;
-  pickupLocations: SummaryReportLocation[];
+  total: number;
+  lunchRussian: number;
+  lunchTurkish: number;
+  dinnerRussian: number;
+  dinnerTurkish: number;
+  breakfastRussian: number;
+  breakfastTurkish: number;
+}
+
+interface SummaryReportLocation {
+  id: number | string;
+  name: string;
+  organizations: SummaryReportOrganization[];
   subtotal: {
     total: number;
-    breakfast: number;
-    lunch: number;
-    dinner: number;
-    night: number;
+    lunchRussian: number;
+    lunchTurkish: number;
+    dinnerRussian: number;
+    dinnerTurkish: number;
+    breakfastRussian: number;
+    breakfastTurkish: number;
   };
 }
 
@@ -35,13 +37,15 @@ interface SummaryReportData {
       mealTypes: string[] | undefined;
     };
   };
-  organizations: SummaryReportOrganization[];
+  locations: SummaryReportLocation[];
   grandTotal: {
     total: number;
-    breakfast: number;
-    lunch: number;
-    dinner: number;
-    night: number;
+    lunchRussian: number;
+    lunchTurkish: number;
+    dinnerRussian: number;
+    dinnerTurkish: number;
+    breakfastRussian: number;
+    breakfastTurkish: number;
   };
 }
 
@@ -66,63 +70,68 @@ export const SummaryReport = ({ data }: SummaryReportProps): JSX.Element => {
             <p className="text-sm font-medium text-gray-900">{data.grandTotal.total}</p>
           </div>
           <div>
-            <p className="text-xs text-gray-500">Организаций</p>
-            <p className="text-sm font-medium text-gray-900">{data.organizations.length}</p>
+            <p className="text-xs text-gray-500">Местоположений</p>
+            <p className="text-sm font-medium text-gray-900">{data.locations.length}</p>
           </div>
         </div>
       </div>
 
-      {data.organizations.length === 0 ? (
+      {data.locations.length === 0 ? (
         <div className="text-center py-8">
           <p className="text-gray-500">Нет данных по заданным параметрам</p>
         </div>
       ) : (
         <div className="space-y-8">
-          {data.organizations.map((org) => (
-            <div key={org.id} className="border border-gray-200 rounded-lg overflow-hidden">
-              {/* Organization Header */}
-              <div className="bg-blue-50 border-b border-blue-100 px-6 py-4">
+          {data.locations.map((location) => (
+            <div key={location.id} className="border border-gray-200 rounded-lg overflow-hidden">
+              {/* Location Header */}
+              <div className="bg-purple-50 border-b border-purple-100 px-6 py-4">
                 <div className="flex items-center gap-3">
-                  <Building2 className="w-5 h-5 text-blue-600" />
+                  <MapPin className="w-5 h-5 text-purple-600" />
                   <div>
-                    <h3 className="text-base font-semibold text-gray-900">{org.name}</h3>
-                    <p className="text-sm text-gray-600">{org.code}</p>
+                    <h3 className="text-base font-semibold text-gray-900">{location.name}</h3>
                   </div>
                 </div>
               </div>
 
-              {/* Pickup Locations Table */}
+              {/* Organizations Table */}
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
                     <tr className="border-b border-gray-200 bg-gray-50">
-                      <th className="text-left py-3 px-6 text-sm font-medium text-gray-700">Точка выдачи</th>
+                      <th className="text-left py-3 px-6 text-sm font-medium text-gray-700">Организация</th>
                       <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Всего</th>
-                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Завтрак</th>
-                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Обед</th>
-                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Ужин</th>
-                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Ночное</th>
+                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Обед РУ</th>
+                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Обед TR</th>
+                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Ужин РУ</th>
+                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Ужин TR</th>
+                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Завтрак РУ</th>
+                      <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">Завтрак TR</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {org.pickupLocations.map((location) => (
-                      <tr key={location.id} className="border-b border-gray-100 hover:bg-gray-50">
-                        <td className="py-3 px-6 text-sm text-gray-900">{location.name}</td>
-                        <td className="py-3 px-4 text-sm text-center font-medium text-gray-900">{location.total}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{location.breakfast || '—'}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{location.lunch || '—'}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{location.dinner || '—'}</td>
-                        <td className="py-3 px-4 text-sm text-center text-gray-600">{location.night || '—'}</td>
+                    {location.organizations.map((org, idx) => (
+                      <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
+                        <td className="py-3 px-6 text-sm text-gray-900">{org.name}</td>
+                        <td className="py-3 px-4 text-sm text-center font-medium text-gray-900">{org.total}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.lunchRussian ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.lunchTurkish ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.dinnerRussian ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.dinnerTurkish ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.breakfastRussian ?? 0}</td>
+                        <td className="py-3 px-4 text-sm text-center text-gray-600">{org.breakfastTurkish ?? 0}</td>
                       </tr>
                     ))}
                     {/* Subtotal Row */}
-                    <tr className="bg-blue-50 border-t-2 border-blue-200 font-semibold">
-                      <td className="py-3 px-6 text-sm text-gray-900">Итого по {org.name}</td>
-                      <td className="py-3 px-4 text-sm text-center text-blue-900">{org.subtotal.total}</td>
-                      <td className="py-3 px-4 text-sm text-center text-gray-700">{org.subtotal.breakfast || '—'}</td>
-                      <td className="py-3 px-4 text-sm text-center text-gray-700">{org.subtotal.lunch || '—'}</td>
-                      <td className="py-3 px-4 text-sm text-center text-gray-700">{org.subtotal.dinner || '—'}</td>
-                      <td className="py-3 px-4 text-sm text-center text-gray-700">{org.subtotal.night || '—'}</td>
+                    <tr className="bg-purple-50 border-t-2 border-purple-200 font-semibold">
+                      <td className="py-3 px-6 text-sm text-gray-900">Итого по {location.name}</td>
+                      <td className="py-3 px-4 text-sm text-center text-purple-900">{location.subtotal.total}</td>
+                      <td className="py-3 px-4 text-sm text-center text-gray-700">{location.subtotal.lunchRussian ?? 0}</td>
+                      <td className="py-3 px-4 text-sm text-center text-gray-700">{location.subtotal.lunchTurkish ?? 0}</td>
+                      <td className="py-3 px-4 text-sm text-center text-gray-700">{location.subtotal.dinnerRussian ?? 0}</td>
+                      <td className="py-3 px-4 text-sm text-center text-gray-700">{location.subtotal.dinnerTurkish ?? 0}</td>
+                      <td className="py-3 px-4 text-sm text-center text-gray-700">{location.subtotal.breakfastRussian ?? 0}</td>
+                      <td className="py-3 px-4 text-sm text-center text-gray-700">{location.subtotal.breakfastTurkish ?? 0}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -138,10 +147,12 @@ export const SummaryReport = ({ data }: SummaryReportProps): JSX.Element => {
                   <tr className="font-bold">
                     <td className="py-4 px-6 text-base text-gray-900">Общий итог</td>
                     <td className="py-4 px-4 text-base text-center text-green-900">{data.grandTotal.total}</td>
-                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.breakfast || '—'}</td>
-                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.lunch || '—'}</td>
-                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.dinner || '—'}</td>
-                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.night || '—'}</td>
+                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.lunchRussian ?? 0}</td>
+                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.lunchTurkish ?? 0}</td>
+                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.dinnerRussian ?? 0}</td>
+                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.dinnerTurkish ?? 0}</td>
+                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.breakfastRussian ?? 0}</td>
+                    <td className="py-4 px-4 text-base text-center text-gray-800">{data.grandTotal.breakfastTurkish ?? 0}</td>
                   </tr>
                 </tbody>
               </table>
