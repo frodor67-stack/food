@@ -18,6 +18,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import * as XLSX from "xlsx";
 import { useLanguage } from '@/context/LanguageContext';
+import { SummaryReport } from "@/components/SummaryReport";
 
 const reportSchema = z.object({
   startDate: z.string().min(1, "Выберите дату начала"),
@@ -61,6 +62,51 @@ interface ReportResponse {
   data: ReportData[];
 }
 
+interface SummaryReportLocation {
+  id: number;
+  name: string;
+  total: number;
+  breakfast: number;
+  lunch: number;
+  dinner: number;
+  night: number;
+}
+
+interface SummaryReportOrganization {
+  id: number;
+  name: string;
+  code: string;
+  pickupLocations: SummaryReportLocation[];
+  subtotal: {
+    total: number;
+    breakfast: number;
+    lunch: number;
+    dinner: number;
+    night: number;
+  };
+}
+
+interface SummaryReportResponse {
+  meta: {
+    generatedAt: string;
+    period: { startDate: string; endDate: string };
+    totalOrders: number;
+    filters: {
+      organizations: number[] | undefined;
+      locations: number[] | undefined;
+      mealTypes: string[] | undefined;
+    };
+  };
+  organizations: SummaryReportOrganization[];
+  grandTotal: {
+    total: number;
+    breakfast: number;
+    lunch: number;
+    dinner: number;
+    night: number;
+  };
+}
+
 export const AdminReports = (): JSX.Element => {
   const { user, logout } = useAuth();
   const { toast } = useToast();
@@ -69,7 +115,9 @@ export const AdminReports = (): JSX.Element => {
   const [selectedOrganizations, setSelectedOrganizations] = useState<number[]>([]);
   const [selectedPickupLocationIds, setSelectedPickupLocationIds] = useState<number[]>([]);
   const [selectedMealTypes, setSelectedMealTypes] = useState<string[]>([]);
+  const [reportFormat, setReportFormat] = useState<'detailed' | 'summary'>('detailed');
   const [reportResult, setReportResult] = useState<ReportResponse | null>(null);
+  const [summaryReportResult, setSummaryReportResult] = useState<SummaryReportResponse | null>(null);
 
   const { data: organizations = [] } = useQuery({
     queryKey: ['/api/organizations'],
@@ -240,6 +288,7 @@ export const AdminReports = (): JSX.Element => {
     },
     onSuccess: (data) => {
       setReportResult(data);
+      setSummaryReportResult(null); // Сбрасываем сводный отчет
       toast({
         title: "Отчет сформирован",
         description: `Найдено записей: ${data.meta.totalRecords}`,
@@ -249,6 +298,28 @@ export const AdminReports = (): JSX.Element => {
       toast({
         title: "Ошибка",
         description: error.message || "Не удалось сформировать отчет",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const generateSummaryReportMutation = useMutation({
+    mutationFn: async (data: { startDate: string; endDate: string; organizationIds?: number[]; locationIds?: number[]; mealTypes?: string[] }) => {
+      const response = await apiRequest('/api/admin/reports/summary', 'POST', data);
+      return response as SummaryReportResponse;
+    },
+    onSuccess: (data) => {
+      setSummaryReportResult(data);
+      setReportResult(null); // Сбрасываем детальный отчет
+      toast({
+        title: "Сводный отчет сформирован",
+        description: `Всего заказов: ${data.grandTotal.total}`,
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Ошибка",
+        description: error.message || "Не удалось сформировать сводный отчет",
         variant: "destructive",
       });
     },
@@ -266,7 +337,19 @@ export const AdminReports = (): JSX.Element => {
       return;
     }
 
-    generateReportMutation.mutate(formData);
+    if (reportFormat === 'summary') {
+      // Для сводного отчета используем другой endpoint
+      generateSummaryReportMutation.mutate({
+        startDate: formData.startDate,
+        endDate: formData.endDate,
+        organizationIds: selectedOrganizations.length > 0 ? selectedOrganizations : undefined,
+        locationIds: selectedPickupLocationIds.length > 0 ? selectedPickupLocationIds : undefined,
+        mealTypes: selectedMealTypes.length > 0 ? selectedMealTypes : undefined,
+      });
+    } else {
+      // Для детального отчета используем обычный endpoint
+      generateReportMutation.mutate(formData);
+    }
   };
 
   const exportPDF = () => {
@@ -459,6 +542,91 @@ export const AdminReports = (): JSX.Element => {
 
     // Сохранение файла
     const fileName = `report_${new Date(reportResult.meta.period.startDate).toISOString().split('T')[0]}_${new Date(reportResult.meta.period.endDate).toISOString().split('T')[0]}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+
+    toast({
+      title: "Excel файл сохранен",
+      description: fileName,
+    });
+  };
+
+  const exportSummaryExcel = () => {
+    if (!summaryReportResult) return;
+
+    // Подготовка данных для Excel - сводный отчет
+    const excelData: any[] = [];
+
+    summaryReportResult.organizations.forEach(org => {
+      // Заголовок организации
+      excelData.push({
+        'Точка выдачи': `${org.name} (${org.code})`,
+        'Всего': '',
+        'Завтрак': '',
+        'Обед': '',
+        'Ужин': '',
+        'Ночное питание': ''
+      });
+
+      // Точки выдачи
+      org.pickupLocations.forEach(location => {
+        excelData.push({
+          'Точка выдачи': location.name,
+          'Всего': location.total,
+          'Завтрак': location.breakfast || 0,
+          'Обед': location.lunch || 0,
+          'Ужин': location.dinner || 0,
+          'Ночное питание': location.night || 0
+        });
+      });
+
+      // Итого по организации
+      excelData.push({
+        'Точка выдачи': `Итого по ${org.name}`,
+        'Всего': org.subtotal.total,
+        'Завтрак': org.subtotal.breakfast || 0,
+        'Обед': org.subtotal.lunch || 0,
+        'Ужин': org.subtotal.dinner || 0,
+        'Ночное питание': org.subtotal.night || 0
+      });
+
+      // Пустая строка между организациями
+      excelData.push({
+        'Точка выдачи': '',
+        'Всего': '',
+        'Завтрак': '',
+        'Обед': '',
+        'Ужин': '',
+        'Ночное питание': ''
+      });
+    });
+
+    // Общий итог
+    excelData.push({
+      'Точка выдачи': 'ОБЩИЙ ИТОГ',
+      'Всего': summaryReportResult.grandTotal.total,
+      'Завтрак': summaryReportResult.grandTotal.breakfast || 0,
+      'Обед': summaryReportResult.grandTotal.lunch || 0,
+      'Ужин': summaryReportResult.grandTotal.dinner || 0,
+      'Ночное питание': summaryReportResult.grandTotal.night || 0
+    });
+
+    // Создание Excel файла
+    const ws = XLSX.utils.json_to_sheet(excelData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Сводный отчет");
+
+    // Настройка ширины столбцов
+    ws['!cols'] = [
+      { wch: 40 }, // Точка выдачи
+      { wch: 10 }, // Всего
+      { wch: 10 }, // Завтрак
+      { wch: 10 }, // Обед
+      { wch: 10 }, // Ужин
+      { wch: 15 }  // Ночное питание
+    ];
+
+    // Генерация и скачивание файла
+    const fileName = `summary_report_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.xlsx`;
     XLSX.writeFile(wb, fileName);
 
     toast({
@@ -866,14 +1034,36 @@ export const AdminReports = (): JSX.Element => {
                   )}
                 </div>
 
-                {/* Report Type */}
+                {/* Report Format */}
                 <div className="space-y-3">
-                  <Label className="text-sm font-medium text-gray-700">Тип отчета</Label>
-                  <Controller
-                    name="reportType"
-                    control={form.control}
-                    render={({ field }) => (
-                      <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Label className="text-sm font-medium text-gray-700">Формат отчета</Label>
+                  <RadioGroup value={reportFormat} onValueChange={(value: 'detailed' | 'summary') => setReportFormat(value)} className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                      <RadioGroupItem value="detailed" id="detailed" />
+                      <Label htmlFor="detailed" className="cursor-pointer flex-1">
+                        <div className="font-medium text-sm">Детальный отчет</div>
+                        <p className="text-xs text-gray-500">Подробный список всех заказов</p>
+                      </Label>
+                    </div>
+                    <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                      <RadioGroupItem value="summary" id="summary" />
+                      <Label htmlFor="summary" className="cursor-pointer flex-1">
+                        <div className="font-medium text-sm">Сводный отчет</div>
+                        <p className="text-xs text-gray-500">Группировка по организациям и точкам выдачи</p>
+                      </Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+
+                {/* Report Type - только для детального отчета */}
+                {reportFormat === 'detailed' && (
+                  <div className="space-y-3">
+                    <Label className="text-sm font-medium text-gray-700">Тип отчета</Label>
+                    <Controller
+                      name="reportType"
+                      control={form.control}
+                      render={({ field }) => (
+                        <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
                           <RadioGroupItem value="by_days" id="by_days" />
                           <Label htmlFor="by_days" className="cursor-pointer flex-1">
@@ -906,41 +1096,59 @@ export const AdminReports = (): JSX.Element => {
                     )}
                   />
                 </div>
+                )}
 
                 {/* Action Buttons */}
                 <div className="flex flex-wrap gap-3 pt-4 border-t">
                   <Button 
                     type="button"
                     onClick={handleGenerateReport}
-                    disabled={generateReportMutation.isPending}
+                    disabled={generateReportMutation.isPending || generateSummaryReportMutation.isPending}
                     className="bg-red-600 hover:bg-red-700 text-white"
                     data-testid="button-generate-report"
                   >
                     <FileText className="w-4 h-4 mr-2" />
-                    {generateReportMutation.isPending ? "Формируется..." : "Сформировать"}
+                    {(generateReportMutation.isPending || generateSummaryReportMutation.isPending) ? "Формируется..." : "Сформировать"}
                   </Button>
-                  <Button 
-                    type="button"
-                    onClick={exportPDF}
-                    variant="outline"
-                    disabled={!reportResult}
-                    className="border-red-600 text-red-600 hover:bg-red-50 disabled:opacity-50"
-                    data-testid="button-export-pdf"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Выгрузить PDF
-                  </Button>
-                  <Button 
-                    type="button"
-                    onClick={exportExcel}
-                    variant="outline"
-                    disabled={!reportResult}
-                    className="border-green-600 text-green-600 hover:bg-green-50 disabled:opacity-50"
-                    data-testid="button-export-excel"
-                  >
-                    <Download className="w-4 h-4 mr-2" />
-                    Выгрузить Excel
-                  </Button>
+                  {reportFormat === 'detailed' && (
+                    <>
+                      <Button 
+                        type="button"
+                        onClick={exportPDF}
+                        variant="outline"
+                        disabled={!reportResult}
+                        className="border-red-600 text-red-600 hover:bg-red-50 disabled:opacity-50"
+                        data-testid="button-export-pdf"
+                      >
+                        <Download className="w-4 h-4 mr-2" />
+                        Выгрузить PDF
+                      </Button>
+                      <Button 
+                        type="button"
+                        onClick={exportExcel}
+                        variant="outline"
+                        disabled={!reportResult}
+                        className="border-green-600 text-green-600 hover:bg-green-50 disabled:opacity-50"
+                        data-testid="button-export-excel"
+                      >
+                        <Download className="w-4 h-4 mr-2" />
+                        Выгрузить Excel
+                      </Button>
+                    </>
+                  )}
+                  {reportFormat === 'summary' && (
+                    <Button 
+                      type="button"
+                      onClick={exportSummaryExcel}
+                      variant="outline"
+                      disabled={!summaryReportResult}
+                      className="border-green-600 text-green-600 hover:bg-green-50 disabled:opacity-50"
+                      data-testid="button-export-summary-excel"
+                    >
+                      <Download className="w-4 h-4 mr-2" />
+                      Выгрузить Excel
+                    </Button>
+                  )}
                 </div>
               </form>
             </CardContent>
@@ -951,19 +1159,24 @@ export const AdminReports = (): JSX.Element => {
             <CardContent className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg font-semibold text-gray-900">Предварительный просмотр</h2>
-                {reportResult && (
+                {reportResult && reportFormat === 'detailed' && (
                   <span className="text-sm text-gray-500">
                     Обновлено: {new Date(reportResult.meta.generatedAt).toLocaleString('ru-RU')}
                   </span>
                 )}
+                {summaryReportResult && reportFormat === 'summary' && (
+                  <span className="text-sm text-gray-500">
+                    Обновлено: {new Date(summaryReportResult.meta.generatedAt).toLocaleString('ru-RU')}
+                  </span>
+                )}
               </div>
 
-              {!reportResult ? (
+              {reportFormat === 'detailed' && !reportResult ? (
                 <div className="text-center py-12">
                   <FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
-                  <p className="text-gray-500">Нажмите "Сформировать" для создания отчета</p>
+                  <p className="text-gray-500">Нажмите "Сформировать" для создания детального отчета</p>
                 </div>
-              ) : (
+              ) : reportFormat === 'detailed' && reportResult ? (
                 <>
                   {/* Report Meta Info */}
                   <div className="bg-gray-50 rounded-lg p-4 mb-6">
@@ -1055,7 +1268,14 @@ export const AdminReports = (): JSX.Element => {
                     </div>
                   )}
                 </>
-              )}
+              ) : reportFormat === 'summary' && !summaryReportResult ? (
+                <div className="text-center py-12">
+                  <FileText className="w-16 h-16 mx-auto text-gray-300 mb-4" />
+                  <p className="text-gray-500">Нажмите "Сформировать" для создания сводного отчета</p>
+                </div>
+              ) : reportFormat === 'summary' && summaryReportResult ? (
+                <SummaryReport data={summaryReportResult} />
+              ) : null}
             </CardContent>
           </Card>
         </main>

@@ -1832,6 +1832,238 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Сводный отчет (группировка по организациям и точкам выдачи)
+  app.post('/api/admin/reports/summary', async (req, res) => {
+    try {
+      let { startDate, endDate, organizationIds, locationIds, mealTypes } = req.body;
+
+      if (!startDate || !endDate) {
+        return res.status(400).json({ message: "Укажите период для отчета" });
+      }
+
+      // Получаем текущего пользователя для проверки ограничений supplier
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || (userRole !== 'admin' && userRole !== 'supplier')) {
+        return res.status(403).json({ message: "Доступ запрещен" });
+      }
+
+      // Если это supplier, применяем его ограничения
+      if (userRole === 'supplier') {
+        const currentUser = await storage.getUser(parseInt(userId as string));
+        if (!currentUser || currentUser.role !== 'supplier') {
+          return res.status(403).json({ message: "Доступ запрещен" });
+        }
+
+        // Применяем ограничения supplier
+        if (currentUser.allowedMealTypes && currentUser.allowedMealTypes.length > 0) {
+          if (mealTypes && mealTypes.length > 0) {
+            mealTypes = mealTypes.filter((mt: string) => currentUser.allowedMealTypes!.includes(mt));
+          } else {
+            mealTypes = currentUser.allowedMealTypes;
+          }
+        } else {
+          mealTypes = mealTypes || [];
+        }
+
+        if (currentUser.allowedOrganizationIds && currentUser.allowedOrganizationIds.length > 0) {
+          if (organizationIds && organizationIds.length > 0) {
+            organizationIds = organizationIds.filter((id: number) => currentUser.allowedOrganizationIds!.includes(id));
+          } else {
+            organizationIds = currentUser.allowedOrganizationIds;
+          }
+        } else {
+          organizationIds = organizationIds || [];
+        }
+
+        if (currentUser.allowedPickupLocationIds && currentUser.allowedPickupLocationIds.length > 0) {
+          if (locationIds && locationIds.length > 0) {
+            locationIds = locationIds.filter((id: number) => currentUser.allowedPickupLocationIds!.includes(id));
+          } else {
+            locationIds = currentUser.allowedPickupLocationIds;
+          }
+        } else {
+          locationIds = locationIds || [];
+        }
+      }
+
+      // Получаем все заказы
+      const allOrders = await storage.getAllOrders();
+
+      // Обогащаем заказы информацией о пользователях, организациях и местах выдачи
+      const enrichedOrders = await Promise.all(
+        allOrders.map(async (order) => {
+          const user = await storage.getUser(order.userId);
+          const organization = user?.organizationId 
+            ? await storage.getOrganizationById(user.organizationId)
+            : null;
+          const pickupLocation = await storage.getPickupLocationById(order.pickupLocationId);
+          
+          return {
+            ...order,
+            user: user ? {
+              id: user.id,
+              fullName: user.fullName,
+              employeeId: user.employeeId,
+            } : null,
+            organization: organization ? {
+              id: organization.id,
+              name: organization.name,
+              code: organization.code,
+            } : null,
+            pickupLocation: pickupLocation ? {
+              id: pickupLocation.id,
+              name: pickupLocation.name,
+            } : null,
+          };
+        })
+      );
+
+      // Фильтруем заказы по параметрам
+      let filteredOrders = enrichedOrders.filter(order => {
+        const orderDate = new Date(order.date);
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        
+        // Фильтр по дате
+        if (orderDate < start || orderDate > end) {
+          return false;
+        }
+
+        // Фильтр по организациям
+        if (organizationIds && organizationIds.length > 0) {
+          if (!order.organization || !organizationIds.includes(order.organization.id)) {
+            return false;
+          }
+        }
+
+        // Фильтр по местам выдачи
+        if (locationIds && locationIds.length > 0) {
+          if (!order.pickupLocation || !locationIds.includes(order.pickupLocation.id)) {
+            return false;
+          }
+        }
+
+        // Фильтр по типам заказов
+        if (mealTypes && mealTypes.length > 0) {
+          if (!mealTypes.includes(order.mealType)) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+
+      // Группируем заказы по организациям и точкам выдачи
+      const organizationMap = new Map<number, {
+        id: number;
+        name: string;
+        code: string;
+        pickupLocations: Map<number, {
+          id: number;
+          name: string;
+          total: number;
+          breakfast: number;
+          lunch: number;
+          dinner: number;
+          night: number;
+        }>;
+      }>();
+
+      // Подсчитываем заказы
+      filteredOrders.forEach(order => {
+        if (!order.organization || !order.pickupLocation) return;
+
+        const orgId = order.organization.id;
+        const locId = order.pickupLocation.id;
+
+        // Инициализируем организацию если ее нет
+        if (!organizationMap.has(orgId)) {
+          organizationMap.set(orgId, {
+            id: orgId,
+            name: order.organization.name,
+            code: order.organization.code,
+            pickupLocations: new Map(),
+          });
+        }
+
+        const org = organizationMap.get(orgId)!;
+
+        // Инициализируем точку выдачи если ее нет
+        if (!org.pickupLocations.has(locId)) {
+          org.pickupLocations.set(locId, {
+            id: locId,
+            name: order.pickupLocation.name,
+            total: 0,
+            breakfast: 0,
+            lunch: 0,
+            dinner: 0,
+            night: 0,
+          });
+        }
+
+        const loc = org.pickupLocations.get(locId)!;
+
+        // Увеличиваем счетчики
+        loc.total++;
+        if (order.mealType === 'breakfast') loc.breakfast++;
+        else if (order.mealType === 'lunch') loc.lunch++;
+        else if (order.mealType === 'dinner') loc.dinner++;
+        else if (order.mealType === 'night') loc.night++;
+      });
+
+      // Формируем итоговую структуру данных
+      const organizations = Array.from(organizationMap.values()).map(org => {
+        const pickupLocations = Array.from(org.pickupLocations.values());
+        
+        // Подсчитываем subtotal для организации
+        const subtotal = pickupLocations.reduce((acc, loc) => ({
+          total: acc.total + loc.total,
+          breakfast: acc.breakfast + loc.breakfast,
+          lunch: acc.lunch + loc.lunch,
+          dinner: acc.dinner + loc.dinner,
+          night: acc.night + loc.night,
+        }), { total: 0, breakfast: 0, lunch: 0, dinner: 0, night: 0 });
+
+        return {
+          id: org.id,
+          name: org.name,
+          code: org.code,
+          pickupLocations,
+          subtotal,
+        };
+      });
+
+      // Подсчитываем общий итог
+      const grandTotal = organizations.reduce((acc, org) => ({
+        total: acc.total + org.subtotal.total,
+        breakfast: acc.breakfast + org.subtotal.breakfast,
+        lunch: acc.lunch + org.subtotal.lunch,
+        dinner: acc.dinner + org.subtotal.dinner,
+        night: acc.night + org.subtotal.night,
+      }), { total: 0, breakfast: 0, lunch: 0, dinner: 0, night: 0 });
+
+      res.json({
+        meta: {
+          generatedAt: new Date().toISOString(),
+          period: { startDate, endDate },
+          totalOrders: grandTotal.total,
+          filters: {
+            organizations: organizationIds,
+            locations: locationIds,
+            mealTypes: mealTypes,
+          },
+        },
+        organizations,
+        grandTotal,
+      });
+    } catch (error) {
+      console.error("Generate summary report error:", error);
+      res.status(500).json({ message: "Ошибка формирования сводного отчета" });
+    }
+  });
+
   // Генерация QR кодов для существующих пользователей
   app.post("/api/admin/generate-qr-codes", async (req, res) => {
     try {
