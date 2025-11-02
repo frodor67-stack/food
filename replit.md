@@ -1,7 +1,7 @@
 # Система FoodOrder
 
 ## Overview
-FoodOrder is a full-stack web application designed for corporate food order management. It provides distinct interfaces for employees to place orders and for administrators to manage orders, users, and organizations. The system aims to streamline the corporate food ordering process by offering role-based access control and comprehensive management functionalities. Its key capabilities include multi-step order creation, status tracking, user and organization management, and a specialized operator interface for order pickup. The project's ambition is to optimize corporate food logistics, enhancing efficiency and user experience in meal management.
+FoodOrder is a full-stack web application for corporate food order management, offering distinct interfaces for employees to order and administrators to manage orders, users, and organizations. It aims to streamline corporate food logistics through role-based access control, multi-step order creation, status tracking, comprehensive user/organization management, and a specialized operator interface for order pickup. The project's vision is to enhance efficiency and user experience in corporate meal management.
 
 ## User Preferences
 - **Communication Style**: Clear and direct.
@@ -23,42 +23,34 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 -   **State Management**: TanStack React Query for server state, React Context for authentication.
 -   **Routing**: Wouter for client-side routing.
 -   **Icons**: Lucide React for consistent iconography.
--   **User Avatars**: Initials from full name for user avatars.
--   **Admin Interface Navigation (October 2025)**: Unified sidebar layout across all admin pages (Dashboard, Orders, Users, Organizations, Reports, ChangePassword). Logout and change password buttons are positioned in the top right corner of the main content area for easy access. Operator interface uses reusable `OperatorHeader` component with dropdown menu for consistent navigation across OperatorOrders, OperatorIssue, and OperatorProfile pages.
--   **SuperAdmin Interface (October 2025)**: Modern sidebar-based layout for all SuperAdmin pages (Users, SMTP Settings, Email Recipients, Audit Logs). Sidebar features purple branding with Shield icon, navigation buttons with active state highlighting, and compact user info display. Main content area has dedicated top bar with page title, description, and logout button in top-right corner. Consistent spacing and visual hierarchy throughout all pages.
--   **Admin Lists Pagination (October 2025)**: Both user list (AdminUsers) and order list (AdminOrders) implement pagination with 25 records per page. Pagination controls include page numbers, previous/next buttons, and display range info. Search functionality in AdminUsers works seamlessly with pagination, automatically resetting to page 1 when filters change.
+-   **User Avatars**: Initials from full name.
+-   **Admin Interface Navigation**: Unified sidebar layout across all admin pages. Logout and change password buttons in the top right.
+-   **SuperAdmin Interface**: Sidebar-based layout with purple branding, shield icon, and compact user info.
+-   **Admin Lists Pagination**: Pagination with 25 records per page for user and order lists, including search integration.
 
 ### Technical Implementations
 -   **Backend Framework**: Express.js with TypeScript.
 -   **Database**: PostgreSQL, managed via Drizzle ORM.
 -   **API Design**: RESTful endpoints, returning JSON.
--   **Authentication**: Role-based access (user/admin/operator/superadmin/supplier), organization-based authentication, login via employee ID and password, session persistence via `localStorage`. Secure password change interfaces with current password validation. Supplier role has read-only access to reports only, without navigation to other admin sections. **Supplier Access Control (October 2025)**: Granular access restrictions for suppliers configured by SuperAdmins via dedicated UI - suppliers can be restricted to specific meal types, organizations, and pickup locations. Backend enforces these restrictions on report generation by automatically normalizing empty filter arrays to supplier's allowed sets, ensuring suppliers cannot access data beyond their configured scope even with crafted requests.
--   **User Management**: Hierarchical organizations with multiple pickup locations, employee registration, administrative interface for user management, bulk user operations via JSON upload, full CRUD for users of all roles (user/admin/operator/superadmin/supplier), including SuperAdmin role for global user management. Suppliers can be created through the SuperAdmin interface with dedicated access to reports. Username normalization: all characters before the first digit greater than 0 are removed during bulk upload (e.g., "ЗК-0003018" → "3018"). Employees log in using the normalized username. **Supplier Management (October 2025)**: SuperAdmins can configure granular access restrictions for suppliers - `allowedMealTypes`, `allowedOrganizationIds`, and `allowedPickupLocationIds` fields stored in users table. Edit form shows checkboxes for meal types and multi-select checkboxes for organizations/locations when role is supplier. These restrictions automatically filter both UI options (AdminReports) and backend data (report generation endpoint).
--   **Order Management**: Multi-step order creation, simplified order statuses ("Confirmed", "Issued"), admin order management panel, menu integration. Orders for the current day can only be placed until 8:00 AM. Employee "My Orders" page displays orders from the last 7 days.
--   **Organization Management**: Creation and management of organizations, pickup locations stored in separate global `pickup_locations` table without organization binding, admin interface for CRUD operations on pickup locations, user assignment to organizations and pickup locations, location-based order routing. **Architecture Update (October 2025)**: Migrated pickup locations to global model - removed `organizationId` from `pickup_locations` table. All employees and operators now select from a shared pool of pickup locations. AdminOrganizations page has a global "Manage Pickup Locations" button for centralized location management.
--   **QR Code System**: Generation of ISO/IEC 18004 QR codes for order verification, containing full order information. Each employee has a unique, permanent QR code with personal and organizational data. QR scanner for operators using `html5-qrcode`.
--   **Operator Interface**: Dedicated interface for order pickup operators. Features include: **multiple meal period support** - operators can work on multiple meal periods simultaneously (breakfast, lunch, dinner, night shift) configured via profile settings with `allowedMealTypes` array field; order filtering based on operator's allowed periods (operators see only orders for their authorized meal types on the current date); operator profile with password change functionality and meal period selection via checkboxes (minimum 1 period required); searching employees by ID or QR code with automatic filtering by current date and operator's allowed meal types; issuing orders with status updates and delivery time tracking. Validation ensures operators always have at least one allowed meal period.
--   **User Profile**: User profile page with personal information and secure password change functionality.
--   **Audit Logging System (October 2025)**: Comprehensive audit trail tracking all critical user actions in the system. Logs stored in dedicated `audit_logs` table with fields: userId, action (login/login_failed/create_order/issue_order/create_user/update_user/delete_user), entityType (user/order/organization), entityId, status (success/error), ipAddress, userAgent, errorMessage, details (JSON), createdAt. Logging implemented via `logAuditAction` helper function in `server/audit-logger.ts`. SuperAdmin interface provides filtering by user, action, entity type, status, and date range with 50 records per page pagination. Full internationalization support for action names and UI text.
--   **Internationalization (October 2025)**: Full multi-language support across the entire application with three languages: Russian (ru), English (en), and Turkish (tr). Implementation includes:
-    - **LanguageContext**: React Context providing `useLanguage()` hook for accessing current language and translation function `t()`
-    - **LanguageSwitcher**: Dropdown component with flag icons for language selection, integrated into all page headers
-    - **Translation Files**: Comprehensive translation dictionaries (~390 keys each) in `client/src/translations/` covering all user-facing text
-    - **Dynamic Date Localization**: `date-fns` locale automatically switches based on selected language using `getDateLocale()` helper function
-    - **Accessibility**: All aria-labels, titles, and screen reader text properly internationalized
-    - **Persistence**: Selected language stored in localStorage and persists across sessions
-    - **Coverage**: All 18 pages fully internationalized (admin, employee, operator, and login pages)
-    - **Validation Messages**: Form validation errors and toast notifications use translations
-    - **No Hardcoded Strings**: Complete elimination of hardcoded text in Russian, English, or Turkish - all strings dynamically loaded via `t()` function
+-   **Authentication**: Role-based access (user/admin/operator/superadmin/supplier) with organization-based authentication. Login via employee ID, password, and session persistence via `localStorage`. Supplier role has read-only access to reports. SuperAdmins configure granular supplier access restrictions (meal types, organizations, pickup locations).
+-   **User Management**: Hierarchical organizations, global pickup locations, employee registration, admin interface for user management, bulk user operations via JSON upload, full CRUD for all roles including SuperAdmin. Username normalization removes characters before the first digit greater than 0 (e.g., "ЗК-0003018" → "3018").
+-   **Order Management**: Multi-step order creation, simplified order statuses ("Confirmed", "Issued"), admin panel, menu integration. Orders for current day can be placed until 8:00 AM. Employee "My Orders" displays orders from the last 7 days. Orders track menu language (`menuLanguage`) for reporting.
+-   **Reporting System**: Comprehensive reporting with detailed (individual orders) and summary (location-based aggregation by meal type and language) formats. Exports to Excel with proper formatting. SuperAdmins configure per-supplier report format (detailed/summary).
+-   **Organization Management**: Creation and management of organizations. Pickup locations are stored globally and not bound to specific organizations. Admin interface for CRUD on pickup locations, user assignment to organizations and pickup locations.
+-   **QR Code System**: Generation of ISO/IEC 18004 QR codes for order verification, containing full order information. Unique, permanent QR code for each employee. QR scanner for operators using `html5-qrcode`.
+-   **Operator Interface**: Dedicated interface with multiple meal period support (breakfast, lunch, dinner, night shift) configured via profile settings (`allowedMealTypes`). Operators see only orders for their authorized meal types. Search employees by ID or QR code. Issuing orders updates status and tracks delivery time.
+-   **User Profile**: Page for personal information and secure password change.
+-   **Audit Logging System**: Tracks critical user actions (login, order creation/issue, user management) in a dedicated `audit_logs` table. SuperAdmin interface provides filtering and pagination for audit logs.
+-   **Internationalization**: Full multi-language support (Russian, English, Turkish) across the entire application using a `LanguageContext`, `LanguageSwitcher` component, comprehensive translation files, and dynamic date localization. Selected language persists across sessions.
 
 ### System Design Choices
--   **Database ORM**: Drizzle ORM with PostgreSQL dialect, centralized schema definitions, Drizzle Kit for migrations.
+-   **Database ORM**: Drizzle ORM with PostgreSQL dialect, centralized schema, Drizzle Kit for migrations.
 -   **Session Management**: Express sessions with PostgreSQL store (`connect-pg-simple`).
 -   **Validation**: Zod schemas for frontend and backend request validation.
--   **Development Workflow**: Vite for frontend bundling, `tsx` for backend development with hot reloading, `esbuild` for production backend builds.
--   **Deployment Strategy**: Node.js 20 runtime, PostgreSQL 16, Vite dev server with Express API proxy, full-stack hot reloading. Production builds include optimized static frontend assets and a backend bundle.
--   **Configuration Management**: Environment variables for database connections, separate build scripts for dev/prod, secure session configuration.
--   **Health Monitoring**: `/api/health` endpoint for application status, comprehensive server startup logging, database connection validation on startup.
+-   **Development Workflow**: Vite for frontend, `tsx` for backend hot reloading, `esbuild` for production backend builds.
+-   **Deployment Strategy**: Node.js 20, PostgreSQL 16, Vite dev server with Express API proxy, full-stack hot reloading.
+-   **Configuration Management**: Environment variables for database connections, secure session configuration.
+-   **Health Monitoring**: `/api/health` endpoint, server startup logging, database connection validation.
 
 ## External Dependencies
 
@@ -72,48 +64,3 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 -   **WebSocket**: `ws` library.
 -   **Build Tool**: Vite.
 -   **Replit Integration**: Cartographer plugin.
-
-## Debugging & Troubleshooting
-
-### Operator Order Search Issues (Fixed: October 28, 2025)
-**Problem**: Operators could not find and issue orders when searching by employee QR code or employee ID in production.
-
-**Root Cause**: The `getEmployeeOrdersForPickup` method in `server/storage.ts` was filtering orders by `currentMealType` (current time-based meal period), which prevented operators from seeing orders outside the current meal period. For example, if it was lunch time, operators couldn't issue breakfast orders even if those orders existed.
-
-**Solution Applied**: Removed the `eq(orders.mealType, currentMealType)` filter from `getEmployeeOrdersForPickup`. Now the method returns ALL confirmed orders for the current date, and filtering by operator's `allowedMealTypes` happens in the API route (`/api/operator/employee-orders/:employeeId` in `server/routes.ts`).
-
-**Current Behavior**:
-- Operators can search and issue orders for ANY meal period they are authorized for
-- Orders are filtered by: current date, selected pickup location, confirmed status, and operator's allowed meal types
-- Operators working on multiple meal periods can manage all their assigned periods throughout the day
-
-### Password Change Issues (Production)
-If users report that they are constantly prompted to change their password even after setting a new one, follow these steps:
-
-**Diagnostic Logging Added (October 2025)**:
-- `/api/set-password` - Logs password changes with before/after verification
-- `/api/check-user-exists` - Logs password checks and needsPasswordSetup flag
-- `/api/user/change-password` - Logs user password change operations
-- `storage.updateUser` - Logs database update operations
-
-**How to Diagnose**:
-1. Check production logs for `[SET-PASSWORD]`, `[CHECK-USER]`, `[CHANGE-PASSWORD-USER]`, and `[STORAGE]` prefixes
-2. Look for any mismatch between expected and actual passwords in the logs
-3. Verify that `updateUser` returns the new password correctly
-4. Check if database transactions are committing properly
-
-**Common Issues**:
-- Database connection pooling causing stale reads
-- Transaction isolation level issues
-- Database replication lag (if using read replicas)
-- Caching at database or application level
-
-**Password Change Logic**:
-- Default password is "123456" for all new employees (set during bulk upload)
-- `needsPasswordSetup = user.password === "123456"` determines if password change is required
-- **Password "123456" is FORBIDDEN for user-initiated changes** - comprehensive validation on all levels:
-  - **Frontend**: All password forms (EmployeeLogin, AdminChangePassword, UserProfile, OperatorProfile, AdminUsers) reject "123456"
-  - **Backend**: All password endpoints (/api/set-password, /api/admin/change-password, /api/user/change-password, /api/operator/change-password, /api/register) reject "123456"
-  - **Shared Schema**: `createUserWithPasswordSchema` enforces this rule for user creation via API
-- Bulk upload continues to use "123456" as default password for new employees
-- After setting any password OTHER than "123456", user will no longer be prompted to change password
