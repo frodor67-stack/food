@@ -751,8 +751,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Оператор не найден" });
       }
 
+      // Нормализуем employeeId: удаляем ведущие нули
+      const normalizedEmployeeId = employeeId.replace(/^0+/, '') || employeeId;
+      console.log(`[OPERATOR SEARCH] Original: "${employeeId}", Normalized: "${normalizedEmployeeId}"`);
+      
       // Находим сотрудника
-      const user = await storage.getUserByEmployeeId(employeeId);
+      const user = await storage.getUserByEmployeeId(normalizedEmployeeId);
       console.log(`[OPERATOR SEARCH] User found:`, user ? `ID=${user.id}, name="${user.fullName}", employeeId="${user.employeeId}"` : 'NOT FOUND');
       
       if (!user) {

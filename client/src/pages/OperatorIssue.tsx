@@ -132,9 +132,12 @@ export default function OperatorIssue() {
             }
             
             if (employeeIdToSearch) {
-              console.log('[QR SCANNER] Searching for employee:', employeeIdToSearch);
-              setEmployeeId(employeeIdToSearch);
-              searchMutation.mutate(employeeIdToSearch);
+              // Нормализуем ID: удаляем ведущие нули
+              const normalizedId = employeeIdToSearch.replace(/^0+/, '') || employeeIdToSearch;
+              console.log('[QR SCANNER] Original:', employeeIdToSearch, 'Normalized:', normalizedId);
+              console.log('[QR SCANNER] Searching for employee:', normalizedId);
+              setEmployeeId(normalizedId);
+              searchMutation.mutate(normalizedId);
               setIsScanning(false);
             } else {
               console.error('[QR SCANNER] No employee ID found in QR code');
@@ -253,7 +256,10 @@ export default function OperatorIssue() {
       return;
     }
     if (employeeId.trim()) {
-      searchMutation.mutate(employeeId.trim());
+      // Нормализуем ID: удаляем ведущие нули
+      const normalizedId = employeeId.trim().replace(/^0+/, '') || employeeId.trim();
+      console.log('[MANUAL SEARCH] Original:', employeeId.trim(), 'Normalized:', normalizedId);
+      searchMutation.mutate(normalizedId);
     }
   };
 
