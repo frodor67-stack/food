@@ -735,6 +735,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { employeeId } = req.params;
       const { pickupLocationId } = req.query;
       
+      console.log(`[OPERATOR SEARCH] Searching for employee: "${employeeId}", pickupLocationId: ${pickupLocationId}`);
+      
       if (!userId || userRole !== 'operator') {
         return res.status(403).json({ message: "Доступ запрещен. Требуется роль оператора" });
       }
@@ -751,6 +753,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Находим сотрудника
       const user = await storage.getUserByEmployeeId(employeeId);
+      console.log(`[OPERATOR SEARCH] User found:`, user ? `ID=${user.id}, name="${user.fullName}", employeeId="${user.employeeId}"` : 'NOT FOUND');
+      
       if (!user) {
         return res.status(404).json({ message: "Сотрудник не найден" });
       }

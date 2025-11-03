@@ -110,19 +110,39 @@ export default function OperatorIssue() {
 
         scanner.render(
           (decodedText) => {
+            console.log('[QR SCANNER] Scanned text:', decodedText);
             scanner.clear();
             scannerRef.current = null;
             
+            let employeeIdToSearch = '';
+            
             try {
               const qrData = JSON.parse(decodedText);
+              console.log('[QR SCANNER] Parsed QR data:', qrData);
+              
               if (qrData.employeeId) {
-                setEmployeeId(qrData.employeeId);
-                searchMutation.mutate(qrData.employeeId);
-                setIsScanning(false);
+                employeeIdToSearch = qrData.employeeId;
+              } else {
+                console.warn('[QR SCANNER] QR data missing employeeId field');
+                employeeIdToSearch = decodedText;
               }
-            } catch {
-              setEmployeeId(decodedText);
-              searchMutation.mutate(decodedText);
+            } catch (e) {
+              console.log('[QR SCANNER] Not JSON, using raw text');
+              employeeIdToSearch = decodedText;
+            }
+            
+            if (employeeIdToSearch) {
+              console.log('[QR SCANNER] Searching for employee:', employeeIdToSearch);
+              setEmployeeId(employeeIdToSearch);
+              searchMutation.mutate(employeeIdToSearch);
+              setIsScanning(false);
+            } else {
+              console.error('[QR SCANNER] No employee ID found in QR code');
+              toast({
+                title: t('operator.scannerError'),
+                description: 'QR-код не содержит ID сотрудника',
+                variant: "destructive",
+              });
               setIsScanning(false);
             }
           },
