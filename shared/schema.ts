@@ -49,8 +49,8 @@ export const users = pgTable("users", {
   allowedOrganizationIds: integer("allowed_organization_ids").array(), // Для поставщиков - разрешенные организации
   allowedPickupLocationIds: integer("allowed_pickup_location_ids").array(), // Для поставщиков - разрешенные места выдачи
   supplierReportFormat: text("supplier_report_format"), // Для поставщиков - формат отчета (detailed, summary)
-  employeeId: text("employee_id"),
-  employeeCode: text("employee_code"), // Код физического лица
+  employeeId: text("employee_id").unique(), // Уникальный табельный номер
+  employeeCode: text("employee_code").unique(), // Уникальный код физического лица
   fullName: text("full_name"),
   email: text("email"),
   qrCode: text("qr_code"),

@@ -1,5 +1,19 @@
 # Система FoodOrder
 
+## Recent Changes
+
+### 2025-11-03: Защита от дубликатов табельных номеров
+- **Добавлены уникальные ограничения**: Поля `employee_id` и `employee_code` в таблице `users` теперь имеют `UNIQUE` constraint
+- **Проверка дубликатов при импорте**: При массовой загрузке JSON проверяются дубликаты по `username`, `employeeId` и `employeeCode`
+- **Проверка при редактировании**: При обновлении пользователя проверяется уникальность всех критических полей
+- **Автоматическая нормализация**: Все поля очищаются от пробелов (`.trim()`) перед сохранением
+- **Нормализация employeeId при поиске**: QR-коды и ручной ввод автоматически удаляют ведущие нули (0003897 → 3897)
+
+### 2025-11-03: Исправление QR-сканера операторов
+- **Нормализация табельных номеров**: При сканировании QR-кода автоматически удаляются ведущие нули
+- **Улучшенное логирование**: Добавлены подробные логи в консоль браузера и на сервере для отладки
+- **Поддержка разных форматов**: QR-коды работают с номерами вида "0003897", "3897", "ЗК-0003897"
+
 ## Overview
 FoodOrder is a full-stack web application for corporate food order management, offering distinct interfaces for employees to order and administrators to manage orders, users, and organizations. It aims to streamline corporate food logistics through role-based access control, multi-step order creation, status tracking, comprehensive user/organization management, and a specialized operator interface for order pickup. The project's vision is to enhance efficiency and user experience in corporate meal management.
 

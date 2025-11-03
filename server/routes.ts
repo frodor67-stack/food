@@ -1263,7 +1263,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (existingUserByCode) {
             (results.details as any[]).push({
               user: ФизическоеЛицоКод,
-              status: "пропущен (уже существует в БД)"
+              status: "пропущен (уже существует в БД по employeeCode)"
             });
             results.duplicatesInDb++;
             continue;
@@ -1272,10 +1272,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Создаем пользователя с username на основе кода сотрудника
           // Убираем все символы слева до первой цифры больше 0
           // Например: "ЗК-0003018" → "3018"
-          const username = ФизическоеЛицоКод.replace(/^[^1-9]*/, '');
+          const username = ФизическоеЛицоКод.replace(/^[^1-9]*/, '').trim();
 
           // employeeId равен username (очищенный номер)
           const employeeId = username;
+          
+          // Проверяем дубликат по employeeId
+          const existingUserByEmployeeId = await storage.getUserByEmployeeId(employeeId);
+          if (existingUserByEmployeeId) {
+            (results.details as any[]).push({
+              user: ФизическоеЛицоКод,
+              status: `пропущен (employeeId "${employeeId}" уже существует у пользователя "${existingUserByEmployeeId.fullName}")`
+            });
+            results.duplicatesInDb++;
+            continue;
+          }
+          
+          // Проверяем дубликат по username
+          const existingUserByUsername = await storage.getUserByUsername(username);
+          if (existingUserByUsername) {
+            (results.details as any[]).push({
+              user: ФизическоеЛицоКод,
+              status: `пропущен (username "${username}" уже существует у пользователя "${existingUserByUsername.fullName}")`
+            });
+            results.duplicatesInDb++;
+            continue;
+          }
           const qrCode = await generateEmployeeQRCode({
             fullName: ФИО,
             employeeId: employeeId,
@@ -1346,7 +1368,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (requestData.password !== undefined) updateData.password = requestData.password;
       if (requestData.fullName !== undefined) updateData.fullName = requestData.fullName.trim();
       if (requestData.email !== undefined) updateData.email = requestData.email;
-      if (requestData.employeeId !== undefined) updateData.employeeId = requestData.employeeId.trim();
       if (requestData.organizationId !== undefined) updateData.organizationId = requestData.organizationId;
       
       // Если изменяется username, проверяем на уникальность
@@ -1357,6 +1378,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(400).json({ message: "Пользователь с таким логином уже существует" });
         }
         updateData.username = trimmedUsername;
+      }
+      
+      // Если изменяется employeeId, проверяем на уникальность
+      if (requestData.employeeId !== undefined && requestData.employeeId !== currentUser.employeeId) {
+        const trimmedEmployeeId = requestData.employeeId.trim();
+        const existingUser = await storage.getUserByEmployeeId(trimmedEmployeeId);
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(400).json({ message: `Табельный номер "${trimmedEmployeeId}" уже используется пользователем "${existingUser.fullName}"` });
+        }
+        updateData.employeeId = trimmedEmployeeId;
+      }
+      
+      // Если изменяется employeeCode, проверяем на уникальность
+      if (requestData.employeeCode !== undefined && requestData.employeeCode !== currentUser.employeeCode) {
+        const trimmedEmployeeCode = requestData.employeeCode.trim();
+        const existingUser = await storage.getUserByEmployeeCode(trimmedEmployeeCode);
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(400).json({ message: `Код сотрудника "${trimmedEmployeeCode}" уже используется пользователем "${existingUser.fullName}"` });
+        }
+        updateData.employeeCode = trimmedEmployeeCode;
       }
       
       // QR код постоянный - не обновляется при изменении данных сотрудника
