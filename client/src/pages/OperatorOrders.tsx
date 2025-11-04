@@ -24,6 +24,7 @@ export default function OperatorOrders() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [selectedPickupLocationId, setSelectedPickupLocationId] = useState<string>("");
   const { t, language } = useLanguage();
   
   // Получаем локаль date-fns на основе выбранного языка
@@ -61,25 +62,20 @@ export default function OperatorOrders() {
     return null;
   }
 
-  // Получаем информацию о месте выдачи оператора
-  const { data: pickupLocation } = useQuery<PickupLocation>({
-    queryKey: ['/api/pickup-locations', user.pickupLocationId],
-    queryFn: async () => {
-      const response = await fetch(`/api/pickup-locations`);
-      if (!response.ok) throw new Error('Failed to fetch pickup locations');
-      const locations = await response.json();
-      return locations.find((loc: PickupLocation) => loc.id === user.pickupLocationId);
-    },
-    enabled: !!user.pickupLocationId,
+  // Получаем все активные места выдачи
+  const { data: pickupLocations = [] } = useQuery<PickupLocation[]>({
+    queryKey: ["/api/pickup-locations"],
   });
 
-  // Получаем заказы для точки выдачи оператора
+  const activePickupLocations = pickupLocations.filter(loc => loc.active);
+
+  // Получаем заказы для выбранного места выдачи
   const { data: orders, isLoading } = useQuery({
-    queryKey: ["/api/operator/orders", user.pickupLocationId, statusFilter],
-    enabled: !!user.pickupLocationId,
+    queryKey: ["/api/operator/orders", selectedPickupLocationId, statusFilter],
+    enabled: !!selectedPickupLocationId,
     queryFn: async () => {
       const params = new URLSearchParams({
-        pickupLocationId: user.pickupLocationId?.toString() || "",
+        pickupLocationId: selectedPickupLocationId,
       });
       
       if (statusFilter !== "all") {
@@ -97,7 +93,10 @@ export default function OperatorOrders() {
       {/* Header */}
       <OperatorHeader
         title={t('operator.panel')}
-        subtitle={`${user.fullName} • ${t('operator.pickupPoint')}: ${pickupLocation?.name || t('common.loading')}`}
+        subtitle={user.fullName || undefined}
+        pickupLocations={activePickupLocations}
+        selectedPickupLocationId={selectedPickupLocationId}
+        onPickupLocationChange={setSelectedPickupLocationId}
         actions={
           <Button
             onClick={() => setLocation("/operator/issue")}
@@ -152,7 +151,12 @@ export default function OperatorOrders() {
           </CardHeader>
           
           <CardContent>
-            {isLoading ? (
+            {!selectedPickupLocationId ? (
+              <div className="text-center py-12 text-gray-500">
+                <Package className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                <p className="text-lg font-medium">{t('operator.selectLocationToStart')}</p>
+              </div>
+            ) : isLoading ? (
               <div className="space-y-3">
                 {[...Array(5)].map((_, i) => (
                   <Skeleton key={i} className="h-32 w-full" />
