@@ -8,17 +8,33 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut, Lock, ChevronDown } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { User, LogOut, Lock, ChevronDown, MapPin } from "lucide-react";
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+
+interface PickupLocation {
+  id: number;
+  name: string;
+}
 
 interface OperatorHeaderProps {
   title: string;
   subtitle?: string;
   actions?: React.ReactNode;
+  pickupLocations?: PickupLocation[];
+  selectedPickupLocationId?: string;
+  onPickupLocationChange?: (value: string) => void;
 }
 
-export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps) {
+export function OperatorHeader({ 
+  title, 
+  subtitle, 
+  actions,
+  pickupLocations,
+  selectedPickupLocationId,
+  onPickupLocationChange 
+}: OperatorHeaderProps) {
   const { user, logout } = useAuth();
   const [location, setLocation] = useLocation();
   const { t } = useLanguage();
@@ -42,6 +58,30 @@ export function OperatorHeader({ title, subtitle, actions }: OperatorHeaderProps
             <h1 className="text-xl sm:text-2xl font-bold text-gray-900 truncate">{title}</h1>
             {subtitle && (
               <p className="text-sm text-gray-600 mt-1 truncate">{subtitle}</p>
+            )}
+            {/* Место выдачи под именем оператора */}
+            {pickupLocations && pickupLocations.length > 0 && (
+              <div className="mt-2 flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                <Select 
+                  value={selectedPickupLocationId} 
+                  onValueChange={onPickupLocationChange}
+                >
+                  <SelectTrigger 
+                    className="h-9 w-auto min-w-[200px] bg-white border-gray-300"
+                    data-testid="select-pickup-location-header"
+                  >
+                    <SelectValue placeholder={t('order.selectPickupLocation')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {pickupLocations.map((location) => (
+                      <SelectItem key={location.id} value={location.id.toString()}>
+                        {location.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             )}
           </div>
           

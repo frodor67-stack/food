@@ -280,6 +280,9 @@ export default function OperatorIssue() {
       <OperatorHeader
         title={t('operator.orders')}
         subtitle={user.fullName || undefined}
+        pickupLocations={activePickupLocations}
+        selectedPickupLocationId={selectedPickupLocationId}
+        onPickupLocationChange={setSelectedPickupLocationId}
         actions={
           <Button
             onClick={() => setLocation("/operator/orders")}
@@ -294,43 +297,15 @@ export default function OperatorIssue() {
       />
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Card className="mb-6 border-red-200 bg-red-50">
-          <CardHeader>
-            <CardTitle className="text-lg font-semibold flex items-center gap-2">
-              <Package className="w-5 h-5" />
-              {t('profile.pickupLocation')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              <Label htmlFor="location">{t('operator.selectPickupPoint')}</Label>
-              <Select 
-                value={selectedPickupLocationId} 
-                onValueChange={setSelectedPickupLocationId}
-              >
-                <SelectTrigger 
-                  id="location" 
-                  className="h-11 bg-white"
-                  data-testid="select-pickup-location"
-                >
-                  <SelectValue placeholder={t('order.selectPickupLocation')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {activePickupLocations.map((location) => (
-                    <SelectItem key={location.id} value={location.id.toString()}>
-                      {location.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {!selectedPickupLocationId && (
-                <p className="text-sm text-red-600 mt-1">
-                  {t('operator.selectLocationToStart')}
-                </p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        {!selectedPickupLocationId && (
+          <Card className="mb-6 border-red-200 bg-red-50">
+            <CardContent className="pt-6">
+              <p className="text-sm text-red-600 text-center">
+                {t('operator.selectLocationToStart')}
+              </p>
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="mb-6 border-blue-200 bg-blue-50">
           <CardContent className="pt-6">
