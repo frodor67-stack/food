@@ -46,6 +46,7 @@ export const users = pgTable("users", {
   organizationId: integer("organization_id").references(() => organizations.id),
   pickupLocationId: integer("pickup_location_id").references(() => pickupLocations.id), // Для операторов - ссылка на pickup_locations
   allowedMealTypes: text("allowed_meal_types").array(), // Для операторов и поставщиков - разрешенные периоды выдачи (breakfast, lunch, dinner, night)
+  allowedLocationIds: integer("allowed_location_ids").array(), // Для операторов - разрешенные местоположения
   allowedOrganizationIds: integer("allowed_organization_ids").array(), // Для поставщиков - разрешенные организации
   allowedPickupLocationIds: integer("allowed_pickup_location_ids").array(), // Для поставщиков - разрешенные места выдачи
   supplierReportFormat: text("supplier_report_format"), // Для поставщиков - формат отчета (detailed, summary)

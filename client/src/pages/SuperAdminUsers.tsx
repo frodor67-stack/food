@@ -47,6 +47,7 @@ const userFormSchema = z.object({
   organizationId: z.coerce.number().optional().nullable(),
   pickupLocationId: z.coerce.number().optional().nullable(),
   allowedMealTypes: z.array(z.string()).optional(),
+  allowedLocationIds: z.array(z.number()).optional(),
   allowedOrganizationIds: z.array(z.number()).optional(),
   allowedPickupLocationIds: z.array(z.number()).optional(),
   supplierReportFormat: z.enum(["detailed", "summary"]).optional(),
@@ -100,6 +101,7 @@ export default function SuperAdminUsers() {
     organizationId: z.coerce.number().optional().nullable(),
     pickupLocationId: z.coerce.number().optional().nullable(),
     allowedMealTypes: z.array(z.string()).optional(),
+    allowedLocationIds: z.array(z.number()).optional(),
     allowedOrganizationIds: z.array(z.number()).optional(),
     allowedPickupLocationIds: z.array(z.number()).optional(),
     supplierReportFormat: z.enum(["detailed", "summary"]).optional(),
@@ -117,6 +119,7 @@ export default function SuperAdminUsers() {
       organizationId: null,
       pickupLocationId: null,
       allowedMealTypes: [],
+      allowedLocationIds: [],
       allowedOrganizationIds: [],
       allowedPickupLocationIds: [],
     },
@@ -150,6 +153,11 @@ export default function SuperAdminUsers() {
   // Получаем места выдачи для выбора
   const { data: pickupLocations } = useQuery({
     queryKey: ["/api/pickup-locations"],
+  });
+
+  // Получаем местоположения для выбора
+  const { data: locations } = useQuery({
+    queryKey: ["/api/locations"],
   });
 
   const createMutation = useMutation({
@@ -266,6 +274,7 @@ export default function SuperAdminUsers() {
       pickupLocationId: userData.pickupLocationId || null,
       supplierReportFormat: userData.supplierReportFormat || "summary",
       allowedMealTypes: userData.allowedMealTypes || [],
+      allowedLocationIds: userData.allowedLocationIds || [],
       allowedOrganizationIds: userData.allowedOrganizationIds || [],
       allowedPickupLocationIds: userData.allowedPickupLocationIds || [],
     });
@@ -809,6 +818,32 @@ export default function SuperAdminUsers() {
                             />
                             <Label htmlFor={`edit-operator-meal-${mealType.value}`} className="text-sm font-normal cursor-pointer">
                               {mealType.label}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Местоположения</Label>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {Array.isArray(locations) && locations.filter((loc: any) => loc.active).map((loc: any) => (
+                          <div key={loc.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`edit-operator-location-${loc.id}`}
+                              checked={editForm.watch("allowedLocationIds")?.includes(loc.id)}
+                              onCheckedChange={(checked) => {
+                                const current = editForm.watch("allowedLocationIds") || [];
+                                if (checked) {
+                                  editForm.setValue("allowedLocationIds", [...current, loc.id]);
+                                } else {
+                                  editForm.setValue("allowedLocationIds", current.filter(id => id !== loc.id));
+                                }
+                              }}
+                              data-testid={`checkbox-edit-operator-location-${loc.id}`}
+                            />
+                            <Label htmlFor={`edit-operator-location-${loc.id}`} className="text-sm font-normal cursor-pointer">
+                              {loc.name}
                             </Label>
                           </div>
                         ))}
