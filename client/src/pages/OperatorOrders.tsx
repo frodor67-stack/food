@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Package, Calendar } from "lucide-react";
+import { Package, Calendar, FileText } from "lucide-react";
 import { format } from "date-fns";
 import { ru, enUS, tr as trLocale } from "date-fns/locale";
 import type { PickupLocation } from "@shared/schema";
@@ -98,14 +98,25 @@ export default function OperatorOrders() {
         selectedPickupLocationId={selectedPickupLocationId}
         onPickupLocationChange={setSelectedPickupLocationId}
         actions={
-          <Button
-            onClick={() => setLocation("/operator/issue")}
-            className="bg-red-600 hover:bg-red-700 text-white"
-            data-testid="button-issue-orders"
-          >
-            <Package className="w-4 h-4 mr-2" />
-            {t('operator.issueOrder')}
-          </Button>
+          <>
+            <Button
+              onClick={() => setLocation("/operator/reports")}
+              variant="outline"
+              className="mr-2"
+              data-testid="button-reports"
+            >
+              <FileText className="w-4 h-4 mr-2" />
+              Отчеты
+            </Button>
+            <Button
+              onClick={() => setLocation("/operator/issue")}
+              className="bg-red-600 hover:bg-red-700 text-white"
+              data-testid="button-issue-orders"
+            >
+              <Package className="w-4 h-4 mr-2" />
+              {t('operator.issueOrder')}
+            </Button>
+          </>
         }
       />
 

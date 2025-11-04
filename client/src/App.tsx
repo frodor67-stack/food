@@ -27,6 +27,7 @@ import OperatorLogin from "@/pages/OperatorLogin";
 import OperatorOrders from "@/pages/OperatorOrders";
 import OperatorIssue from "@/pages/OperatorIssue";
 import OperatorProfile from "@/pages/OperatorProfile";
+import OperatorReportsPage from "@/pages/OperatorReportsPage";
 import { SuperAdminLogin } from "@/pages/SuperAdminLogin";
 import SuperAdminUsers from "@/pages/SuperAdminUsers";
 import SuperAdminSmtp from "@/pages/SuperAdminSmtp";
@@ -95,6 +96,7 @@ function AppContent() {
           <Route path="/" component={OperatorOrders} />
           <Route path="/operator/orders" component={OperatorOrders} />
           <Route path="/operator/issue" component={OperatorIssue} />
+          <Route path="/operator/reports" component={OperatorReportsPage} />
           <Route path="/operator/profile" component={OperatorProfile} />
         </>
       ) : (

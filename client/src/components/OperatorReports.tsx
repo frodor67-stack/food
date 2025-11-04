@@ -168,6 +168,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   // Автоматическая загрузка сводного отчета при монтировании
   useEffect(() => {
     summaryMutation.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Загружаем детальный отчет при выборе места выдачи
@@ -175,6 +176,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
     if (selectedPickupForDetailed && activeTab === "detailed") {
       detailedMutation.mutate({ pickupLocationId: selectedPickupForDetailed });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedPickupForDetailed, activeTab]);
 
   const handleExportSummary = () => {
