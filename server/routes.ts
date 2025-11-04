@@ -848,6 +848,317 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Сводный отчет для оператора по разрешенным местоположениям
+  app.post("/api/operator/reports/summary", async (req, res) => {
+    try {
+      const operatorId = parseInt(req.headers['x-user-id'] as string);
+      const operator = await storage.getUser(operatorId);
+
+      if (!operator || operator.role !== 'operator') {
+        return res.status(403).json({ message: "Доступ запрещен" });
+      }
+
+      const { date } = req.body;
+      const reportDate = date || new Date().toISOString().split('T')[0];
+
+      // Определяем разрешенные типы заказов
+      const allowedMealTypes = operator.allowedMealTypes && operator.allowedMealTypes.length > 0
+        ? operator.allowedMealTypes
+        : ['breakfast', 'lunch', 'dinner', 'night'];
+
+      // Получаем все заказы
+      const allOrders = await storage.getAllOrders();
+      const allLocations = await storage.getAllLocations();
+      const allPickupLocations = await storage.getAllPickupLocations();
+
+      // Определяем разрешенные места выдачи на основе allowedLocationIds
+      let allowedPickupLocationIds: number[] = [];
+      
+      if (operator.allowedLocationIds && operator.allowedLocationIds.length > 0) {
+        // Находим все pickup locations, принадлежащие разрешенным locations
+        allowedPickupLocationIds = allPickupLocations
+          .filter(pl => pl.locationId && operator.allowedLocationIds!.includes(pl.locationId))
+          .map(pl => pl.id);
+      } else {
+        // Если нет ограничений, используем все активные места выдачи
+        allowedPickupLocationIds = allPickupLocations.filter(pl => pl.active).map(pl => pl.id);
+      }
+
+      // Обогащаем заказы информацией
+      const enrichedOrders = await Promise.all(
+        allOrders.map(async (order) => {
+          const user = await storage.getUser(order.userId);
+          const organization = user?.organizationId 
+            ? await storage.getOrganizationById(user.organizationId)
+            : null;
+          const pickupLocation = await storage.getPickupLocationById(order.pickupLocationId);
+          const location = pickupLocation?.locationId 
+            ? allLocations.find(loc => loc.id === pickupLocation.locationId)
+            : null;
+          
+          return {
+            ...order,
+            user: user ? {
+              id: user.id,
+              fullName: user.fullName,
+              employeeId: user.employeeId,
+            } : null,
+            organization: organization ? {
+              id: organization.id,
+              name: organization.name,
+              code: organization.code,
+            } : null,
+            pickupLocation: pickupLocation ? {
+              id: pickupLocation.id,
+              name: pickupLocation.name,
+              locationId: pickupLocation.locationId,
+            } : null,
+            location: location ? {
+              id: location.id,
+              name: location.name,
+              address: location.address,
+            } : null,
+          };
+        })
+      );
+
+      // Фильтруем заказы
+      let filteredOrders = enrichedOrders.filter(order => {
+        const orderDate = new Date(order.date).toISOString().split('T')[0];
+        
+        // Фильтр по дате
+        if (orderDate !== reportDate) {
+          return false;
+        }
+
+        // Фильтр по разрешенным местам выдачи
+        if (!allowedPickupLocationIds.includes(order.pickupLocationId)) {
+          return false;
+        }
+
+        // Фильтр по разрешенным типам заказов
+        if (!allowedMealTypes.includes(order.mealType)) {
+          return false;
+        }
+
+        return true;
+      });
+
+      // Группируем заказы по местоположениям и точкам выдачи
+      const locationMap = new Map<number | string, {
+        id: number | string;
+        name: string;
+        pickupLocations: Map<string, {
+          name: string;
+          total: number;
+          lunchRussian: number;
+          lunchTurkish: number;
+          dinnerRussian: number;
+          dinnerTurkish: number;
+          breakfastRussian: number;
+          breakfastTurkish: number;
+        }>;
+      }>();
+
+      // Подсчитываем заказы
+      filteredOrders.forEach(order => {
+        const locationKey = order.location ? order.location.id : 'no-location';
+        const locationName = order.location ? order.location.name : 'Без местоположения';
+
+        if (!locationMap.has(locationKey)) {
+          locationMap.set(locationKey, {
+            id: locationKey,
+            name: locationName,
+            pickupLocations: new Map(),
+          });
+        }
+
+        const location = locationMap.get(locationKey)!;
+        const pickupKey = order.pickupLocation ? order.pickupLocation.name : 'Неизвестно';
+
+        if (!location.pickupLocations.has(pickupKey)) {
+          location.pickupLocations.set(pickupKey, {
+            name: pickupKey,
+            total: 0,
+            lunchRussian: 0,
+            lunchTurkish: 0,
+            dinnerRussian: 0,
+            dinnerTurkish: 0,
+            breakfastRussian: 0,
+            breakfastTurkish: 0,
+          });
+        }
+
+        const pickupLoc = location.pickupLocations.get(pickupKey)!;
+        pickupLoc.total++;
+        
+        const isRussian = !order.menuLanguage || order.menuLanguage === 'russian';
+        const isTurkish = order.menuLanguage === 'turkish';
+
+        if (order.mealType === 'lunch') {
+          if (isRussian) pickupLoc.lunchRussian++;
+          if (isTurkish) pickupLoc.lunchTurkish++;
+        } else if (order.mealType === 'dinner') {
+          if (isRussian) pickupLoc.dinnerRussian++;
+          if (isTurkish) pickupLoc.dinnerTurkish++;
+        } else if (order.mealType === 'breakfast') {
+          if (isRussian) pickupLoc.breakfastRussian++;
+          if (isTurkish) pickupLoc.breakfastTurkish++;
+        }
+      });
+
+      // Формируем итоговую структуру
+      const locations = Array.from(locationMap.values()).map(loc => {
+        const pickupLocations = Array.from(loc.pickupLocations.values());
+        
+        const subtotal = pickupLocations.reduce((acc, pl) => ({
+          total: acc.total + pl.total,
+          lunchRussian: acc.lunchRussian + pl.lunchRussian,
+          lunchTurkish: acc.lunchTurkish + pl.lunchTurkish,
+          dinnerRussian: acc.dinnerRussian + pl.dinnerRussian,
+          dinnerTurkish: acc.dinnerTurkish + pl.dinnerTurkish,
+          breakfastRussian: acc.breakfastRussian + pl.breakfastRussian,
+          breakfastTurkish: acc.breakfastTurkish + pl.breakfastTurkish,
+        }), { total: 0, lunchRussian: 0, lunchTurkish: 0, dinnerRussian: 0, dinnerTurkish: 0, breakfastRussian: 0, breakfastTurkish: 0 });
+
+        return {
+          id: loc.id,
+          name: loc.name,
+          pickupLocations,
+          subtotal,
+        };
+      });
+
+      // Подсчитываем общий итог
+      const grandTotal = locations.reduce((acc, loc) => ({
+        total: acc.total + loc.subtotal.total,
+        lunchRussian: acc.lunchRussian + loc.subtotal.lunchRussian,
+        lunchTurkish: acc.lunchTurkish + loc.subtotal.lunchTurkish,
+        dinnerRussian: acc.dinnerRussian + loc.subtotal.dinnerRussian,
+        dinnerTurkish: acc.dinnerTurkish + loc.subtotal.dinnerTurkish,
+        breakfastRussian: acc.breakfastRussian + loc.subtotal.breakfastRussian,
+        breakfastTurkish: acc.breakfastTurkish + loc.subtotal.breakfastTurkish,
+      }), { total: 0, lunchRussian: 0, lunchTurkish: 0, dinnerRussian: 0, dinnerTurkish: 0, breakfastRussian: 0, breakfastTurkish: 0 });
+
+      res.json({
+        meta: {
+          generatedAt: new Date().toISOString(),
+          period: { startDate: reportDate, endDate: reportDate },
+          totalOrders: filteredOrders.length,
+          filters: {
+            mealTypes: allowedMealTypes,
+            pickupLocationIds: allowedPickupLocationIds,
+          },
+        },
+        locations,
+        grandTotal,
+      });
+    } catch (error) {
+      console.error("Operator summary report error:", error);
+      res.status(500).json({ message: "Ошибка формирования сводного отчета" });
+    }
+  });
+
+  // Детальный отчет для оператора по текущему периоду и месту выдачи
+  app.post("/api/operator/reports/detailed", async (req, res) => {
+    try {
+      const operatorId = parseInt(req.headers['x-user-id'] as string);
+      const operator = await storage.getUser(operatorId);
+
+      if (!operator || operator.role !== 'operator') {
+        return res.status(403).json({ message: "Доступ запрещен" });
+      }
+
+      const { date, mealType, pickupLocationId } = req.body;
+      const reportDate = date || new Date().toISOString().split('T')[0];
+
+      if (!pickupLocationId) {
+        return res.status(400).json({ message: "Укажите место выдачи" });
+      }
+
+      // Определяем текущий период, если не указан
+      let currentMealType = mealType;
+      if (!currentMealType) {
+        const now = new Date();
+        const hours = now.getHours();
+        
+        if (hours >= 7 && hours < 11) {
+          currentMealType = 'breakfast';
+        } else if (hours >= 11 && hours < 17) {
+          currentMealType = 'lunch';
+        } else if (hours >= 17 && hours < 22) {
+          currentMealType = 'dinner';
+        } else {
+          currentMealType = 'night';
+        }
+      }
+
+      // Проверяем, разрешен ли этот тип заказов оператору
+      const allowedMealTypes = operator.allowedMealTypes && operator.allowedMealTypes.length > 0
+        ? operator.allowedMealTypes
+        : ['breakfast', 'lunch', 'dinner', 'night'];
+
+      if (!allowedMealTypes.includes(currentMealType)) {
+        return res.status(403).json({ message: "Доступ к этому периоду выдачи запрещен" });
+      }
+
+      // Получаем заказы
+      const allOrders = await storage.getAllOrders();
+
+      // Обогащаем заказы информацией
+      const enrichedOrders = await Promise.all(
+        allOrders.map(async (order) => {
+          const user = await storage.getUser(order.userId);
+          const organization = user?.organizationId 
+            ? await storage.getOrganizationById(user.organizationId)
+            : null;
+          const pickupLocation = await storage.getPickupLocationById(order.pickupLocationId);
+          
+          return {
+            id: order.id,
+            organization: organization?.name || 'Неизвестно',
+            organizationCode: organization?.code || '',
+            location: pickupLocation?.name || 'Неизвестно',
+            employeeId: user?.employeeId || '',
+            employeeName: user?.fullName || '',
+            mealType: order.mealType,
+            date: order.date,
+            status: order.status,
+            totalAmount: '0',
+            createdAt: order.createdAt,
+            deliveryTime: order.deliveryTime,
+            menuLanguage: order.menuLanguage || 'russian',
+          };
+        })
+      );
+
+      // Фильтруем заказы
+      const filteredOrders = enrichedOrders.filter(order => {
+        const orderDate = new Date(order.date).toISOString().split('T')[0];
+        
+        return orderDate === reportDate &&
+               order.mealType === currentMealType &&
+               allOrders.find(o => o.id === order.id)?.pickupLocationId === parseInt(pickupLocationId);
+      });
+
+      res.json({
+        meta: {
+          generatedAt: new Date().toISOString(),
+          period: { startDate: reportDate, endDate: reportDate },
+          totalRecords: filteredOrders.length,
+          filters: {
+            mealType: currentMealType,
+            pickupLocationId: parseInt(pickupLocationId),
+          },
+        },
+        data: filteredOrders,
+      });
+    } catch (error) {
+      console.error("Operator detailed report error:", error);
+      res.status(500).json({ message: "Ошибка формирования детального отчета" });
+    }
+  });
+
   // ==================== SuperAdmin Routes ====================
   
   // Вход в систему для СуперАдмина
