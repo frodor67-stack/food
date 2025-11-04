@@ -273,7 +273,18 @@ export default function OperatorIssue() {
     setOrders([]);
   };
 
-  const activePickupLocations = pickupLocations.filter(loc => loc.active);
+  // Фильтруем места выдачи: только активные и разрешенные оператору
+  const activePickupLocations = pickupLocations.filter(loc => {
+    if (!loc.active) return false;
+    
+    // Если у оператора указаны разрешенные места выдачи, показываем только их
+    if (user.allowedPickupLocationIds && user.allowedPickupLocationIds.length > 0) {
+      return user.allowedPickupLocationIds.includes(loc.id);
+    }
+    
+    // Если не указаны, показываем все активные
+    return true;
+  });
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -347,6 +358,14 @@ export default function OperatorIssue() {
                   <span className="font-medium text-blue-900">{t('operator.allowedIssuePeriods')}:</span>
                   <span className="text-blue-700 font-semibold">
                     {user.allowedMealTypes.map(type => getMealTypeTranslation(type)).join(', ')}
+                  </span>
+                </div>
+              )}
+              {user.allowedPickupLocationIds && user.allowedPickupLocationIds.length > 0 && (
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-sm">
+                  <span className="font-medium text-blue-900">Разрешенные места выдачи:</span>
+                  <span className="text-blue-700 font-semibold">
+                    {activePickupLocations.map(loc => loc.name).join(', ') || 'Все'}
                   </span>
                 </div>
               )}

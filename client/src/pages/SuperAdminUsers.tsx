@@ -778,6 +778,72 @@ export default function SuperAdminUsers() {
                 </Select>
               </div>
 
+              {/* Operator Settings */}
+              {editForm.watch("role") === "operator" && (
+                <>
+                  <div className="space-y-3 p-4 bg-green-50 rounded-lg border border-green-200">
+                    <h4 className="font-semibold text-sm text-green-900">Настройки оператора</h4>
+                    
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Типы заказов</Label>
+                      <div className="space-y-2">
+                        {[
+                          { value: 'breakfast', label: t('order.breakfast') },
+                          { value: 'lunch', label: t('order.lunch') },
+                          { value: 'dinner', label: t('order.dinner') },
+                          { value: 'night', label: t('order.nightShift') },
+                        ].map((mealType) => (
+                          <div key={mealType.value} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`edit-operator-meal-${mealType.value}`}
+                              checked={editForm.watch("allowedMealTypes")?.includes(mealType.value)}
+                              onCheckedChange={(checked) => {
+                                const current = editForm.watch("allowedMealTypes") || [];
+                                if (checked) {
+                                  editForm.setValue("allowedMealTypes", [...current, mealType.value]);
+                                } else {
+                                  editForm.setValue("allowedMealTypes", current.filter(t => t !== mealType.value));
+                                }
+                              }}
+                              data-testid={`checkbox-edit-operator-meal-${mealType.value}`}
+                            />
+                            <Label htmlFor={`edit-operator-meal-${mealType.value}`} className="text-sm font-normal cursor-pointer">
+                              {mealType.label}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Места выдачи</Label>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {Array.isArray(pickupLocations) && pickupLocations.map((loc: any) => (
+                          <div key={loc.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`edit-operator-loc-${loc.id}`}
+                              checked={editForm.watch("allowedPickupLocationIds")?.includes(loc.id)}
+                              onCheckedChange={(checked) => {
+                                const current = editForm.watch("allowedPickupLocationIds") || [];
+                                if (checked) {
+                                  editForm.setValue("allowedPickupLocationIds", [...current, loc.id]);
+                                } else {
+                                  editForm.setValue("allowedPickupLocationIds", current.filter(id => id !== loc.id));
+                                }
+                              }}
+                              data-testid={`checkbox-edit-operator-loc-${loc.id}`}
+                            />
+                            <Label htmlFor={`edit-operator-loc-${loc.id}`} className="text-sm font-normal cursor-pointer">
+                              {loc.name}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+
               {/* Supplier Restrictions */}
               {editForm.watch("role") === "supplier" && (
                 <>

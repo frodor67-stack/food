@@ -518,7 +518,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pickupLocationId: user.pickupLocationId,
           pickupLocation: pickupLocation,
           fullName: user.fullName,
-          allowedMealTypes: user.allowedMealTypes || []
+          allowedMealTypes: user.allowedMealTypes || [],
+          allowedPickupLocationIds: user.allowedPickupLocationIds || []
         } 
       });
     } catch (error) {
@@ -565,7 +566,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           organizationId: updatedUser.organizationId,
           pickupLocationId: updatedUser.pickupLocationId,
           pickupLocation: pickupLocation,
-          fullName: updatedUser.fullName
+          fullName: updatedUser.fullName,
+          allowedMealTypes: updatedUser.allowedMealTypes || [],
+          allowedPickupLocationIds: updatedUser.allowedPickupLocationIds || []
         }
       });
     } catch (error) {
@@ -669,7 +672,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pickupLocationId: updatedUser.pickupLocationId,
           pickupLocation: pickupLocation,
           fullName: updatedUser.fullName,
-          allowedMealTypes: updatedUser.allowedMealTypes
+          allowedMealTypes: updatedUser.allowedMealTypes,
+          allowedPickupLocationIds: updatedUser.allowedPickupLocationIds || []
         }
       });
     } catch (error) {
@@ -693,10 +697,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Требуется указать точку выдачи" });
       }
 
-      // Получаем информацию об операторе для проверки разрешенных периодов
+      // Получаем информацию об операторе для проверки разрешенных периодов и мест выдачи
       const operator = await storage.getUser(parseInt(userId as string));
       if (!operator) {
         return res.status(404).json({ message: "Оператор не найден" });
+      }
+
+      // Проверяем, имеет ли оператор доступ к данному месту выдачи
+      const requestedPickupLocationId = parseInt(pickupLocationId as string);
+      const allowedPickupLocationIds = operator.allowedPickupLocationIds || [];
+      
+      if (allowedPickupLocationIds.length > 0 && !allowedPickupLocationIds.includes(requestedPickupLocationId)) {
+        return res.status(403).json({ 
+          message: "Доступ запрещен. У вас нет прав на работу с этим местом выдачи" 
+        });
       }
 
       const { getTodayDate } = await import('./storage');
@@ -709,7 +723,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Получаем все заказы для данной точки выдачи и текущей даты
       const allOrders = await storage.getOrdersByPickupLocation(
-        parseInt(pickupLocationId as string),
+        requestedPickupLocationId,
         status as string | undefined,
         currentDate,
         undefined // не фильтруем по mealType здесь, будем фильтровать вручную
@@ -745,10 +759,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Требуется ID сотрудника и точка выдачи" });
       }
 
-      // Получаем информацию об операторе для проверки разрешенных периодов
+      // Получаем информацию об операторе для проверки разрешенных периодов и мест выдачи
       const operator = await storage.getUser(parseInt(userId as string));
       if (!operator) {
         return res.status(404).json({ message: "Оператор не найден" });
+      }
+
+      // Проверяем, имеет ли оператор доступ к данному месту выдачи
+      const requestedPickupLocationId = parseInt(pickupLocationId as string);
+      const allowedPickupLocationIds = operator.allowedPickupLocationIds || [];
+      
+      if (allowedPickupLocationIds.length > 0 && !allowedPickupLocationIds.includes(requestedPickupLocationId)) {
+        return res.status(403).json({ 
+          message: "Доступ запрещен. У вас нет прав на работу с этим местом выдачи" 
+        });
       }
 
       // Нормализуем employeeId: удаляем ведущие нули
