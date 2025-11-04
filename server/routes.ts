@@ -1102,6 +1102,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Доступ к этому периоду выдачи запрещен" });
       }
 
+      // Проверяем, разрешено ли выбранное место выдачи
+      const allPickupLocations = await storage.getAllPickupLocations();
+      const requestedPickupLocation = allPickupLocations.find(pl => pl.id === parseInt(pickupLocationId));
+      
+      if (!requestedPickupLocation) {
+        return res.status(404).json({ message: "Место выдачи не найдено" });
+      }
+
+      // Проверяем разрешения по местоположениям
+      if (operator.allowedLocationIds && operator.allowedLocationIds.length > 0) {
+        if (!requestedPickupLocation.locationId || !operator.allowedLocationIds.includes(requestedPickupLocation.locationId)) {
+          return res.status(403).json({ message: "Доступ к этому месту выдачи запрещен" });
+        }
+      }
+
       // Получаем заказы
       const allOrders = await storage.getAllOrders();
 

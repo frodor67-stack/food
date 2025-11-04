@@ -167,7 +167,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
 
   // Автоматическая загрузка сводного отчета при монтировании
   useEffect(() => {
-    summaryMutation.mutate();
+    summaryMutation.mutate(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

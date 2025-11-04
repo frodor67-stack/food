@@ -1,12 +1,13 @@
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import type { PickupLocation } from "@shared/schema";
+import type { PickupLocation, Location } from "@shared/schema";
 import { OperatorHeader } from "@/components/OperatorHeader";
 import { OperatorReports } from "@/components/OperatorReports";
 import { useLanguage } from "@/context/LanguageContext";
 import { Button } from "@/components/ui/button";
 import { Package } from "lucide-react";
+import { useMemo } from "react";
 
 export default function OperatorReportsPage() {
   const { user } = useAuth();
@@ -24,7 +25,25 @@ export default function OperatorReportsPage() {
     queryKey: ["/api/pickup-locations"],
   });
 
-  const activePickupLocations = pickupLocations.filter(loc => loc.active);
+  // Получаем все местоположения (locations)
+  const { data: locations = [] } = useQuery<Location[]>({
+    queryKey: ["/api/locations"],
+  });
+
+  // Фильтруем места выдачи по разрешенным местоположениям оператора
+  const allowedPickupLocations = useMemo(() => {
+    const activeLocations = pickupLocations.filter(loc => loc.active);
+    
+    // Если у оператора есть ограничения по местоположениям
+    if (user.allowedLocationIds && user.allowedLocationIds.length > 0) {
+      return activeLocations.filter(pl => 
+        pl.locationId && user.allowedLocationIds!.includes(pl.locationId)
+      );
+    }
+    
+    // Если нет ограничений, показываем все активные места выдачи
+    return activeLocations;
+  }, [pickupLocations, user.allowedLocationIds]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -60,7 +79,7 @@ export default function OperatorReportsPage() {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <OperatorReports 
-          pickupLocations={activePickupLocations}
+          pickupLocations={allowedPickupLocations}
         />
       </main>
     </div>
