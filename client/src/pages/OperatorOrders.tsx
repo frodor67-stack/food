@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Package, Calendar, FileText } from "lucide-react";
 import { format } from "date-fns";
 import { ru, enUS, tr as trLocale } from "date-fns/locale";
-import type { PickupLocation } from "@shared/schema";
+import type { PickupLocation, Location } from "@shared/schema";
 import { OperatorHeader } from "@/components/OperatorHeader";
 import { useLanguage } from '@/context/LanguageContext';
 
@@ -67,7 +67,25 @@ export default function OperatorOrders() {
     queryKey: ["/api/pickup-locations"],
   });
 
-  const activePickupLocations = pickupLocations.filter(loc => loc.active);
+  // Получаем все местоположения (locations)
+  const { data: locations = [] } = useQuery<Location[]>({
+    queryKey: ["/api/locations"],
+  });
+
+  // Фильтруем места выдачи по разрешенным местоположениям оператора
+  const activePickupLocations = useMemo(() => {
+    const activeLocations = pickupLocations.filter(loc => loc.active);
+    
+    // Если у оператора есть ограничения по местоположениям
+    if (user.allowedLocationIds && user.allowedLocationIds.length > 0) {
+      return activeLocations.filter(pl => 
+        pl.locationId && user.allowedLocationIds!.includes(pl.locationId)
+      );
+    }
+    
+    // Если нет ограничений, показываем все активные места выдачи
+    return activeLocations;
+  }, [pickupLocations, user.allowedLocationIds]);
 
   // Получаем заказы для выбранного места выдачи
   const { data: orders, isLoading } = useQuery({
