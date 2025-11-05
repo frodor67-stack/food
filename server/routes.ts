@@ -519,7 +519,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pickupLocation: pickupLocation,
           fullName: user.fullName,
           allowedMealTypes: user.allowedMealTypes || [],
-          allowedPickupLocationIds: user.allowedPickupLocationIds || []
+          allowedLocationIds: user.allowedLocationIds || []
         } 
       });
     } catch (error) {
@@ -568,7 +568,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pickupLocation: pickupLocation,
           fullName: updatedUser.fullName,
           allowedMealTypes: updatedUser.allowedMealTypes || [],
-          allowedPickupLocationIds: updatedUser.allowedPickupLocationIds || []
+          allowedLocationIds: updatedUser.allowedLocationIds || []
         }
       });
     } catch (error) {
@@ -673,7 +673,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           pickupLocation: pickupLocation,
           fullName: updatedUser.fullName,
           allowedMealTypes: updatedUser.allowedMealTypes,
-          allowedPickupLocationIds: updatedUser.allowedPickupLocationIds || []
+          allowedLocationIds: updatedUser.allowedLocationIds || []
         }
       });
     } catch (error) {
@@ -703,14 +703,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Оператор не найден" });
       }
 
-      // Проверяем, имеет ли оператор доступ к данному месту выдачи
+      // Проверяем, имеет ли оператор доступ к данному месту выдачи через allowedLocationIds
       const requestedPickupLocationId = parseInt(pickupLocationId as string);
-      const allowedPickupLocationIds = operator.allowedPickupLocationIds || [];
+      const allowedLocationIds = operator.allowedLocationIds || [];
       
-      if (allowedPickupLocationIds.length > 0 && !allowedPickupLocationIds.includes(requestedPickupLocationId)) {
-        return res.status(403).json({ 
-          message: "Доступ запрещен. У вас нет прав на работу с этим местом выдачи" 
-        });
+      if (allowedLocationIds.length > 0) {
+        // Получаем место выдачи, чтобы проверить его locationId
+        const pickupLocation = await storage.getPickupLocationById(requestedPickupLocationId);
+        if (!pickupLocation) {
+          return res.status(404).json({ message: "Место выдачи не найдено" });
+        }
+        
+        // Проверяем, разрешено ли оператору работать с родительским местоположением этого места выдачи
+        if (pickupLocation.locationId && !allowedLocationIds.includes(pickupLocation.locationId)) {
+          return res.status(403).json({ 
+            message: "Доступ запрещен. У вас нет прав на работу с этим местом выдачи" 
+          });
+        }
       }
 
       const { getTodayDate } = await import('./storage');
@@ -765,14 +774,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Оператор не найден" });
       }
 
-      // Проверяем, имеет ли оператор доступ к данному месту выдачи
+      // Проверяем, имеет ли оператор доступ к данному месту выдачи через allowedLocationIds
       const requestedPickupLocationId = parseInt(pickupLocationId as string);
-      const allowedPickupLocationIds = operator.allowedPickupLocationIds || [];
+      const allowedLocationIds = operator.allowedLocationIds || [];
       
-      if (allowedPickupLocationIds.length > 0 && !allowedPickupLocationIds.includes(requestedPickupLocationId)) {
-        return res.status(403).json({ 
-          message: "Доступ запрещен. У вас нет прав на работу с этим местом выдачи" 
-        });
+      if (allowedLocationIds.length > 0) {
+        // Получаем место выдачи, чтобы проверить его locationId
+        const pickupLocation = await storage.getPickupLocationById(requestedPickupLocationId);
+        if (!pickupLocation) {
+          return res.status(404).json({ message: "Место выдачи не найдено" });
+        }
+        
+        // Проверяем, разрешено ли оператору работать с родительским местоположением этого места выдачи
+        if (pickupLocation.locationId && !allowedLocationIds.includes(pickupLocation.locationId)) {
+          return res.status(403).json({ 
+            message: "Доступ запрещен. У вас нет прав на работу с этим местом выдачи" 
+          });
+        }
       }
 
       // Нормализуем employeeId: удаляем ведущие нули
