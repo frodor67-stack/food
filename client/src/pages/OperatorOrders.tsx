@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
@@ -20,16 +20,11 @@ const statusColors: Record<string, string> = {
   picked_up: "bg-green-100 text-green-800"
 };
 
-const STORAGE_KEY_PICKUP_LOCATION = 'operator_selected_pickup_location';
-
 export default function OperatorOrders() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [selectedPickupLocationId, setSelectedPickupLocationId] = useState<string>(() => {
-    // Загружаем сохраненное значение из localStorage при инициализации
-    return localStorage.getItem(STORAGE_KEY_PICKUP_LOCATION) || "";
-  });
+  const [selectedPickupLocationId, setSelectedPickupLocationId] = useState<string>("");
   const { t, language } = useLanguage();
   
   // Получаем локаль date-fns на основе выбранного языка
