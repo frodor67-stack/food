@@ -57,20 +57,20 @@ export default function OperatorReportsPage() {
         actions={
           <>
             <Button
-              onClick={() => setLocation("/operator/issue")}
+              onClick={() => setLocation("/operator/orders")}
               variant="outline"
               className="mr-2"
+              data-testid="button-back-to-orders"
+            >
+              Список заказов
+            </Button>
+            <Button
+              onClick={() => setLocation("/operator/issue")}
+              className="bg-red-600 hover:bg-red-700 text-white"
               data-testid="button-issue-orders"
             >
               <Package className="w-4 h-4 mr-2" />
               {t('operator.issueOrder')}
-            </Button>
-            <Button
-              onClick={() => setLocation("/operator")}
-              className="bg-red-600 hover:bg-red-700 text-white"
-              data-testid="button-back-to-orders"
-            >
-              Список заказов
             </Button>
           </>
         }
