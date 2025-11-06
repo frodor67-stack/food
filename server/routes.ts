@@ -1347,8 +1347,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = parseInt(req.params.id);
       const userData = req.body;
       
+      // Логируем данные для отладки
+      console.log('[UPDATE USER] User ID:', userId);
+      console.log('[UPDATE USER] Request data:', JSON.stringify(userData, null, 2));
+      console.log('[UPDATE USER] allowedLocationIds:', userData.allowedLocationIds);
+      
       // Обновляем пользователя
       const updatedUser = await storage.updateUser(userId, userData);
+      
+      console.log('[UPDATE USER] Updated user:', JSON.stringify({
+        id: updatedUser.id,
+        username: updatedUser.username,
+        role: updatedUser.role,
+        allowedLocationIds: updatedUser.allowedLocationIds,
+        allowedMealTypes: updatedUser.allowedMealTypes,
+      }, null, 2));
       
       await logAuditAction(req, {
         userId: parseInt(requestUserId as string),
