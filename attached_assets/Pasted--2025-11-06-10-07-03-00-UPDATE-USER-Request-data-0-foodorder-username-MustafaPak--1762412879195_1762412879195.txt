@@ -1,0 +1,57 @@
+ 2025-11-06 10:07 +03:00: [UPDATE USER] Request data: {
+0|foodorder  |   "username": "MustafaPak",
+0|foodorder  |   "role": "operator",
+0|foodorder  |   "fullName": "Mustafa Pak",
+0|foodorder  |   "employeeId": "",
+0|foodorder  |   "email": "",
+0|foodorder  |   "organizationId": 7,
+0|foodorder  |   "pickupLocationId": null,
+0|foodorder  |   "allowedMealTypes": [
+0|foodorder  |     "lunch"
+0|foodorder  |   ],
+0|foodorder  |   "allowedLocationIds": [
+0|foodorder  |     1
+0|foodorder  |   ],
+0|foodorder  |   "allowedOrganizationIds": [],
+0|foodorder  |   "allowedPickupLocationIds": [
+0|foodorder  |     16,
+0|foodorder  |     37,
+0|foodorder  |     21,
+0|foodorder  |     18,
+0|foodorder  |     38,
+0|foodorder  |     19
+0|foodorder  |   ],
+0|foodorder  |   "supplierReportFormat": "summary"
+0|foodorder  | }
+0|foodorder  | 2025-11-06 10:07 +03:00: [UPDATE USER] allowedLocationIds: [ 1 ]
+0|foodorder  | 2025-11-06 10:07 +03:00: [STORAGE] updateUser: id=4192, data= {
+0|foodorder  |   username: 'MustafaPak',
+0|foodorder  |   role: 'operator',
+0|foodorder  |   fullName: 'Mustafa Pak',
+0|foodorder  |   employeeId: '',
+0|foodorder  |   email: '',
+0|foodorder  |   organizationId: 7,
+0|foodorder  |   pickupLocationId: null,
+0|foodorder  |   allowedMealTypes: [ 'lunch' ],
+0|foodorder  |   allowedLocationIds: [ 1 ],
+0|foodorder  |   allowedOrganizationIds: [],
+0|foodorder  |   allowedPickupLocationIds: [ 16, 37, 21, 18, 38, 19 ],
+0|foodorder  |   supplierReportFormat: 'summary'
+0|foodorder  | }
+0|foodorder  | 2025-11-06 10:07 +03:00: [STORAGE] updateUser result: id=4192, username=MustafaPak, password=159753
+0|foodorder  | 2025-11-06 10:07 +03:00: [UPDATE USER] Updated user: {
+0|foodorder  |   "id": 4192,
+0|foodorder  |   "username": "MustafaPak",
+0|foodorder  |   "role": "operator",
+0|foodorder  |   "allowedMealTypes": [
+0|foodorder  |     "lunch"
+0|foodorder  |   ]
+0|foodorder  | }
+0|foodorder  | 2025-11-06 10:07 +03:00: 10:07:22 AM [express] PUT /api/superadmin/users/4192 200 in 21ms :: {"message":"Пользователь обновлен…
+0|foodorder  | 2025-11-06 10:07 +03:00: [GET USERS] Sample operator: {
+0|foodorder  |   id: 1578,
+0|foodorder  |   username: 'operator1',
+0|foodorder  |   allowedLocationIds: undefined,
+0|foodorder  |   allowedMealTypes: [ 'breakfast', 'lunch', 'dinner', 'night' ]
+0|foodorder  | }
+0|foodorder  | 2025-11-06 10:07 +03:00: 10:07:22 AM [express] GET /api/superadmin/users 304 in 287ms :: [{"id":1578,"username":"operator1","p…

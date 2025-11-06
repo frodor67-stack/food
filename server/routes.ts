@@ -1247,6 +1247,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const allUsers = await storage.getAllUsers();
+
+      // ДИАГНОСТИКА - добавьте эти строки
+      const sampleUser = allUsers.find(u => u.role === 'operator');
+      if (sampleUser) {
+        console.log('[GET USERS] Sample operator:', {
+          id: sampleUser.id,
+          username: sampleUser.username,
+          allowedLocationIds: sampleUser.allowedLocationIds,
+          allowedMealTypes: sampleUser.allowedMealTypes,
+        });
+      }
       
       // Обогащаем данные пользователей информацией об организациях
       const usersWithOrgs = await Promise.all(
