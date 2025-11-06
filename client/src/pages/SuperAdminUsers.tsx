@@ -262,8 +262,17 @@ export default function SuperAdminUsers() {
   };
 
   const openEditDialog = (userData: any) => {
+    console.log('[EDIT DIALOG] Opening with user data:', {
+      id: userData.id,
+      username: userData.username,
+      role: userData.role,
+      allowedLocationIds: userData.allowedLocationIds,
+      allowedMealTypes: userData.allowedMealTypes,
+    });
+    
     setEditingUser(userData);
-    editForm.reset({
+    
+    const formData = {
       username: userData.username || "",
       password: "",
       role: userData.role || "user",
@@ -277,7 +286,14 @@ export default function SuperAdminUsers() {
       allowedLocationIds: userData.allowedLocationIds || [],
       allowedOrganizationIds: userData.allowedOrganizationIds || [],
       allowedPickupLocationIds: userData.allowedPickupLocationIds || [],
+    };
+    
+    console.log('[EDIT DIALOG] Resetting form with:', {
+      allowedLocationIds: formData.allowedLocationIds,
+      allowedMealTypes: formData.allowedMealTypes,
     });
+    
+    editForm.reset(formData);
     setIsEditDialogOpen(true);
   };
 
