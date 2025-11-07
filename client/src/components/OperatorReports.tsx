@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { MapPin, FileText, Download, Calendar } from "lucide-react";
 import { format } from "date-fns";
-import { ru } from "date-fns/locale";
+import { ru, enUS, tr } from "date-fns/locale";
 import type { PickupLocation } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/context/LanguageContext";
@@ -100,11 +100,19 @@ interface OperatorReportsProps {
 export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: OperatorReportsProps) => {
   const { user } = useAuth();
   const { toast } = useToast();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [activeTab, setActiveTab] = useState<"summary" | "detailed">("summary");
   const [summaryData, setSummaryData] = useState<SummaryReportResponse | null>(null);
   const [detailedData, setDetailedData] = useState<DetailedReportResponse | null>(null);
   const [selectedPickupForDetailed, setSelectedPickupForDetailed] = useState<string>(selectedPickupLocationId || "");
+
+  const getDateLocale = () => {
+    switch (language) {
+      case 'turkish': return tr;
+      case 'english': return enUS;
+      default: return ru;
+    }
+  };
 
   function getCurrentMealType(): string {
     const now = new Date();
@@ -186,7 +194,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
     
     // Заголовок
     ws_data.push([t('operator.summaryReportTitle')]);
-    ws_data.push([`${t('operator.period')}: ${format(new Date(summaryData.meta.period.startDate), 'd MMMM yyyy', { locale: ru })}`]);
+    ws_data.push([`${t('operator.period')}: ${format(new Date(summaryData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}`]);
     ws_data.push([]);
 
     // Для каждого местоположения
@@ -253,7 +261,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
 
     const ws_data = [
       [t('operator.detailedReportTitle')],
-      [`${t('operator.date')}: ${format(new Date(detailedData.meta.period.startDate), 'd MMMM yyyy', { locale: ru })}`],
+      [`${t('operator.date')}: ${format(new Date(detailedData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}`],
       [],
       [
         'ID', 
@@ -347,7 +355,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                     <div>
                       <p className="text-xs text-gray-500">{t('operator.date')}</p>
                       <p className="text-sm font-medium text-gray-900">
-                        {format(new Date(summaryData.meta.period.startDate), 'd MMMM yyyy', { locale: ru })}
+                        {format(new Date(summaryData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}
                       </p>
                     </div>
                     <div>
@@ -493,7 +501,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                     <div>
                       <p className="text-xs text-gray-500">{t('operator.date')}</p>
                       <p className="text-sm font-medium text-gray-900">
-                        {format(new Date(detailedData.meta.period.startDate), 'd MMMM yyyy', { locale: ru })}
+                        {format(new Date(detailedData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}
                       </p>
                     </div>
                     <div>
