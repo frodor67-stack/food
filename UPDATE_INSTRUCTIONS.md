@@ -19,6 +19,7 @@
 
 #### Страницы:
 - `client/src/pages/OperatorReportsPage.tsx`
+- `client/src/pages/OperatorOrders.tsx` ⭐ **НОВЫЙ! Переводы кнопок "Отчеты" и "Список заказов"**
 - `client/src/pages/AdminUsers.tsx`
 - `client/src/pages/AdminChangePassword.tsx`
 - `client/src/pages/AdminOrganizations.tsx`
@@ -51,6 +52,7 @@ tar -czf backup_$(date +%Y%m%d_%H%M%S).tar.gz .
 ```bash
 # Frontend - Страницы
 client/src/pages/OperatorReportsPage.tsx
+client/src/pages/OperatorOrders.tsx          # НОВЫЙ! Переводы кнопок
 client/src/pages/AdminUsers.tsx
 client/src/pages/AdminChangePassword.tsx
 client/src/pages/AdminOrganizations.tsx
