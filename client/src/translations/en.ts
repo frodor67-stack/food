@@ -173,6 +173,8 @@ export default {
   "admin.users": "Users",
   "admin.organizations": "Organizations",
   "admin.reports": "Reports",
+  "admin.manageLocations": "Manage Pickup Locations",
+  "admin.manageLocationsDictionary": "Manage Locations Dictionary",
 
   // Admin Dashboard
   "adminDashboard.statistics": "Order Statistics",
@@ -394,6 +396,7 @@ export default {
   "operator.mustSelectLocationSearch":
     "Must select pickup location before searching",
   "operator.allowedIssuePeriods": "Allowed issue periods:",
+  "operator.reports": "Reports",
 
   // Pickup Order
   "pickup.showQrDescription": "Show your QR code to employee to pick up order",
@@ -436,4 +439,11 @@ export default {
   'superAdminPanel': 'SuperAdmin Panel',
   'users': 'Users',
   'organization': 'Organization',
+  
+  // SuperAdmin specific
+  'superadmin.usersManagement': 'User Management',
+  'superadmin.usersManagementDescription': 'Create, edit and manage system users',
+  'superadmin.emailRecipients': 'Email Report Recipients',
+  'superadmin.emailRecipientsDescription': 'Manage list of automatic email report recipients',
+  'superadmin.systemManagement': 'Complete System Management',
 };

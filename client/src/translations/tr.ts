@@ -174,6 +174,8 @@ export default {
   "admin.users": "Kullanıcılar",
   "admin.organizations": "Organizasyonlar",
   "admin.reports": "Raporlar",
+  "admin.manageLocations": "Teslim Noktalarını Yönet",
+  "admin.manageLocationsDictionary": "Konum Sözlüğünü Yönet",
 
   // Admin Dashboard
   "adminDashboard.statistics": "Sipariş İstatistikleri",
@@ -399,6 +401,7 @@ export default {
   "operator.mustSelectLocationSearch":
     "Aramadan önce teslim noktası seçilmelidir",
   "operator.allowedIssuePeriods": "İzin verilen teslim dönemleri:",
+  "operator.reports": "Raporlar",
 
   // Pickup Order
   "pickup.showQrDescription":
@@ -443,4 +446,11 @@ export default {
   'superAdminPanel': 'Süper Yönetici Paneli',
   'users': 'Kullanıcılar',
   'organization': 'Organizasyon',
+  
+  // SuperAdmin specific
+  'superadmin.usersManagement': 'Kullanıcı Yönetimi',
+  'superadmin.usersManagementDescription': 'Sistem kullanıcılarını oluştur, düzenle ve yönet',
+  'superadmin.emailRecipients': 'E-posta Rapor Alıcıları',
+  'superadmin.emailRecipientsDescription': 'Otomatik e-posta rapor alıcıları listesini yönet',
+  'superadmin.systemManagement': 'Tüm Sistem Yönetimi',
 };

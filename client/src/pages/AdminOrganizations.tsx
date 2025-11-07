@@ -15,6 +15,7 @@ import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { Organization, PickupLocation, Location } from "@shared/schema";
+import { useLanguage } from "@/context/LanguageContext";
 
 const createOrganizationSchema = z.object({
   name: z.string().min(1, "Введите наименование организации"),
@@ -50,6 +51,7 @@ export const AdminOrganizations = (): JSX.Element => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location] = useLocation();
+  const { t } = useLanguage();
   const [editingOrg, setEditingOrg] = React.useState<Organization | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [isLocationsDialogOpen, setIsLocationsDialogOpen] = React.useState(false);
@@ -301,10 +303,10 @@ export const AdminOrganizations = (): JSX.Element => {
                      location.includes('/admin/reports') ? 'reports' : 'orders';
 
   const menuItems = [
-    { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
-    { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
-    { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
-    { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
+    { id: 'orders', label: t('admin.orders'), icon: ShoppingCart, href: '/admin/orders' },
+    { id: 'users', label: t('admin.users'), icon: Users, href: '/admin/users' },
+    { id: 'organizations', label: t('admin.organizations'), icon: Building2, href: '/admin/organizations' },
+    { id: 'reports', label: t('admin.reports'), icon: FileText, href: '/admin/reports' },
   ];
 
   const onSubmit = (data: CreateOrganizationForm) => {
@@ -378,7 +380,7 @@ export const AdminOrganizations = (): JSX.Element => {
       {/* Sidebar - Desktop */}
       <div className="hidden md:flex md:w-64 bg-white border-r border-gray-200 flex-col">
         <div className="p-4 lg:p-6">
-          <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
+          <h1 className="text-base lg:text-lg font-semibold text-gray-900">{t('admin.management')}</h1>
         </div>
         
         <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
@@ -407,10 +409,10 @@ export const AdminOrganizations = (): JSX.Element => {
       {/* Mobile Navigation */}
       <div className="md:hidden bg-white border-b border-gray-200">
         <div className="flex items-center justify-between p-4">
-          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+          <h1 className="text-lg font-semibold text-gray-900">{t('admin.management')}</h1>
           <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
             <LogOut className="w-4 h-4 mr-1" />
-            Выйти
+            {t('common.logout')}
           </Button>
         </div>
         <nav className="flex overflow-x-auto pb-2 px-4 space-x-2">
@@ -457,7 +459,7 @@ export const AdminOrganizations = (): JSX.Element => {
               data-testid="button-logout"
             >
               <LogOut className="w-4 h-4" />
-              <span>Выйти</span>
+              <span>{t('common.logout')}</span>
             </Button>
           </div>
 
@@ -686,7 +688,7 @@ export const AdminOrganizations = (): JSX.Element => {
       <Dialog open={isLocationsDialogOpen} onOpenChange={setIsLocationsDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>Управление местами выдачи</DialogTitle>
+            <DialogTitle>{t('admin.manageLocations')}</DialogTitle>
           </DialogHeader>
           
           <ScrollArea className="flex-1 -mx-6 px-6">
@@ -860,7 +862,7 @@ export const AdminOrganizations = (): JSX.Element => {
       <Dialog open={isLocationRefsDialogOpen} onOpenChange={setIsLocationRefsDialogOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle>Управление справочником местоположений</DialogTitle>
+            <DialogTitle>{t('admin.manageLocationsDictionary')}</DialogTitle>
           </DialogHeader>
           
           <ScrollArea className="flex-1 -mx-6 px-6">

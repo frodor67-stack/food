@@ -126,6 +126,8 @@ export default {
   'admin.users': 'Пользователи',
   'admin.organizations': 'Организации',
   'admin.reports': 'Отчеты',
+  'admin.manageLocations': 'Управление местами выдачи',
+  'admin.manageLocationsDictionary': 'Управление справочником местоположений',
   
   // Admin Dashboard
   'adminDashboard.statistics': 'Статистика заказов',
@@ -389,6 +391,7 @@ export default {
   'operator.issueError': 'Ошибка выдачи',
   'operator.mustSelectLocationSearch': 'Необходимо выбрать место выдачи перед поиском',
   'operator.allowedIssuePeriods': 'Разрешенные периоды выдачи:',
+  'operator.reports': 'Отчеты',
   
   // Pickup Order
   'pickup.showQrDescription': 'Покажите ваш QR-код сотруднику для получения заказа',
@@ -430,4 +433,11 @@ export default {
   'superAdminPanel': 'Панель СуперАдмина',
   'users': 'Пользователи',
   'organization': 'Организация',
+  
+  // SuperAdmin specific
+  'superadmin.usersManagement': 'Управление пользователями',
+  'superadmin.usersManagementDescription': 'Создание, редактирование и управление пользователями системы',
+  'superadmin.emailRecipients': 'Получатели Email Отчетов',
+  'superadmin.emailRecipientsDescription': 'Управление списком получателей автоматических email отчетов',
+  'superadmin.systemManagement': 'Управление всей системой',
 };

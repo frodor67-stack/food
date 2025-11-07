@@ -124,7 +124,7 @@ export default function OperatorOrders() {
               data-testid="button-reports"
             >
               <FileText className="w-4 h-4 mr-2" />
-              Отчеты
+              {t('operator.reports')}
             </Button>
             <Button
               onClick={() => setLocation("/operator/issue")}

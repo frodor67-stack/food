@@ -16,6 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/context/LanguageContext";
 
 const createUserSchema = z.object({
   fullName: z.string().min(1, "Введите ФИО"),
@@ -49,6 +50,7 @@ export const AdminUsers = (): JSX.Element => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [location] = useLocation();
+  const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
@@ -293,10 +295,10 @@ export const AdminUsers = (): JSX.Element => {
                      location.includes('/admin/reports') ? 'reports' : 'orders';
 
   const menuItems = [
-    { id: 'orders', label: 'Заказы', icon: ShoppingCart, href: '/admin/orders' },
-    { id: 'users', label: 'Пользователи', icon: Users, href: '/admin/users' },
-    { id: 'organizations', label: 'Организации', icon: Building2, href: '/admin/organizations' },
-    { id: 'reports', label: 'Отчеты', icon: FileText, href: '/admin/reports' },
+    { id: 'orders', label: t('admin.orders'), icon: ShoppingCart, href: '/admin/orders' },
+    { id: 'users', label: t('admin.users'), icon: Users, href: '/admin/users' },
+    { id: 'organizations', label: t('admin.organizations'), icon: Building2, href: '/admin/organizations' },
+    { id: 'reports', label: t('admin.reports'), icon: FileText, href: '/admin/reports' },
   ];
 
   const mockUsers = [
@@ -379,7 +381,7 @@ export const AdminUsers = (): JSX.Element => {
       {/* Sidebar - Desktop */}
       <div className="hidden md:flex md:w-64 bg-white border-r border-gray-200 flex-col">
         <div className="p-4 lg:p-6">
-          <h1 className="text-base lg:text-lg font-semibold text-gray-900">Управление</h1>
+          <h1 className="text-base lg:text-lg font-semibold text-gray-900">{t('admin.management')}</h1>
         </div>
         
         <nav className="flex-1 px-3 lg:px-4 space-y-1 lg:space-y-2">
@@ -408,10 +410,10 @@ export const AdminUsers = (): JSX.Element => {
       {/* Mobile Navigation */}
       <div className="md:hidden bg-white border-b border-gray-200">
         <div className="flex items-center justify-between p-4">
-          <h1 className="text-lg font-semibold text-gray-900">Управление</h1>
+          <h1 className="text-lg font-semibold text-gray-900">{t('admin.management')}</h1>
           <Button variant="ghost" size="sm" onClick={logout} className="text-sm">
             <LogOut className="w-4 h-4 mr-1" />
-            Выйти
+            {t('common.logout')}
           </Button>
         </div>
         <nav className="flex overflow-x-auto pb-2 px-4 space-x-2">

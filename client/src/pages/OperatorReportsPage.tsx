@@ -49,7 +49,7 @@ export default function OperatorReportsPage() {
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
       <OperatorHeader
-        title="Отчеты"
+        title={t('operator.reports')}
         subtitle={user.fullName || undefined}
         pickupLocations={[]}
         selectedPickupLocationId=""
@@ -62,7 +62,7 @@ export default function OperatorReportsPage() {
               className="mr-2"
               data-testid="button-back-to-orders"
             >
-              Список заказов
+              {t('operator.ordersList')}
             </Button>
             <Button
               onClick={() => setLocation("/operator/issue")}
