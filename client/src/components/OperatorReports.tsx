@@ -108,8 +108,9 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
 
   const getDateLocale = () => {
     switch (language) {
-      case 'turkish': return tr;
-      case 'english': return enUS;
+      case 'tr': return tr;
+      case 'en': return enUS;
+      case 'ru':
       default: return ru;
     }
   };
