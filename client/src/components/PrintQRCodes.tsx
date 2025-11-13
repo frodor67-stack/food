@@ -199,27 +199,12 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             padding: 0 !important;
           }
           
-          .hide-on-print,
-          [data-radix-dialog-overlay],
-          [data-radix-dialog-close] {
+          /* Hide everything */
+          body > * {
             display: none !important;
           }
           
-          .show-on-print {
-            display: grid !important;
-          }
-          
-          [data-radix-dialog-content] {
-            position: static !important;
-            max-width: 100% !important;
-            max-height: none !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            border: none !important;
-            box-shadow: none !important;
-            background: white !important;
-          }
-          
+          /* Show only print content */
           #qr-print-content {
             display: grid !important;
             grid-template-columns: repeat(2, 1fr) !important;
@@ -230,16 +215,16 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           }
           
           .qr-print-item {
-            border: 2px solid #000 !important;
-            padding: 10px !important;
-            text-align: center !important;
-            page-break-inside: avoid !important;
+            border: 2px solid #000;
+            padding: 10px;
+            text-align: center;
+            page-break-inside: avoid;
           }
           
           .qr-print-item img {
-            display: block !important;
-            margin: 0 auto 8px !important;
-            max-width: 100% !important;
+            display: block;
+            margin: 0 auto 8px;
+            max-width: 100%;
           }
         }
       `}</style>
@@ -367,34 +352,6 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               )}
             </div>
 
-            {/* Print Area - Inside Dialog */}
-            <div id="qr-print-content" className="show-on-print">
-              {generatedQRCodes.map((qr, idx) => {
-                return (
-                  <div key={idx} className="qr-print-item" style={{ 
-                    width: `${parseInt(qrSize) + 40}px`,
-                    display: 'inline-block'
-                  }}>
-                    <img 
-                      src={qr.qrCode} 
-                      alt={qr.fullName} 
-                      width={parseInt(qrSize)} 
-                      height={parseInt(qrSize)}
-                      style={{ width: `${qrSize}px`, height: `${qrSize}px` }}
-                    />
-                    <div style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '4px', lineHeight: '1.2' }}>
-                      {qr.fullName}
-                    </div>
-                    <div style={{ fontSize: '12px', marginBottom: '3px', lineHeight: '1.2' }}>
-                      {qr.employeeId}
-                    </div>
-                    <div style={{ fontSize: '11px', color: '#666', lineHeight: '1.2' }}>
-                      {qr.organization}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
           </div>
         )}
 
@@ -429,6 +386,28 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
         </DialogFooter>
       </DialogContent>
     </Dialog>
+    
+    {/* Print Area - Outside Dialog */}
+    <div id="qr-print-content" className="show-on-print">
+      {generatedQRCodes.map((qr, idx) => (
+        <div key={idx} className="qr-print-item">
+          <img 
+            src={qr.qrCode} 
+            alt={qr.fullName} 
+            style={{ width: `${qrSize}px`, height: `${qrSize}px` }}
+          />
+          <div style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '4px', lineHeight: '1.2' }}>
+            {qr.fullName}
+          </div>
+          <div style={{ fontSize: '12px', marginBottom: '3px', lineHeight: '1.2' }}>
+            {qr.employeeId}
+          </div>
+          <div style={{ fontSize: '11px', color: '#666', lineHeight: '1.2' }}>
+            {qr.organization}
+          </div>
+        </div>
+      ))}
+    </div>
     </>
   );
 }
