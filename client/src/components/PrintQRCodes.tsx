@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -46,19 +46,20 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   const [generatedQRCodes, setGeneratedQRCodes] = useState<QRCodeData[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const prevOpenRef = useRef(open);
 
   // Сброс состояния при закрытии диалога
-  const handleDialogChange = (isOpen: boolean) => {
-    if (!isOpen) {
-      // Сбрасываем все состояния
+  useEffect(() => {
+    if (prevOpenRef.current && !open) {
+      // Диалог был открыт и теперь закрыт - сбрасываем состояния
       setShowPreview(false);
       setSelectedUserIds([]);
       setGeneratedQRCodes([]);
       setQrSize("300");
       setQrPerPage("4");
     }
-    onOpenChange(isOpen);
-  };
+    prevOpenRef.current = open;
+  }, [open]);
 
   const handleUserToggle = (userId: number) => {
     setSelectedUserIds(prev => 
@@ -263,7 +264,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleDialogChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto print:!border-0 print:!shadow-none">
         <DialogHeader className="hide-on-print">
           <DialogTitle className="flex items-center gap-2">
