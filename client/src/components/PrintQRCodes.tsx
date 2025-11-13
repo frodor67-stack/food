@@ -154,6 +154,19 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   const handlePrint = () => {
+    // Определяем количество колонок в зависимости от qrPerPage
+    const getColumns = () => {
+      switch (qrPerPage) {
+        case "2": return 2;
+        case "4": return 2;
+        case "6": return 3;
+        case "9": return 3;
+        default: return 2;
+      }
+    };
+
+    const columns = getColumns();
+    
     // Создаем HTML для печати
     const printHTML = `
       <!DOCTYPE html>
@@ -173,20 +186,20 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             }
             .qr-grid {
               display: grid;
-              grid-template-columns: repeat(2, 1fr);
-              gap: 10mm;
+              grid-template-columns: repeat(${columns}, 1fr);
+              gap: 8mm;
               width: 100%;
             }
             .qr-item {
               border: 2px solid #000;
-              padding: 10px;
+              padding: 8px;
               text-align: center;
               page-break-inside: avoid;
               break-inside: avoid;
             }
             .qr-item img {
               display: block;
-              margin: 0 auto 8px;
+              margin: 0 auto 6px;
               max-width: 100%;
             }
           </style>
@@ -196,9 +209,9 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             ${generatedQRCodes.map(qr => `
               <div class="qr-item">
                 <img src="${qr.qrCode}" alt="${qr.fullName}" style="width: ${qrSize}px; height: ${qrSize}px;">
-                <div style="font-weight: bold; font-size: 14px; margin-bottom: 4px; line-height: 1.2;">${qr.fullName}</div>
-                <div style="font-size: 12px; margin-bottom: 3px; line-height: 1.2;">${qr.employeeId}</div>
-                <div style="font-size: 11px; color: #666; line-height: 1.2;">${qr.organization}</div>
+                <div style="font-weight: bold; font-size: 13px; margin-bottom: 3px; line-height: 1.2;">${qr.fullName}</div>
+                <div style="font-size: 11px; margin-bottom: 2px; line-height: 1.2;">${qr.employeeId}</div>
+                <div style="font-size: 10px; color: #666; line-height: 1.2;">${qr.organization}</div>
               </div>
             `).join('')}
           </div>
