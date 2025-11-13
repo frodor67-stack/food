@@ -198,6 +198,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           }
           
           [data-radix-dialog-overlay],
+          [data-radix-dialog-close],
+          button[aria-label="Close"],
           [data-radix-toast-viewport],
           [data-radix-toast-provider],
           [data-sonner-toaster],
