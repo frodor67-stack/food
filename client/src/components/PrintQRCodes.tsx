@@ -193,23 +193,31 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             margin: 10mm;
           }
           
-          * {
-            box-shadow: none !important;
-            -webkit-box-shadow: none !important;
-            page-break-before: auto !important;
-            page-break-after: auto !important;
-          }
-          
           body,
           html {
             margin: 0 !important;
             padding: 0 !important;
-            height: auto !important;
-            overflow: visible !important;
           }
           
-          body *:not(#qr-print-content):not(#qr-print-content *) {
+          .hide-on-print,
+          [data-radix-dialog-overlay],
+          [data-radix-dialog-close] {
             display: none !important;
+          }
+          
+          .show-on-print {
+            display: grid !important;
+          }
+          
+          [data-radix-dialog-content] {
+            position: static !important;
+            max-width: 100% !important;
+            max-height: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            background: white !important;
           }
           
           #qr-print-content {
@@ -217,36 +225,21 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             grid-template-columns: repeat(2, 1fr) !important;
             gap: 10mm !important;
             width: 100% !important;
-            max-width: 100% !important;
             margin: 0 !important;
             padding: 0 !important;
-            border: none !important;
-            box-shadow: none !important;
-            background: white !important;
-            position: relative !important;
-            page-break-inside: auto !important;
           }
           
           .qr-print-item {
-            display: block !important;
             border: 2px solid #000 !important;
             padding: 10px !important;
             text-align: center !important;
-            box-sizing: border-box !important;
             page-break-inside: avoid !important;
-            break-inside: avoid !important;
-            margin: 0 !important;
-            background: white !important;
           }
           
           .qr-print-item img {
             display: block !important;
             margin: 0 auto 8px !important;
             max-width: 100% !important;
-          }
-          
-          .qr-print-item div {
-            display: block !important;
           }
         }
       `}</style>
