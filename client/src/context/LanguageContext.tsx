@@ -1,4 +1,7 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
+import ruTranslations from '../translations/ru';
+import enTranslations from '../translations/en';
+import trTranslations from '../translations/tr';
 
 export type Language = 'ru' | 'en' | 'tr';
 
@@ -22,30 +25,17 @@ interface LanguageProviderProps {
   children: ReactNode;
 }
 
+const translationsMap = {
+  ru: ruTranslations,
+  en: enTranslations,
+  tr: trTranslations,
+};
+
 export const LanguageProvider = ({ children }: LanguageProviderProps) => {
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = localStorage.getItem('language');
     return (saved as Language) || 'ru';
   });
-
-  const [translations, setTranslations] = useState<Record<string, string>>({});
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const loadTranslations = async () => {
-      setIsLoading(true);
-      try {
-        const module = await import(`../translations/${language}.ts`);
-        setTranslations(module.default);
-      } catch (error) {
-        console.error(`Failed to load translations for ${language}:`, error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadTranslations();
-  }, [language]);
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
@@ -53,12 +43,8 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
   };
 
   const t = (key: string): string => {
-    return translations[key] || key;
+    return translationsMap[language][key] || key;
   };
-
-  if (isLoading) {
-    return null;
-  }
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>
