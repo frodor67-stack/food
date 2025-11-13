@@ -43,7 +43,8 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
   };
 
   const t = (key: string): string => {
-    return translationsMap[language][key] || key;
+    const translations = translationsMap[language] as Record<string, string>;
+    return translations[key] || key;
   };
 
   return (
