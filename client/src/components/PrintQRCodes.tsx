@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -46,19 +46,20 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   const [generatedQRCodes, setGeneratedQRCodes] = useState<QRCodeData[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const prevOpenRef = useRef(open);
 
   // Сброс состояния при закрытии диалога
   useEffect(() => {
-    if (prevOpenRef.current && !open) {
-      // Диалог был открыт и теперь закрыт - сбрасываем состояния
-      setShowPreview(false);
-      setSelectedUserIds([]);
-      setGeneratedQRCodes([]);
-      setQrSize("300");
-      setQrPerPage("4");
+    if (!open) {
+      // Диалог закрыт - сбрасываем состояния с задержкой
+      const timer = setTimeout(() => {
+        setShowPreview(false);
+        setSelectedUserIds([]);
+        setGeneratedQRCodes([]);
+        setQrSize("300");
+        setQrPerPage("4");
+      }, 200);
+      return () => clearTimeout(timer);
     }
-    prevOpenRef.current = open;
   }, [open]);
 
   const handleUserToggle = (userId: number) => {
