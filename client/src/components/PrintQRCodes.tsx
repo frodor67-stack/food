@@ -307,50 +307,51 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                   top: 0;
                   width: 100%;
                 }
-                .print-grid {
-                  display: flex;
-                  flex-wrap: wrap;
-                  gap: 10px;
-                  justify-content: flex-start;
-                }
-                .qr-card {
-                  page-break-inside: avoid;
-                  break-inside: avoid;
-                  border: 2px solid #333;
-                  border-radius: 8px;
-                  padding: 12px;
-                  text-align: center;
-                  box-sizing: border-box;
-                }
-                .qr-card.cols-2 {
-                  width: calc(50% - 5px);
-                }
-                .qr-card.cols-3 {
-                  width: calc(33.333% - 7px);
-                }
-                .qr-card.cols-1 {
+                .print-table {
                   width: 100%;
+                  border-collapse: collapse;
+                }
+                .print-table td {
+                  border: 2px solid #333;
+                  padding: 8px;
+                  text-align: center;
+                  vertical-align: top;
+                }
+                .qr-img {
+                  display: block;
+                  margin: 0 auto 6px;
                 }
               }
             `}</style>
             <div id="print-qr-container" className="hidden print:block">
-              <div className="print-grid">
-                {generatedQRCodes.map((qr, idx) => {
-                  const colClass = qrPerPage === "2" || qrPerPage === "4" ? "cols-2" : 
-                                   qrPerPage === "6" || qrPerPage === "9" ? "cols-3" : "cols-2";
-                  return (
-                    <div 
-                      key={idx} 
-                      className={`qr-card ${colClass}`}
-                    >
-                      <img src={qr.qrCode} alt={qr.fullName} style={{ width: qrSize + 'px', height: qrSize + 'px', margin: '0 auto 8px' }} />
-                      <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '4px' }}>{qr.fullName}</div>
-                      <div style={{ fontSize: '11px', marginBottom: '2px' }}>{qr.employeeId}</div>
-                      <div style={{ fontSize: '10px', color: '#666' }}>{qr.organization}</div>
-                    </div>
-                  );
-                })}
-              </div>
+              <table className="print-table">
+                <tbody>
+                  {(() => {
+                    const cols = qrPerPage === "2" || qrPerPage === "4" ? 2 : 3;
+                    const rows = [];
+                    for (let i = 0; i < generatedQRCodes.length; i += cols) {
+                      const rowCells = [];
+                      for (let j = 0; j < cols; j++) {
+                        const qr = generatedQRCodes[i + j];
+                        if (qr) {
+                          rowCells.push(
+                            <td key={j}>
+                              <img src={qr.qrCode} alt={qr.fullName} className="qr-img" style={{ width: qrSize + 'px', height: qrSize + 'px' }} />
+                              <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '3px' }}>{qr.fullName}</div>
+                              <div style={{ fontSize: '10px', marginBottom: '2px' }}>{qr.employeeId}</div>
+                              <div style={{ fontSize: '9px', color: '#666' }}>{qr.organization}</div>
+                            </td>
+                          );
+                        } else {
+                          rowCells.push(<td key={j}></td>);
+                        }
+                      }
+                      rows.push(<tr key={i}>{rowCells}</tr>);
+                    }
+                    return rows;
+                  })()}
+                </tbody>
+              </table>
             </div>
           </div>
         )}
