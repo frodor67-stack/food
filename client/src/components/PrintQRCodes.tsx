@@ -167,21 +167,36 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
     <>
       {/* Print Layout - Outside Dialog */}
       {generatedQRCodes.length > 0 && (
-        <div id="print-only-container" style={{ display: 'none' }}>
+        <>
           <style>{`
             @page {
               size: A4 portrait;
               margin: 10mm;
             }
+            
+            #qr-print-area {
+              display: none;
+            }
+            
             @media print {
-              body > *:not(#print-only-container) {
+              body * {
                 display: none !important;
               }
-              #print-only-container {
+              
+              #qr-print-area,
+              #qr-print-area * {
                 display: block !important;
               }
-              .print-qr-item {
-                display: inline-block;
+              
+              #qr-print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+              }
+              
+              .qr-print-item {
+                display: inline-block !important;
                 vertical-align: top;
                 border: 2px solid #000;
                 margin: 4px;
@@ -189,38 +204,47 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                 text-align: center;
                 box-sizing: border-box;
               }
-              .print-qr-item.cols-2 {
+              
+              .qr-print-item.size-2 {
                 width: calc(50% - 10px);
               }
-              .print-qr-item.cols-3 {
+              
+              .qr-print-item.size-3 {
                 width: calc(33.333% - 10px);
+              }
+              
+              .qr-print-item img {
+                display: block !important;
               }
             }
           `}</style>
-          {generatedQRCodes.map((qr, idx) => {
-            const colClass = (qrPerPage === "2" || qrPerPage === "4") ? "cols-2" : "cols-3";
-            return (
-              <div key={idx} className={`print-qr-item ${colClass}`}>
-                <img 
-                  src={qr.qrCode} 
-                  alt={qr.fullName} 
-                  width={qrSize} 
-                  height={qrSize}
-                  style={{ display: 'block', margin: '0 auto 5px' }}
-                />
-                <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '3px' }}>
-                  {qr.fullName}
+          
+          <div id="qr-print-area">
+            {generatedQRCodes.map((qr, idx) => {
+              const sizeClass = (qrPerPage === "2" || qrPerPage === "4") ? "size-2" : "size-3";
+              return (
+                <div key={idx} className={`qr-print-item ${sizeClass}`}>
+                  <img 
+                    src={qr.qrCode} 
+                    alt={qr.fullName} 
+                    width={qrSize} 
+                    height={qrSize}
+                    style={{ margin: '0 auto 5px' }}
+                  />
+                  <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '3px' }}>
+                    {qr.fullName}
+                  </div>
+                  <div style={{ fontSize: '10px', marginBottom: '2px' }}>
+                    {qr.employeeId}
+                  </div>
+                  <div style={{ fontSize: '9px', color: '#666' }}>
+                    {qr.organization}
+                  </div>
                 </div>
-                <div style={{ fontSize: '10px', marginBottom: '2px' }}>
-                  {qr.employeeId}
-                </div>
-                <div style={{ fontSize: '9px', color: '#666' }}>
-                  {qr.organization}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        </>
       )}
 
       <Dialog open={open} onOpenChange={onOpenChange}>
