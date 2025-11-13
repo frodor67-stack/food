@@ -4,9 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Printer, QrCode } from "lucide-react";
+import { Printer, QrCode, Search } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 interface User {
@@ -46,6 +47,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   const [generatedQRCodes, setGeneratedQRCodes] = useState<QRCodeData[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const [selectedOrgId, setSelectedOrgId] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState<string>("");
 
   // Сброс состояния при закрытии диалога
   const handleDialogChange = (isOpen: boolean) => {
@@ -56,6 +59,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       setGeneratedQRCodes([]);
       setQrSize("300");
       setQrPerPage("4");
+      setSelectedOrgId("all");
+      setSearchQuery("");
     }
     onOpenChange(isOpen);
   };
@@ -69,16 +74,35 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   const handleSelectAll = () => {
-    if (selectedUserIds.length === eligibleUsers.length) {
+    if (selectedUserIds.length === filteredUsers.length) {
       setSelectedUserIds([]);
     } else {
-      setSelectedUserIds(eligibleUsers.map(u => u.id));
+      setSelectedUserIds(filteredUsers.map(u => u.id));
     }
   };
 
+  // Базовые пользователи с полными данными
   const eligibleUsers = users.filter(u => 
     u.fullName && u.employeeId && u.organizationId
   );
+
+  // Фильтрованные пользователи (с учетом организации и поиска)
+  const filteredUsers = eligibleUsers.filter(user => {
+    // Фильтр по организации
+    if (selectedOrgId !== "all" && user.organizationId !== parseInt(selectedOrgId)) {
+      return false;
+    }
+
+    // Фильтр по поисковому запросу
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      const matchesName = user.fullName.toLowerCase().includes(query);
+      const matchesEmployeeId = user.employeeId.toLowerCase().includes(query);
+      return matchesName || matchesEmployeeId;
+    }
+
+    return true;
+  });
 
   const handleGenerate = async () => {
     if (selectedUserIds.length === 0) {
@@ -304,42 +328,87 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               </div>
             </div>
 
+            {/* Filters */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>{t('qr.organization')}</Label>
+                <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
+                  <SelectTrigger data-testid="select-filter-organization">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{t('common.all')}</SelectItem>
+                    {organizations.map(org => (
+                      <SelectItem key={org.id} value={org.id.toString()}>
+                        {org.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('common.search')}</Label>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t('common.searchPlaceholder')}
+                    className="pl-10"
+                    data-testid="input-search-users"
+                  />
+                </div>
+              </div>
+            </div>
+
             {/* User Selection */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label>{t('qr.selectUsers')}</Label>
+                <Label>
+                  {t('qr.selectUsers')} 
+                  <span className="text-sm text-gray-500 ml-2">
+                    ({filteredUsers.length} {filteredUsers.length === 1 ? 'сотрудник' : 'сотрудников'})
+                  </span>
+                </Label>
                 <Button 
                   variant="outline" 
                   size="sm" 
                   onClick={handleSelectAll}
                   data-testid="button-select-all-users"
                 >
-                  {selectedUserIds.length === eligibleUsers.length ? t('common.reset') : t('common.all')}
+                  {selectedUserIds.length === filteredUsers.length ? t('common.reset') : t('common.all')}
                 </Button>
               </div>
               
               <div className="border rounded-lg p-4 max-h-96 overflow-y-auto space-y-2">
-                {eligibleUsers.map(user => {
-                  const org = organizations.find(o => o.id === user.organizationId);
-                  return (
-                    <div 
-                      key={user.id}
-                      className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
-                    >
-                      <Checkbox
-                        checked={selectedUserIds.includes(user.id)}
-                        onCheckedChange={() => handleUserToggle(user.id)}
-                        data-testid={`checkbox-user-${user.id}`}
-                      />
-                      <div className="flex-1">
-                        <div className="font-medium">{user.fullName}</div>
-                        <div className="text-sm text-gray-500">
-                          {user.employeeId} • {org?.name || t('common.notSpecified')}
+                {filteredUsers.length === 0 ? (
+                  <div className="text-center text-gray-500 py-8">
+                    {t('common.ordersNotFound')}
+                  </div>
+                ) : (
+                  filteredUsers.map(user => {
+                    const org = organizations.find(o => o.id === user.organizationId);
+                    return (
+                      <div 
+                        key={user.id}
+                        className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
+                      >
+                        <Checkbox
+                          checked={selectedUserIds.includes(user.id)}
+                          onCheckedChange={() => handleUserToggle(user.id)}
+                          data-testid={`checkbox-user-${user.id}`}
+                        />
+                        <div className="flex-1">
+                          <div className="font-medium">{user.fullName}</div>
+                          <div className="text-sm text-gray-500">
+                            {user.employeeId} • {org?.name || t('common.notSpecified')}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
 
               <div 
