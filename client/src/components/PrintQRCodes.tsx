@@ -141,19 +141,69 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   const handlePrint = () => {
-    // Закрываем все toast уведомления перед печатью
-    const toasts = document.querySelectorAll('[data-sonner-toast]');
-    toasts.forEach(toast => {
-      const dismissButton = toast.querySelector('[data-close-button]');
-      if (dismissButton) {
-        (dismissButton as HTMLElement).click();
-      }
-    });
+    // Создаем HTML для печати
+    const printHTML = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <title>QR Codes Print</title>
+          <style>
+            @page {
+              size: A4 portrait;
+              margin: 10mm;
+            }
+            body {
+              margin: 0;
+              padding: 0;
+              font-family: Arial, sans-serif;
+            }
+            .qr-grid {
+              display: grid;
+              grid-template-columns: repeat(2, 1fr);
+              gap: 10mm;
+              width: 100%;
+            }
+            .qr-item {
+              border: 2px solid #000;
+              padding: 10px;
+              text-align: center;
+              page-break-inside: avoid;
+              break-inside: avoid;
+            }
+            .qr-item img {
+              display: block;
+              margin: 0 auto 8px;
+              max-width: 100%;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="qr-grid">
+            ${generatedQRCodes.map(qr => `
+              <div class="qr-item">
+                <img src="${qr.qrCode}" alt="${qr.fullName}" style="width: ${qrSize}px; height: ${qrSize}px;">
+                <div style="font-weight: bold; font-size: 14px; margin-bottom: 4px; line-height: 1.2;">${qr.fullName}</div>
+                <div style="font-size: 12px; margin-bottom: 3px; line-height: 1.2;">${qr.employeeId}</div>
+                <div style="font-size: 11px; color: #666; line-height: 1.2;">${qr.organization}</div>
+              </div>
+            `).join('')}
+          </div>
+        </body>
+      </html>
+    `;
     
-    // Небольшая задержка для применения изменений
-    setTimeout(() => {
-      window.print();
-    }, 100);
+    // Открываем новое окно и печатаем
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(printHTML);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 250);
+    }
   };
 
   const getGridColumns = () => {
@@ -176,71 +226,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   return (
-    <>
-      <style>{`
-        @page {
-          size: A4 portrait;
-          margin: 10mm;
-        }
-        
-        .show-on-print {
-          display: none;
-        }
-        
-        @media print {
-          @page {
-            size: A4 portrait;
-            margin: 10mm;
-          }
-          
-          body,
-          html {
-            margin: 0 !important;
-            padding: 0 !important;
-          }
-          
-          /* Hide Dialog and other UI */
-          [data-radix-dialog-overlay],
-          [data-radix-dialog-content],
-          .hide-on-print {
-            display: none !important;
-          }
-          
-          /* Show and position print content */
-          #qr-print-content {
-            display: grid !important;
-            grid-template-columns: repeat(2, 1fr) !important;
-            gap: 10mm !important;
-            width: 100% !important;
-            max-width: 100% !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
-          }
-          
-          .qr-print-item {
-            border: 2px solid #000;
-            padding: 10px;
-            text-align: center;
-            page-break-inside: avoid;
-            break-inside: avoid;
-          }
-          
-          .qr-print-item img {
-            display: block;
-            margin: 0 auto 8px;
-            max-width: 100%;
-          }
-          
-          .qr-print-item div {
-            display: block;
-          }
-        }
-      `}</style>
-
-      <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto print:!border-0 print:!shadow-none">
         <DialogHeader className="hide-on-print">
           <DialogTitle className="flex items-center gap-2">
@@ -397,30 +383,5 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    
-    {/* Print Area - Outside Dialog, only when open and has codes */}
-    {open && generatedQRCodes.length > 0 && (
-      <div id="qr-print-content" className="show-on-print">
-        {generatedQRCodes.map((qr, idx) => (
-          <div key={idx} className="qr-print-item">
-            <img 
-              src={qr.qrCode} 
-              alt={qr.fullName} 
-              style={{ width: `${qrSize}px`, height: `${qrSize}px` }}
-            />
-            <div style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '4px', lineHeight: '1.2' }}>
-              {qr.fullName}
-            </div>
-            <div style={{ fontSize: '12px', marginBottom: '3px', lineHeight: '1.2' }}>
-              {qr.employeeId}
-            </div>
-            <div style={{ fontSize: '11px', color: '#666', lineHeight: '1.2' }}>
-              {qr.organization}
-            </div>
-          </div>
-        ))}
-      </div>
-    )}
-    </>
   );
 }
