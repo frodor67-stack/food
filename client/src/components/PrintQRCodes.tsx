@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -48,19 +48,17 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   const [showPreview, setShowPreview] = useState(false);
 
   // Сброс состояния при закрытии диалога
-  useEffect(() => {
-    if (!open) {
-      // Диалог закрыт - сбрасываем состояния с задержкой
-      const timer = setTimeout(() => {
-        setShowPreview(false);
-        setSelectedUserIds([]);
-        setGeneratedQRCodes([]);
-        setQrSize("300");
-        setQrPerPage("4");
-      }, 200);
-      return () => clearTimeout(timer);
+  const handleDialogChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      // Сбрасываем все состояния
+      setShowPreview(false);
+      setSelectedUserIds([]);
+      setGeneratedQRCodes([]);
+      setQrSize("300");
+      setQrPerPage("4");
     }
-  }, [open]);
+    onOpenChange(isOpen);
+  };
 
   const handleUserToggle = (userId: number) => {
     setSelectedUserIds(prev => 
@@ -156,25 +154,6 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   const handlePrint = () => {
-    // Определяем количество колонок на основе выбранного макета
-    let gridColumns = 2; // по умолчанию
-    switch (qrPerPage) {
-      case "2":
-        gridColumns = 2; // 1 ряд x 2 столбца
-        break;
-      case "4":
-        gridColumns = 2; // 2 ряда x 2 столбца
-        break;
-      case "6":
-        gridColumns = 3; // 2 ряда x 3 столбца
-        break;
-      case "9":
-        gridColumns = 3; // 3 ряда x 3 столбца
-        break;
-      default:
-        gridColumns = 2;
-    }
-
     // Создаем HTML для печати
     const printHTML = `
       <!DOCTYPE html>
@@ -194,7 +173,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             }
             .qr-grid {
               display: grid;
-              grid-template-columns: repeat(${gridColumns}, 1fr);
+              grid-template-columns: repeat(2, 1fr);
               gap: 10mm;
               width: 100%;
             }
@@ -265,7 +244,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleDialogChange}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto print:!border-0 print:!shadow-none">
         <DialogHeader className="hide-on-print">
           <DialogTitle className="flex items-center gap-2">
