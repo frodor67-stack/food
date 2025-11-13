@@ -183,6 +183,10 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           margin: 10mm;
         }
         
+        .show-on-print {
+          display: none;
+        }
+        
         @media print {
           @page {
             size: A4 portrait;
@@ -371,7 +375,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             </div>
 
             {/* Print Area - Inside Dialog */}
-            <div id="qr-print-content" className="show-on-print" style={{ display: 'none', border: 'none', boxShadow: 'none' }}>
+            <div id="qr-print-content" className="show-on-print">
               {generatedQRCodes.map((qr, idx) => {
                 return (
                   <div key={idx} className="qr-print-item" style={{ 
