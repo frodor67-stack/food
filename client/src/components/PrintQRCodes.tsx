@@ -199,9 +199,14 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       printWindow.document.write(printHTML);
       printWindow.document.close();
       printWindow.focus();
+      
+      // Автоматически закрываем окно после завершения печати
+      printWindow.onafterprint = () => {
+        printWindow.close();
+      };
+      
       setTimeout(() => {
         printWindow.print();
-        printWindow.close();
       }, 250);
     }
   };
