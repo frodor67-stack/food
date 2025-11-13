@@ -291,8 +291,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             <style>{`
               @media print {
                 @page {
-                  size: A4;
-                  margin: 15mm;
+                  size: A4 portrait;
+                  margin: 10mm;
                 }
                 body * {
                   visibility: hidden;
@@ -307,29 +307,49 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                   top: 0;
                   width: 100%;
                 }
+                .print-grid {
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 10px;
+                  justify-content: flex-start;
+                }
                 .qr-card {
                   page-break-inside: avoid;
                   break-inside: avoid;
-                  display: flex;
-                  flex-direction: column;
-                  align-items: center;
-                  justify-content: center;
+                  border: 2px solid #333;
+                  border-radius: 8px;
+                  padding: 12px;
+                  text-align: center;
+                  box-sizing: border-box;
+                }
+                .qr-card.cols-2 {
+                  width: calc(50% - 5px);
+                }
+                .qr-card.cols-3 {
+                  width: calc(33.333% - 7px);
+                }
+                .qr-card.cols-1 {
+                  width: 100%;
                 }
               }
             `}</style>
             <div id="print-qr-container" className="hidden print:block">
-              <div className={`grid ${getGridColumns()} gap-3`}>
-                {generatedQRCodes.map((qr, idx) => (
-                  <div 
-                    key={idx} 
-                    className="qr-card border-2 border-gray-300 rounded-lg p-3 text-center"
-                  >
-                    <img src={qr.qrCode} alt={qr.fullName} className="mx-auto mb-2" style={{ width: qrSize + 'px', height: qrSize + 'px' }} />
-                    <div className="font-bold text-sm mb-1" style={{ fontSize: '14px' }}>{qr.fullName}</div>
-                    <div className="text-xs text-gray-700 mb-1" style={{ fontSize: '11px' }}>{qr.employeeId}</div>
-                    <div className="text-xs text-gray-600" style={{ fontSize: '10px' }}>{qr.organization}</div>
-                  </div>
-                ))}
+              <div className="print-grid">
+                {generatedQRCodes.map((qr, idx) => {
+                  const colClass = qrPerPage === "2" || qrPerPage === "4" ? "cols-2" : 
+                                   qrPerPage === "6" || qrPerPage === "9" ? "cols-3" : "cols-2";
+                  return (
+                    <div 
+                      key={idx} 
+                      className={`qr-card ${colClass}`}
+                    >
+                      <img src={qr.qrCode} alt={qr.fullName} style={{ width: qrSize + 'px', height: qrSize + 'px', margin: '0 auto 8px' }} />
+                      <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '4px' }}>{qr.fullName}</div>
+                      <div style={{ fontSize: '11px', marginBottom: '2px' }}>{qr.employeeId}</div>
+                      <div style={{ fontSize: '10px', color: '#666' }}>{qr.organization}</div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
