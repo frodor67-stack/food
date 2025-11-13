@@ -228,8 +228,12 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             background: white !important;
           }
           
-          [data-radix-dialog-content] > button {
+          [data-radix-dialog-content] > * {
             display: none !important;
+          }
+          
+          [data-radix-dialog-content] > div:has(#qr-print-content) {
+            display: block !important;
           }
           
           #qr-print-content {
