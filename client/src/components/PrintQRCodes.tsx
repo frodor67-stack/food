@@ -141,7 +141,19 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   const handlePrint = () => {
-    window.print();
+    // Закрываем все toast уведомления перед печатью
+    const toasts = document.querySelectorAll('[data-sonner-toast]');
+    toasts.forEach(toast => {
+      const dismissButton = toast.querySelector('[data-close-button]');
+      if (dismissButton) {
+        (dismissButton as HTMLElement).click();
+      }
+    });
+    
+    // Небольшая задержка для применения изменений
+    setTimeout(() => {
+      window.print();
+    }, 100);
   };
 
   const getGridColumns = () => {
@@ -182,8 +194,12 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           
           [data-radix-dialog-overlay],
           [data-sonner-toaster],
-          [data-sonner-toast] {
+          [data-sonner-toast],
+          [data-sonner-toast-close],
+          .Toaster,
+          .toast {
             display: none !important;
+            visibility: hidden !important;
           }
           
           [data-radix-dialog-content] {
@@ -223,6 +239,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           .qr-print-item img {
             display: block !important;
             margin: 0 auto 8px !important;
+            max-width: none !important;
+            height: auto !important;
           }
           
           .qr-print-item div {
