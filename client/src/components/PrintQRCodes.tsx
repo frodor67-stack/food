@@ -189,6 +189,21 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             -webkit-box-shadow: none !important;
           }
           
+          body * {
+            visibility: hidden !important;
+          }
+          
+          #qr-print-content,
+          #qr-print-content * {
+            visibility: visible !important;
+          }
+          
+          #qr-print-content {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+          }
+          
           .hide-on-print {
             display: none !important;
           }
