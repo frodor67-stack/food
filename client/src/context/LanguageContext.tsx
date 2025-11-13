@@ -29,14 +29,18 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
   });
 
   const [translations, setTranslations] = useState<Record<string, string>>({});
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const loadTranslations = async () => {
+      setIsLoading(true);
       try {
         const module = await import(`../translations/${language}.ts`);
         setTranslations(module.default);
       } catch (error) {
         console.error(`Failed to load translations for ${language}:`, error);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -51,6 +55,10 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
   const t = (key: string): string => {
     return translations[key] || key;
   };
+
+  if (isLoading) {
+    return null;
+  }
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>
