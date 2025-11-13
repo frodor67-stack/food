@@ -156,9 +156,10 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
 
   const getCardSize = () => {
     const size = parseInt(qrSize);
+    // Уменьшаем размеры для более компактного отображения
     return {
-      width: `${size + 80}px`,
-      minHeight: `${size + 120}px`
+      width: `${size + 60}px`,
+      minHeight: `${size + 100}px`
     };
   };
 
@@ -306,20 +307,27 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                   top: 0;
                   width: 100%;
                 }
+                .qr-card {
+                  page-break-inside: avoid;
+                  break-inside: avoid;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  justify-content: center;
+                }
               }
             `}</style>
             <div id="print-qr-container" className="hidden print:block">
-              <div className={`grid ${getGridColumns()} gap-4`}>
+              <div className={`grid ${getGridColumns()} gap-3`}>
                 {generatedQRCodes.map((qr, idx) => (
                   <div 
                     key={idx} 
-                    className="border-2 border-gray-300 rounded-lg p-4 text-center break-inside-avoid" 
-                    style={getCardSize()}
+                    className="qr-card border-2 border-gray-300 rounded-lg p-3 text-center"
                   >
-                    <img src={qr.qrCode} alt={qr.fullName} className="mx-auto mb-3" style={{ width: qrSize + 'px' }} />
-                    <div className="font-bold text-base mb-1">{qr.fullName}</div>
-                    <div className="text-sm text-gray-700 mb-1">{qr.employeeId}</div>
-                    <div className="text-sm text-gray-600">{qr.organization}</div>
+                    <img src={qr.qrCode} alt={qr.fullName} className="mx-auto mb-2" style={{ width: qrSize + 'px', height: qrSize + 'px' }} />
+                    <div className="font-bold text-sm mb-1" style={{ fontSize: '14px' }}>{qr.fullName}</div>
+                    <div className="text-xs text-gray-700 mb-1" style={{ fontSize: '11px' }}>{qr.employeeId}</div>
+                    <div className="text-xs text-gray-600" style={{ fontSize: '10px' }}>{qr.organization}</div>
                   </div>
                 ))}
               </div>
