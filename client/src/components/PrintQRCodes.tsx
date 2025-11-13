@@ -180,40 +180,49 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             display: block !important;
           }
           
-          [data-radix-dialog-overlay] {
+          [data-radix-dialog-overlay],
+          [data-sonner-toaster],
+          [data-sonner-toast] {
             display: none !important;
           }
           
           [data-radix-dialog-content] {
             position: static !important;
             max-width: 100% !important;
+            max-height: none !important;
             transform: none !important;
             padding: 0 !important;
+            margin: 0 !important;
             border: none !important;
             box-shadow: none !important;
+            overflow: visible !important;
+          }
+          
+          #qr-print-content {
+            width: 100%;
           }
           
           .qr-print-item {
             display: inline-block !important;
             vertical-align: top;
             border: 2px solid #000;
-            margin: 4px;
-            padding: 8px;
+            margin: 5px;
+            padding: 10px;
             text-align: center;
             box-sizing: border-box;
           }
           
           .qr-print-item.size-2 {
-            width: calc(50% - 10px);
+            width: calc(50% - 12px);
           }
           
           .qr-print-item.size-3 {
-            width: calc(33.333% - 10px);
+            width: calc(33.333% - 12px);
           }
           
           .qr-print-item img {
             display: block !important;
-            margin: 0 auto 5px;
+            margin: 0 auto 8px !important;
           }
           
           .qr-print-item div {
@@ -354,17 +363,16 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                     <img 
                       src={qr.qrCode} 
                       alt={qr.fullName} 
-                      width={qrSize} 
-                      height={qrSize}
-                      style={{ margin: '0 auto 5px' }}
+                      width={parseInt(qrSize)} 
+                      height={parseInt(qrSize)}
                     />
-                    <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '3px' }}>
+                    <div style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '4px', lineHeight: '1.2' }}>
                       {qr.fullName}
                     </div>
-                    <div style={{ fontSize: '10px', marginBottom: '2px' }}>
+                    <div style={{ fontSize: '12px', marginBottom: '3px', lineHeight: '1.2' }}>
                       {qr.employeeId}
                     </div>
-                    <div style={{ fontSize: '9px', color: '#666' }}>
+                    <div style={{ fontSize: '11px', color: '#666', lineHeight: '1.2' }}>
                       {qr.organization}
                     </div>
                   </div>
