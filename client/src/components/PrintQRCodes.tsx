@@ -77,6 +77,16 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       return;
     }
 
+    // Проверка на максимум 100 пользователей
+    if (selectedUserIds.length > 100) {
+      toast({
+        title: t('qr.generationError'),
+        description: `Максимум 100 пользователей за раз. Выбрано: ${selectedUserIds.length}`,
+        variant: "destructive"
+      });
+      return;
+    }
+
     // Валидация qrSize
     const parsedSize = parseInt(qrSize);
     if (isNaN(parsedSize) || parsedSize < 100 || parsedSize > 600) {
@@ -238,8 +248,14 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                 })}
               </div>
 
-              <div className="text-sm text-gray-500">
-                {t('qr.selectedUsers')}: {selectedUserIds.length}
+              <div 
+                className={`text-sm ${selectedUserIds.length > 100 ? 'text-red-600 font-semibold' : 'text-gray-500'}`}
+                data-testid="text-selected-users-count"
+              >
+                {t('qr.selectedUsers')}: {selectedUserIds.length} / 100
+                {selectedUserIds.length > 100 && (
+                  <span className="ml-2">⚠️ Превышен лимит!</span>
+                )}
               </div>
             </div>
           </div>
