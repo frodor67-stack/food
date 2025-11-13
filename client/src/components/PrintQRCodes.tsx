@@ -292,11 +292,12 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               @media print {
                 @page {
                   size: A4 portrait;
-                  margin: 12mm;
+                  margin: 8mm;
                 }
-                * {
-                  print-color-adjust: exact;
-                  -webkit-print-color-adjust: exact;
+                html, body {
+                  margin: 0;
+                  padding: 0;
+                  height: auto;
                 }
                 body * {
                   visibility: hidden;
@@ -314,17 +315,17 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                 .qr-item {
                   display: inline-block;
                   vertical-align: top;
-                  border: 2px solid #000;
-                  margin: 5px;
-                  padding: 10px;
+                  border: 1.5px solid #000;
+                  margin: 3px;
+                  padding: 6px;
                   text-align: center;
-                  page-break-inside: avoid;
+                  box-sizing: border-box;
                 }
                 .qr-item.w-2 {
-                  width: calc(50% - 22px);
+                  width: calc(50% - 8px);
                 }
                 .qr-item.w-3 {
-                  width: calc(33.333% - 22px);
+                  width: calc(33.333% - 8px);
                 }
               }
             `}</style>
@@ -338,15 +339,15 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                       alt={qr.fullName} 
                       width={qrSize} 
                       height={qrSize}
-                      style={{ display: 'block', margin: '0 auto 8px' }}
+                      style={{ display: 'block', margin: '0 auto 6px' }}
                     />
-                    <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '4px', lineHeight: '1.2' }}>
+                    <div style={{ fontWeight: 'bold', fontSize: '11px', marginBottom: '2px', lineHeight: '1.1' }}>
                       {qr.fullName}
                     </div>
-                    <div style={{ fontSize: '11px', marginBottom: '3px', lineHeight: '1.2' }}>
+                    <div style={{ fontSize: '9px', marginBottom: '2px', lineHeight: '1.1' }}>
                       {qr.employeeId}
                     </div>
-                    <div style={{ fontSize: '10px', color: '#555', lineHeight: '1.2' }}>
+                    <div style={{ fontSize: '8px', color: '#555', lineHeight: '1.1' }}>
                       {qr.organization}
                     </div>
                   </div>
