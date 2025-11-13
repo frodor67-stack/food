@@ -2674,7 +2674,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // 1. Валидация входных данных
       const batchQRSchema = z.object({
-        userIds: z.array(z.number().int().positive()).min(1, "Требуется хотя бы один ID пользователя").max(100, "Максимум 100 пользователей за раз"),
+        userIds: z.array(z.number().int().positive()).min(1, "Требуется хотя бы один ID пользователя").max(300, "Максимум 300 пользователей за раз"),
         qrSize: z.number().int().min(100).max(600).optional().default(300)
       });
 
