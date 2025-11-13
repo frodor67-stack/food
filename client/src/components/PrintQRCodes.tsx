@@ -247,11 +247,6 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             -webkit-box-shadow: none !important;
             background: none !important;
             text-align: left !important;
-            display: flex !important;
-            flex-wrap: wrap !important;
-            justify-content: flex-start !important;
-            align-items: flex-start !important;
-            gap: 0 !important;
             padding: 0 !important;
             margin: 0 !important;
           }
