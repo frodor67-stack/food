@@ -154,6 +154,25 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   const handlePrint = () => {
+    // Определяем количество колонок на основе выбранного макета
+    let gridColumns = 2; // по умолчанию
+    switch (qrPerPage) {
+      case "2":
+        gridColumns = 2; // 1 ряд x 2 столбца
+        break;
+      case "4":
+        gridColumns = 2; // 2 ряда x 2 столбца
+        break;
+      case "6":
+        gridColumns = 3; // 2 ряда x 3 столбца
+        break;
+      case "9":
+        gridColumns = 3; // 3 ряда x 3 столбца
+        break;
+      default:
+        gridColumns = 2;
+    }
+
     // Создаем HTML для печати
     const printHTML = `
       <!DOCTYPE html>
@@ -173,7 +192,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             }
             .qr-grid {
               display: grid;
-              grid-template-columns: repeat(2, 1fr);
+              grid-template-columns: repeat(${gridColumns}, 1fr);
               gap: 10mm;
               width: 100%;
             }
