@@ -114,11 +114,11 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       return;
     }
 
-    // Проверка на максимум 100 пользователей
-    if (selectedUserIds.length > 100) {
+    // Проверка на максимум 300 пользователей
+    if (selectedUserIds.length > 300) {
       toast({
         title: t('qr.generationError'),
-        description: `Максимум 100 пользователей за раз. Выбрано: ${selectedUserIds.length}`,
+        description: `Максимум 300 пользователей за раз. Выбрано: ${selectedUserIds.length}`,
         variant: "destructive"
       });
       return;
@@ -412,11 +412,11 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               </div>
 
               <div 
-                className={`text-sm ${selectedUserIds.length > 100 ? 'text-red-600 font-semibold' : 'text-gray-500'}`}
+                className={`text-sm ${selectedUserIds.length > 300 ? 'text-red-600 font-semibold' : 'text-gray-500'}`}
                 data-testid="text-selected-users-count"
               >
-                {t('qr.selectedUsers')}: {selectedUserIds.length} / 100
-                {selectedUserIds.length > 100 && (
+                {t('qr.selectedUsers')}: {selectedUserIds.length} / 300
+                {selectedUserIds.length > 300 && (
                   <span className="ml-2">⚠️ Превышен лимит!</span>
                 )}
               </div>
