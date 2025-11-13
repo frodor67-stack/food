@@ -221,6 +221,12 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             left: -9999px !important;
           }
           
+          body,
+          html {
+            margin: 0 !important;
+            padding: 0 !important;
+          }
+          
           [data-radix-dialog-content] {
             position: static !important;
             max-width: 100% !important;
@@ -240,6 +246,10 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             display: none !important;
           }
           
+          [data-radix-dialog-content] > div {
+            page-break-inside: auto !important;
+          }
+          
           #qr-print-content {
             width: 100% !important;
             border: none !important;
@@ -249,6 +259,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             text-align: left !important;
             padding: 0 !important;
             margin: 0 !important;
+            line-height: 0 !important;
           }
           
           .qr-print-item {
