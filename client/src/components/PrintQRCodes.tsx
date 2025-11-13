@@ -221,8 +221,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             left: -9999px !important;
           }
           
-          [data-radix-dialog-content],
-          [data-radix-dialog-content] > * {
+          [data-radix-dialog-content] {
             position: static !important;
             max-width: 100% !important;
             max-height: none !important;
@@ -234,6 +233,11 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             -webkit-box-shadow: none !important;
             overflow: visible !important;
             background: white !important;
+          }
+          
+          [data-radix-dialog-content] > button,
+          [data-radix-dialog-content] button {
+            display: none !important;
           }
           
           #qr-print-content,
