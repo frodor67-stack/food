@@ -398,27 +398,29 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       </DialogContent>
     </Dialog>
     
-    {/* Print Area - Outside Dialog */}
-    <div id="qr-print-content" className="show-on-print">
-      {generatedQRCodes.map((qr, idx) => (
-        <div key={idx} className="qr-print-item">
-          <img 
-            src={qr.qrCode} 
-            alt={qr.fullName} 
-            style={{ width: `${qrSize}px`, height: `${qrSize}px` }}
-          />
-          <div style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '4px', lineHeight: '1.2' }}>
-            {qr.fullName}
+    {/* Print Area - Outside Dialog, only when open and has codes */}
+    {open && generatedQRCodes.length > 0 && (
+      <div id="qr-print-content" className="show-on-print">
+        {generatedQRCodes.map((qr, idx) => (
+          <div key={idx} className="qr-print-item">
+            <img 
+              src={qr.qrCode} 
+              alt={qr.fullName} 
+              style={{ width: `${qrSize}px`, height: `${qrSize}px` }}
+            />
+            <div style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '4px', lineHeight: '1.2' }}>
+              {qr.fullName}
+            </div>
+            <div style={{ fontSize: '12px', marginBottom: '3px', lineHeight: '1.2' }}>
+              {qr.employeeId}
+            </div>
+            <div style={{ fontSize: '11px', color: '#666', lineHeight: '1.2' }}>
+              {qr.organization}
+            </div>
           </div>
-          <div style={{ fontSize: '12px', marginBottom: '3px', lineHeight: '1.2' }}>
-            {qr.employeeId}
-          </div>
-          <div style={{ fontSize: '11px', color: '#666', lineHeight: '1.2' }}>
-            {qr.organization}
-          </div>
-        </div>
-      ))}
-    </div>
+        ))}
+      </div>
+    )}
     </>
   );
 }
