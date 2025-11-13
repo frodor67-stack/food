@@ -228,12 +228,12 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             background: white !important;
           }
           
-          [data-radix-dialog-content] > * {
+          [data-radix-dialog-content] > *:not(#qr-preview-and-print-container) {
             display: none !important;
           }
           
-          [data-radix-dialog-content] > div:has(#qr-print-content) {
-            display: block !important;
+          #qr-preview-and-print-container > *:not(#qr-print-content) {
+            display: none !important;
           }
           
           #qr-print-content {
@@ -370,7 +370,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             </div>
           </div>
         ) : (
-          <div>
+          <div id="qr-preview-and-print-container">
             {/* Preview */}
             <div className="hide-on-print">
               <h3 className="font-semibold mb-2">
