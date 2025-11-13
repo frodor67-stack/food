@@ -184,6 +184,11 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
         }
         
         @media print {
+          * {
+            box-shadow: none !important;
+            -webkit-box-shadow: none !important;
+          }
+          
           .hide-on-print {
             display: none !important;
           }
@@ -214,7 +219,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             left: -9999px !important;
           }
           
-          [data-radix-dialog-content] {
+          [data-radix-dialog-content],
+          [data-radix-dialog-content] > * {
             position: static !important;
             max-width: 100% !important;
             max-height: none !important;
@@ -223,14 +229,17 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             margin: 0 !important;
             border: none !important;
             box-shadow: none !important;
+            -webkit-box-shadow: none !important;
             overflow: visible !important;
             background: white !important;
           }
           
-          #qr-print-content {
+          #qr-print-content,
+          #qr-print-content > div {
             width: 100%;
             border: none !important;
             box-shadow: none !important;
+            -webkit-box-shadow: none !important;
             background: none !important;
           }
           
