@@ -165,94 +165,66 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
 
   return (
     <>
-      {/* Print Layout - Outside Dialog */}
-      {generatedQRCodes.length > 0 && (
-        <>
-          <style>{`
-            @page {
-              size: A4 portrait;
-              margin: 10mm;
-            }
-            
-            #qr-print-area {
-              display: none;
-            }
-            
-            @media print {
-              body > div:not(#qr-print-area),
-              [role="dialog"],
-              [data-radix-portal] {
-                display: none !important;
-              }
-              
-              #qr-print-area {
-                display: block !important;
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-              }
-              
-              .qr-print-item {
-                display: inline-block !important;
-                vertical-align: top;
-                border: 2px solid #000;
-                margin: 4px;
-                padding: 8px;
-                text-align: center;
-                box-sizing: border-box;
-              }
-              
-              .qr-print-item.size-2 {
-                width: calc(50% - 10px);
-              }
-              
-              .qr-print-item.size-3 {
-                width: calc(33.333% - 10px);
-              }
-              
-              .qr-print-item img {
-                display: block !important;
-                margin: 0 auto 5px;
-              }
-              
-              .qr-print-item div {
-                display: block !important;
-              }
-            }
-          `}</style>
+      <style>{`
+        @page {
+          size: A4 portrait;
+          margin: 10mm;
+        }
+        
+        @media print {
+          .hide-on-print {
+            display: none !important;
+          }
           
-          <div id="qr-print-area">
-            {generatedQRCodes.map((qr, idx) => {
-              const sizeClass = (qrPerPage === "2" || qrPerPage === "4") ? "size-2" : "size-3";
-              return (
-                <div key={idx} className={`qr-print-item ${sizeClass}`}>
-                  <img 
-                    src={qr.qrCode} 
-                    alt={qr.fullName} 
-                    width={qrSize} 
-                    height={qrSize}
-                    style={{ margin: '0 auto 5px' }}
-                  />
-                  <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '3px' }}>
-                    {qr.fullName}
-                  </div>
-                  <div style={{ fontSize: '10px', marginBottom: '2px' }}>
-                    {qr.employeeId}
-                  </div>
-                  <div style={{ fontSize: '9px', color: '#666' }}>
-                    {qr.organization}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+          .show-on-print {
+            display: block !important;
+          }
+          
+          [data-radix-dialog-overlay] {
+            display: none !important;
+          }
+          
+          [data-radix-dialog-content] {
+            position: static !important;
+            max-width: 100% !important;
+            transform: none !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+          }
+          
+          .qr-print-item {
+            display: inline-block !important;
+            vertical-align: top;
+            border: 2px solid #000;
+            margin: 4px;
+            padding: 8px;
+            text-align: center;
+            box-sizing: border-box;
+          }
+          
+          .qr-print-item.size-2 {
+            width: calc(50% - 10px);
+          }
+          
+          .qr-print-item.size-3 {
+            width: calc(33.333% - 10px);
+          }
+          
+          .qr-print-item img {
+            display: block !important;
+            margin: 0 auto 5px;
+          }
+          
+          .qr-print-item div {
+            display: block !important;
+          }
+        }
+      `}</style>
 
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+        <DialogHeader className="hide-on-print">
           <DialogTitle className="flex items-center gap-2">
             <QrCode className="w-5 h-5" />
             {t('qr.printQRCodes')}
@@ -263,7 +235,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
         </DialogHeader>
 
         {!showPreview ? (
-          <div className="space-y-6">
+          <div className="space-y-6 hide-on-print">
             {/* Settings */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -347,9 +319,9 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div>
             {/* Preview */}
-            <div>
+            <div className="hide-on-print">
               <h3 className="font-semibold mb-2">
                 {t('qr.preview')} ({generatedQRCodes.length} {generatedQRCodes.length === 1 ? 'QR код' : 'QR кодов'})
               </h3>
@@ -373,10 +345,36 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               )}
             </div>
 
+            {/* Print Area - Inside Dialog */}
+            <div id="qr-print-content" className="show-on-print" style={{ display: 'none' }}>
+              {generatedQRCodes.map((qr, idx) => {
+                const sizeClass = (qrPerPage === "2" || qrPerPage === "4") ? "size-2" : "size-3";
+                return (
+                  <div key={idx} className={`qr-print-item ${sizeClass}`}>
+                    <img 
+                      src={qr.qrCode} 
+                      alt={qr.fullName} 
+                      width={qrSize} 
+                      height={qrSize}
+                      style={{ margin: '0 auto 5px' }}
+                    />
+                    <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '3px' }}>
+                      {qr.fullName}
+                    </div>
+                    <div style={{ fontSize: '10px', marginBottom: '2px' }}>
+                      {qr.employeeId}
+                    </div>
+                    <div style={{ fontSize: '9px', color: '#666' }}>
+                      {qr.organization}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="hide-on-print">
           {!showPreview ? (
             <Button 
               onClick={handleGenerate} 
