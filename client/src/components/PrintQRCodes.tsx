@@ -167,7 +167,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
     <>
       {/* Print Layout - Outside Dialog */}
       {generatedQRCodes.length > 0 && (
-        <div id="print-only-container" className="hidden print:block">
+        <div id="print-only-container" style={{ display: 'none' }}>
           <style>{`
             @page {
               size: A4 portrait;
