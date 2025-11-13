@@ -179,16 +179,14 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             }
             
             @media print {
-              body * {
+              body > div:not(#qr-print-area),
+              [role="dialog"],
+              [data-radix-portal] {
                 display: none !important;
               }
               
-              #qr-print-area,
-              #qr-print-area * {
-                display: block !important;
-              }
-              
               #qr-print-area {
+                display: block !important;
                 position: absolute;
                 left: 0;
                 top: 0;
@@ -214,6 +212,11 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               }
               
               .qr-print-item img {
+                display: block !important;
+                margin: 0 auto 5px;
+              }
+              
+              .qr-print-item div {
                 display: block !important;
               }
             }
