@@ -269,7 +269,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       `}</style>
 
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto print:!border-0 print:!shadow-none">
         <DialogHeader className="hide-on-print">
           <DialogTitle className="flex items-center gap-2">
             <QrCode className="w-5 h-5" />
