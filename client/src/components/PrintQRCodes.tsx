@@ -204,13 +204,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             overflow: visible !important;
           }
           
-          body * {
+          body *:not(#qr-print-content):not(#qr-print-content *) {
             display: none !important;
-          }
-          
-          #qr-print-content,
-          #qr-print-content * {
-            display: block !important;
           }
           
           #qr-print-content {
@@ -243,8 +238,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           .qr-print-item img {
             display: block !important;
             margin: 0 auto 8px !important;
-            width: auto !important;
-            height: auto !important;
+            max-width: 100% !important;
           }
           
           .qr-print-item div {
