@@ -240,13 +240,20 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             display: none !important;
           }
           
-          #qr-print-content,
-          #qr-print-content > div {
-            width: 100%;
+          #qr-print-content {
+            width: 100% !important;
             border: none !important;
             box-shadow: none !important;
             -webkit-box-shadow: none !important;
             background: none !important;
+            text-align: left !important;
+            display: flex !important;
+            flex-wrap: wrap !important;
+            justify-content: flex-start !important;
+            align-items: flex-start !important;
+            gap: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
           }
           
           .qr-print-item {
@@ -257,6 +264,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             padding: 10px;
             text-align: center;
             box-sizing: content-box;
+            page-break-inside: avoid;
           }
           
           .qr-print-item img {
