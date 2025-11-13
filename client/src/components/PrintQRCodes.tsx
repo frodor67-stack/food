@@ -193,18 +193,25 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           }
           
           [data-radix-dialog-overlay],
+          [data-radix-toast-viewport],
+          [data-radix-toast-provider],
           [data-sonner-toaster],
           [data-sonner-toast],
           [data-sonner-toast-close],
           [data-sonner-toaster] *,
           ol[data-sonner-toaster],
+          li[data-sonner-toast],
+          [role="status"],
           .Toaster,
           .toast {
             display: none !important;
             visibility: hidden !important;
             opacity: 0 !important;
             height: 0 !important;
+            width: 0 !important;
             overflow: hidden !important;
+            position: absolute !important;
+            left: -9999px !important;
           }
           
           [data-radix-dialog-content] {
@@ -217,10 +224,14 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             border: none !important;
             box-shadow: none !important;
             overflow: visible !important;
+            background: white !important;
           }
           
           #qr-print-content {
             width: 100%;
+            border: none !important;
+            box-shadow: none !important;
+            background: none !important;
           }
           
           .qr-print-item {
@@ -372,7 +383,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             </div>
 
             {/* Print Area - Inside Dialog */}
-            <div id="qr-print-content" className="show-on-print" style={{ display: 'none' }}>
+            <div id="qr-print-content" className="show-on-print" style={{ display: 'none', border: 'none', boxShadow: 'none' }}>
               {generatedQRCodes.map((qr, idx) => {
                 return (
                   <div key={idx} className="qr-print-item" style={{ 
