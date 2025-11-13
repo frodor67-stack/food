@@ -196,10 +196,15 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           [data-sonner-toaster],
           [data-sonner-toast],
           [data-sonner-toast-close],
+          [data-sonner-toaster] *,
+          ol[data-sonner-toaster],
           .Toaster,
           .toast {
             display: none !important;
             visibility: hidden !important;
+            opacity: 0 !important;
+            height: 0 !important;
+            overflow: hidden !important;
           }
           
           [data-radix-dialog-content] {
@@ -225,22 +230,16 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             margin: 5px;
             padding: 10px;
             text-align: center;
-            box-sizing: border-box;
-          }
-          
-          .qr-print-item.size-2 {
-            width: calc(50% - 12px);
-          }
-          
-          .qr-print-item.size-3 {
-            width: calc(33.333% - 12px);
+            box-sizing: content-box;
           }
           
           .qr-print-item img {
             display: block !important;
             margin: 0 auto 8px !important;
-            max-width: none !important;
+            width: auto !important;
             height: auto !important;
+            max-width: none !important;
+            min-width: auto !important;
           }
           
           .qr-print-item div {
@@ -375,14 +374,17 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             {/* Print Area - Inside Dialog */}
             <div id="qr-print-content" className="show-on-print" style={{ display: 'none' }}>
               {generatedQRCodes.map((qr, idx) => {
-                const sizeClass = (qrPerPage === "2" || qrPerPage === "4") ? "size-2" : "size-3";
                 return (
-                  <div key={idx} className={`qr-print-item ${sizeClass}`}>
+                  <div key={idx} className="qr-print-item" style={{ 
+                    width: `${parseInt(qrSize) + 40}px`,
+                    display: 'inline-block'
+                  }}>
                     <img 
                       src={qr.qrCode} 
                       alt={qr.fullName} 
                       width={parseInt(qrSize)} 
                       height={parseInt(qrSize)}
+                      style={{ width: `${qrSize}px`, height: `${qrSize}px` }}
                     />
                     <div style={{ fontWeight: 'bold', fontSize: '14px', marginBottom: '4px', lineHeight: '1.2' }}>
                       {qr.fullName}
