@@ -199,19 +199,25 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             padding: 0 !important;
           }
           
-          /* Hide everything */
-          body > * {
+          /* Hide Dialog and other UI */
+          [data-radix-dialog-overlay],
+          [data-radix-dialog-content],
+          .hide-on-print {
             display: none !important;
           }
           
-          /* Show only print content */
+          /* Show and position print content */
           #qr-print-content {
             display: grid !important;
             grid-template-columns: repeat(2, 1fr) !important;
             gap: 10mm !important;
             width: 100% !important;
+            max-width: 100% !important;
             margin: 0 !important;
             padding: 0 !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
           }
           
           .qr-print-item {
@@ -219,12 +225,17 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             padding: 10px;
             text-align: center;
             page-break-inside: avoid;
+            break-inside: avoid;
           }
           
           .qr-print-item img {
             display: block;
             margin: 0 auto 8px;
             max-width: 100%;
+          }
+          
+          .qr-print-item div {
+            display: block;
           }
         }
       `}</style>
