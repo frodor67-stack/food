@@ -263,7 +263,9 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           <div className="space-y-4">
             {/* Preview */}
             <div className="print:hidden">
-              <h3 className="font-semibold mb-2">{t('qr.preview')}</h3>
+              <h3 className="font-semibold mb-2">
+                {t('qr.preview')} ({generatedQRCodes.length} {generatedQRCodes.length === 1 ? 'QR код' : 'QR кодов'})
+              </h3>
               {generatedQRCodes.length === 0 ? (
                 <div className="border rounded-lg p-8 bg-gray-50 text-center text-gray-500">
                   {t('common.noData')}
@@ -271,7 +273,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               ) : (
                 <div className="border rounded-lg p-4 bg-gray-50 max-h-96 overflow-y-auto">
                   <div className={`grid ${getGridColumns()} gap-4`}>
-                    {generatedQRCodes.slice(0, parseInt(qrPerPage)).map((qr, idx) => (
+                    {generatedQRCodes.map((qr, idx) => (
                       <div key={idx} className="border rounded p-3 bg-white text-center" style={getCardSize()}>
                         <img src={qr.qrCode} alt={qr.fullName} className="mx-auto mb-2" style={{ width: qrSize + 'px' }} />
                         <div className="font-semibold text-sm">{qr.fullName}</div>
@@ -285,7 +287,28 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             </div>
 
             {/* Print Layout (hidden on screen) */}
-            <div className="hidden print:block">
+            <style>{`
+              @media print {
+                @page {
+                  size: A4;
+                  margin: 15mm;
+                }
+                body * {
+                  visibility: hidden;
+                }
+                #print-qr-container,
+                #print-qr-container * {
+                  visibility: visible;
+                }
+                #print-qr-container {
+                  position: absolute;
+                  left: 0;
+                  top: 0;
+                  width: 100%;
+                }
+              }
+            `}</style>
+            <div id="print-qr-container" className="hidden print:block">
               <div className={`grid ${getGridColumns()} gap-4`}>
                 {generatedQRCodes.map((qr, idx) => (
                   <div 
