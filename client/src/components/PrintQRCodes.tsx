@@ -189,29 +189,13 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             -webkit-box-shadow: none !important;
           }
           
-          body * {
-            visibility: hidden !important;
+          body,
+          html {
+            margin: 0 !important;
+            padding: 0 !important;
           }
           
-          #qr-print-content,
-          #qr-print-content * {
-            visibility: visible !important;
-          }
-          
-          #qr-print-content {
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
-          }
-          
-          .hide-on-print {
-            display: none !important;
-          }
-          
-          .show-on-print {
-            display: block !important;
-          }
-          
+          .hide-on-print,
           [data-radix-dialog-overlay],
           [data-radix-dialog-close],
           button[aria-label="Close"],
@@ -219,27 +203,16 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           [data-radix-toast-provider],
           [data-sonner-toaster],
           [data-sonner-toast],
-          [data-sonner-toast-close],
-          [data-sonner-toaster] *,
           ol[data-sonner-toaster],
           li[data-sonner-toast],
           [role="status"],
           .Toaster,
           .toast {
             display: none !important;
-            visibility: hidden !important;
-            opacity: 0 !important;
-            height: 0 !important;
-            width: 0 !important;
-            overflow: hidden !important;
-            position: absolute !important;
-            left: -9999px !important;
           }
           
-          body,
-          html {
-            margin: 0 !important;
-            padding: 0 !important;
+          .show-on-print {
+            display: block !important;
           }
           
           [data-radix-dialog-content] {
@@ -251,41 +224,34 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             margin: 0 !important;
             border: none !important;
             box-shadow: none !important;
-            -webkit-box-shadow: none !important;
             overflow: visible !important;
             background: white !important;
           }
           
-          [data-radix-dialog-content] > button,
-          [data-radix-dialog-content] button {
+          [data-radix-dialog-content] > button {
             display: none !important;
           }
           
-          [data-radix-dialog-content] > div {
-            page-break-inside: auto !important;
-          }
-          
           #qr-print-content {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+            gap: 8mm !important;
             width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
             border: none !important;
             box-shadow: none !important;
-            -webkit-box-shadow: none !important;
             background: none !important;
-            text-align: left !important;
-            padding: 0 !important;
-            margin: 0 !important;
-            line-height: 0 !important;
           }
           
           .qr-print-item {
-            display: inline-block !important;
-            vertical-align: top;
+            display: block !important;
             border: 2px solid #000;
-            margin: 5px;
             padding: 10px;
             text-align: center;
-            box-sizing: content-box;
+            box-sizing: border-box;
             page-break-inside: avoid;
+            margin: 0 !important;
           }
           
           .qr-print-item img {
