@@ -1067,7 +1067,7 @@ export const AdminUsers = (): JSX.Element => {
 
       {/* Print QR Codes Dialog */}
       <PrintQRCodes 
-        users={(users as any || []).filter((u: any) => u.organizationId === user?.organizationId)}
+        users={users as any || []}
         organizations={organizations || []}
         open={isPrintQRDialogOpen}
         onOpenChange={setIsPrintQRDialogOpen}

@@ -2708,32 +2708,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log(`[BATCH_QR] User ${currentUserId} (${currentUser.role}) requesting ${userIds.length} QR codes`);
 
-      // 4. Фильтрация по организациям (для admin)
-      const allowedUserIds = new Set<number>();
-      if (currentUser.role === 'admin' && currentUser.organizationId) {
-        // Admin может генерировать QR только для пользователей своей организации
-        const allUsers = await storage.getAllUsers();
-        allUsers.forEach(u => {
-          if (u.organizationId === currentUser.organizationId) {
-            allowedUserIds.add(u.id);
-          }
-        });
-        console.log(`[BATCH_QR] Admin restricted to ${allowedUserIds.size} users from org ${currentUser.organizationId}`);
-      } else {
-        // SuperAdmin может генерировать для всех
-        console.log(`[BATCH_QR] SuperAdmin has full access`);
-      }
+      // 4. Admin и SuperAdmin имеют доступ ко всем пользователям
+      console.log(`[BATCH_QR] ${currentUser.role} has full access to all users`);
 
       // 5. Генерация QR кодов
       const organizations = await storage.getAllOrganizations();
       const qrCodes = [];
 
       for (const userId of userIds) {
-        // Проверка доступа для admin
-        if (currentUser.role === 'admin' && !allowedUserIds.has(userId)) {
-          console.warn(`[BATCH_QR] Admin ${currentUserId} denied access to user ${userId} (different organization)`);
-          continue;
-        }
 
         const user = await storage.getUser(userId);
         
