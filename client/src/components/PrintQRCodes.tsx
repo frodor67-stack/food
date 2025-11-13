@@ -165,8 +165,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto no-print">
+        <DialogHeader className="no-print">
           <DialogTitle className="flex items-center gap-2">
             <QrCode className="w-5 h-5" />
             {t('qr.printQRCodes')}
@@ -177,7 +177,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
         </DialogHeader>
 
         {!showPreview ? (
-          <div className="space-y-6">
+          <div className="space-y-6 no-print">
             {/* Settings */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -263,7 +263,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
         ) : (
           <div className="space-y-4">
             {/* Preview */}
-            <div className="print:hidden">
+            <div className="no-print">
               <h3 className="font-semibold mb-2">
                 {t('qr.preview')} ({generatedQRCodes.length} {generatedQRCodes.length === 1 ? 'QR код' : 'QR кодов'})
               </h3>
@@ -287,72 +287,63 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               )}
             </div>
 
-            {/* Print Layout (hidden on screen) */}
-            <style>{`
-              @media print {
+            {/* Print Layout */}
+            <div className="hidden print:block">
+              <style>{`
                 @page {
                   size: A4 portrait;
-                  margin: 8mm;
+                  margin: 10mm;
                 }
-                html, body {
-                  margin: 0;
-                  padding: 0;
-                  height: auto;
+                @media print {
+                  .no-print {
+                    display: none !important;
+                  }
+                  .print-qr-grid {
+                    display: block;
+                    width: 100%;
+                  }
+                  .print-qr-item {
+                    display: inline-block;
+                    vertical-align: top;
+                    border: 2px solid #000;
+                    margin: 4px;
+                    padding: 8px;
+                    text-align: center;
+                    box-sizing: border-box;
+                  }
+                  .print-qr-item.cols-2 {
+                    width: calc(50% - 10px);
+                  }
+                  .print-qr-item.cols-3 {
+                    width: calc(33.333% - 10px);
+                  }
                 }
-                body * {
-                  visibility: hidden;
-                }
-                #print-qr-container,
-                #print-qr-container * {
-                  visibility: visible;
-                }
-                #print-qr-container {
-                  position: absolute;
-                  left: 0;
-                  top: 0;
-                  width: 100%;
-                }
-                .qr-item {
-                  display: inline-block;
-                  vertical-align: top;
-                  border: 1.5px solid #000;
-                  margin: 3px;
-                  padding: 6px;
-                  text-align: center;
-                  box-sizing: border-box;
-                }
-                .qr-item.w-2 {
-                  width: calc(50% - 8px);
-                }
-                .qr-item.w-3 {
-                  width: calc(33.333% - 8px);
-                }
-              }
-            `}</style>
-            <div id="print-qr-container" className="hidden print:block">
-              {generatedQRCodes.map((qr, idx) => {
-                const widthClass = (qrPerPage === "2" || qrPerPage === "4") ? "w-2" : "w-3";
-                return (
-                  <div key={idx} className={`qr-item ${widthClass}`}>
-                    <img 
-                      src={qr.qrCode} 
-                      alt={qr.fullName} 
-                      width={qrSize} 
-                      height={qrSize}
-                      style={{ display: 'block', margin: '0 auto 6px' }}
-                    />
-                    <div style={{ fontWeight: 'bold', fontSize: '11px', marginBottom: '2px', lineHeight: '1.1' }}>
-                      {qr.fullName}
+              `}</style>
+              <div className="print-qr-grid">
+                {generatedQRCodes.map((qr, idx) => {
+                  const colClass = (qrPerPage === "2" || qrPerPage === "4") ? "cols-2" : "cols-3";
+                  return (
+                    <div key={idx} className={`print-qr-item ${colClass}`}>
+                      <img 
+                        src={qr.qrCode} 
+                        alt={qr.fullName} 
+                        width={qrSize} 
+                        height={qrSize}
+                        style={{ display: 'block', margin: '0 auto 5px' }}
+                      />
+                      <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '3px' }}>
+                        {qr.fullName}
+                      </div>
+                      <div style={{ fontSize: '10px', marginBottom: '2px' }}>
+                        {qr.employeeId}
+                      </div>
+                      <div style={{ fontSize: '9px', color: '#666' }}>
+                        {qr.organization}
+                      </div>
                     </div>
-                    <div style={{ fontSize: '9px', marginBottom: '2px', lineHeight: '1.1' }}>
-                      {qr.employeeId}
-                    </div>
-                    <div style={{ fontSize: '8px', color: '#555', lineHeight: '1.1' }}>
-                      {qr.organization}
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
