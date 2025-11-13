@@ -292,7 +292,11 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
               @media print {
                 @page {
                   size: A4 portrait;
-                  margin: 10mm;
+                  margin: 12mm;
+                }
+                * {
+                  print-color-adjust: exact;
+                  -webkit-print-color-adjust: exact;
                 }
                 body * {
                   visibility: hidden;
@@ -307,51 +311,47 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                   top: 0;
                   width: 100%;
                 }
-                .print-table {
-                  width: 100%;
-                  border-collapse: collapse;
-                }
-                .print-table td {
-                  border: 2px solid #333;
-                  padding: 8px;
-                  text-align: center;
+                .qr-item {
+                  display: inline-block;
                   vertical-align: top;
+                  border: 2px solid #000;
+                  margin: 5px;
+                  padding: 10px;
+                  text-align: center;
+                  page-break-inside: avoid;
                 }
-                .qr-img {
-                  display: block;
-                  margin: 0 auto 6px;
+                .qr-item.w-2 {
+                  width: calc(50% - 22px);
+                }
+                .qr-item.w-3 {
+                  width: calc(33.333% - 22px);
                 }
               }
             `}</style>
             <div id="print-qr-container" className="hidden print:block">
-              <table className="print-table">
-                <tbody>
-                  {(() => {
-                    const cols = qrPerPage === "2" || qrPerPage === "4" ? 2 : 3;
-                    const rows = [];
-                    for (let i = 0; i < generatedQRCodes.length; i += cols) {
-                      const rowCells = [];
-                      for (let j = 0; j < cols; j++) {
-                        const qr = generatedQRCodes[i + j];
-                        if (qr) {
-                          rowCells.push(
-                            <td key={j}>
-                              <img src={qr.qrCode} alt={qr.fullName} className="qr-img" style={{ width: qrSize + 'px', height: qrSize + 'px' }} />
-                              <div style={{ fontWeight: 'bold', fontSize: '12px', marginBottom: '3px' }}>{qr.fullName}</div>
-                              <div style={{ fontSize: '10px', marginBottom: '2px' }}>{qr.employeeId}</div>
-                              <div style={{ fontSize: '9px', color: '#666' }}>{qr.organization}</div>
-                            </td>
-                          );
-                        } else {
-                          rowCells.push(<td key={j}></td>);
-                        }
-                      }
-                      rows.push(<tr key={i}>{rowCells}</tr>);
-                    }
-                    return rows;
-                  })()}
-                </tbody>
-              </table>
+              {generatedQRCodes.map((qr, idx) => {
+                const widthClass = (qrPerPage === "2" || qrPerPage === "4") ? "w-2" : "w-3";
+                return (
+                  <div key={idx} className={`qr-item ${widthClass}`}>
+                    <img 
+                      src={qr.qrCode} 
+                      alt={qr.fullName} 
+                      width={qrSize} 
+                      height={qrSize}
+                      style={{ display: 'block', margin: '0 auto 8px' }}
+                    />
+                    <div style={{ fontWeight: 'bold', fontSize: '13px', marginBottom: '4px', lineHeight: '1.2' }}>
+                      {qr.fullName}
+                    </div>
+                    <div style={{ fontSize: '11px', marginBottom: '3px', lineHeight: '1.2' }}>
+                      {qr.employeeId}
+                    </div>
+                    <div style={{ fontSize: '10px', color: '#555', lineHeight: '1.2' }}>
+                      {qr.organization}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
