@@ -15,11 +15,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LogOut, UserPlus, Pencil, Trash2, Users, Shield, Mail, FileText, Settings, Database, Upload, Download } from "lucide-react";
+import { LogOut, UserPlus, Pencil, Trash2, Users, Shield, Mail, FileText, Settings, Database, Upload, Download, QrCode } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useLanguage } from '@/context/LanguageContext';
+import { PrintQRCodes } from '@/components/PrintQRCodes';
 
 const roleTranslation: Record<string, string> = {
   user: "Сотрудник",
@@ -66,6 +67,7 @@ export default function SuperAdminUsers() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [editingUser, setEditingUser] = useState<any | null>(null);
+  const [isPrintQRDialogOpen, setIsPrintQRDialogOpen] = useState(false);
 
   // Если пользователь не СуперАдмин, перенаправляем
   useEffect(() => {
@@ -146,7 +148,7 @@ export default function SuperAdminUsers() {
   });
 
   // Получаем организации для выбора
-  const { data: organizations } = useQuery({
+  const { data: organizations } = useQuery<any[]>({
     queryKey: ["/api/organizations"],
   });
 
@@ -478,6 +480,16 @@ export default function SuperAdminUsers() {
                 <Users className="w-5 h-5" />
                 Управление пользователями
               </CardTitle>
+              
+              <Button 
+                onClick={() => setIsPrintQRDialogOpen(true)}
+                variant="outline"
+                className="mr-2"
+                data-testid="button-print-qr-codes"
+              >
+                <QrCode className="w-4 h-4 mr-2" />
+                {t('qr.printQRCodes')}
+              </Button>
               
               <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
                 <DialogTrigger asChild>
@@ -1060,6 +1072,14 @@ export default function SuperAdminUsers() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Print QR Codes Dialog */}
+        <PrintQRCodes 
+          users={users || []}
+          organizations={organizations || []}
+          open={isPrintQRDialogOpen}
+          onOpenChange={setIsPrintQRDialogOpen}
+        />
         </div>
       </main>
     </div>

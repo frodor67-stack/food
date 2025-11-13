@@ -6,7 +6,10 @@ export interface EmployeeQRData {
   organization: string;
 }
 
-export async function generateEmployeeQRCode(data: EmployeeQRData): Promise<string> {
+export async function generateEmployeeQRCode(
+  data: EmployeeQRData,
+  width: number = 300
+): Promise<string> {
   try {
     const qrData = JSON.stringify({
       fullName: data.fullName,
@@ -17,7 +20,7 @@ export async function generateEmployeeQRCode(data: EmployeeQRData): Promise<stri
     const qrCodeDataUrl = await QRCode.toDataURL(qrData, {
       errorCorrectionLevel: "H",
       type: "image/png",
-      width: 300,
+      width: width,
       margin: 1,
     });
 

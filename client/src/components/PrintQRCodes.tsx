@@ -1,0 +1,323 @@
+import { useState } from "react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { Printer, QrCode } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
+
+interface User {
+  id: number;
+  username: string;
+  fullName: string;
+  employeeId: string;
+  organizationId: number | null;
+}
+
+interface Organization {
+  id: number;
+  name: string;
+}
+
+interface QRCodeData {
+  userId: number;
+  fullName: string;
+  employeeId: string;
+  organization: string;
+  qrCode: string;
+}
+
+interface PrintQRCodesProps {
+  users: User[];
+  organizations: Organization[];
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function PrintQRCodes({ users, organizations, open, onOpenChange }: PrintQRCodesProps) {
+  const { toast } = useToast();
+  const { t } = useLanguage();
+  const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
+  const [qrSize, setQrSize] = useState<string>("300");
+  const [qrPerPage, setQrPerPage] = useState<string>("4");
+  const [generatedQRCodes, setGeneratedQRCodes] = useState<QRCodeData[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  const handleUserToggle = (userId: number) => {
+    setSelectedUserIds(prev => 
+      prev.includes(userId) 
+        ? prev.filter(id => id !== userId)
+        : [...prev, userId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedUserIds.length === eligibleUsers.length) {
+      setSelectedUserIds([]);
+    } else {
+      setSelectedUserIds(eligibleUsers.map(u => u.id));
+    }
+  };
+
+  const eligibleUsers = users.filter(u => 
+    u.fullName && u.employeeId && u.organizationId
+  );
+
+  const handleGenerate = async () => {
+    if (selectedUserIds.length === 0) {
+      toast({
+        title: t('qr.generationError'),
+        description: t('qr.selectAtLeastOne'),
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Валидация qrSize
+    const parsedSize = parseInt(qrSize);
+    if (isNaN(parsedSize) || parsedSize < 100 || parsedSize > 600) {
+      toast({
+        title: t('qr.generationError'),
+        description: "QR code size must be between 100 and 600 pixels",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsGenerating(true);
+    setGeneratedQRCodes([]); // Очищаем предыдущие результаты
+    
+    try {
+      const response = await apiRequest(
+        "/api/admin/users/batch-qr-codes",
+        "POST",
+        {
+          userIds: selectedUserIds,
+          qrSize: parsedSize
+        }
+      ) as { qrCodes: QRCodeData[] };
+
+      if (response.qrCodes.length === 0) {
+        toast({
+          title: t('qr.generationError'),
+          description: "No QR codes could be generated. Check if selected users have required data.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      setGeneratedQRCodes(response.qrCodes);
+      setShowPreview(true);
+      
+      // Исправлен toast: используем количество без конкатенации
+      toast({
+        title: t('qr.generatedSuccess'),
+        description: `${response.qrCodes.length} ${response.qrCodes.length === 1 ? 'QR code' : 'QR codes'}`
+      });
+    } catch (error: any) {
+      console.error("QR generation error:", error);
+      toast({
+        title: t('qr.generationError'),
+        description: error.message || "An unexpected error occurred",
+        variant: "destructive"
+      });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const getGridColumns = () => {
+    switch (qrPerPage) {
+      case "2": return "grid-cols-1 md:grid-cols-2";
+      case "4": return "grid-cols-2";
+      case "6": return "grid-cols-2 md:grid-cols-3";
+      case "9": return "grid-cols-3";
+      default: return "grid-cols-2";
+    }
+  };
+
+  const getCardSize = () => {
+    const size = parseInt(qrSize);
+    return {
+      width: `${size + 80}px`,
+      minHeight: `${size + 120}px`
+    };
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <QrCode className="w-5 h-5" />
+            {t('qr.printQRCodes')}
+          </DialogTitle>
+          <DialogDescription>
+            {t('qr.printQRCodesDescription')}
+          </DialogDescription>
+        </DialogHeader>
+
+        {!showPreview ? (
+          <div className="space-y-6">
+            {/* Settings */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>{t('qr.qrSize')}</Label>
+                <Select value={qrSize} onValueChange={setQrSize}>
+                  <SelectTrigger data-testid="select-qr-size">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="200">{t('qr.qrSizeSmall')}</SelectItem>
+                    <SelectItem value="300">{t('qr.qrSizeMedium')}</SelectItem>
+                    <SelectItem value="400">{t('qr.qrSizeLarge')}</SelectItem>
+                    <SelectItem value="500">{t('qr.qrSizeXLarge')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t('qr.qrPerPage')}</Label>
+                <Select value={qrPerPage} onValueChange={setQrPerPage}>
+                  <SelectTrigger data-testid="select-qr-per-page">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="2">{t('qr.qrPerPage2')}</SelectItem>
+                    <SelectItem value="4">{t('qr.qrPerPage4')}</SelectItem>
+                    <SelectItem value="6">{t('qr.qrPerPage6')}</SelectItem>
+                    <SelectItem value="9">{t('qr.qrPerPage9')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* User Selection */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>{t('qr.selectUsers')}</Label>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={handleSelectAll}
+                  data-testid="button-select-all-users"
+                >
+                  {selectedUserIds.length === eligibleUsers.length ? t('common.reset') : t('common.all')}
+                </Button>
+              </div>
+              
+              <div className="border rounded-lg p-4 max-h-96 overflow-y-auto space-y-2">
+                {eligibleUsers.map(user => {
+                  const org = organizations.find(o => o.id === user.organizationId);
+                  return (
+                    <div 
+                      key={user.id}
+                      className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
+                    >
+                      <Checkbox
+                        checked={selectedUserIds.includes(user.id)}
+                        onCheckedChange={() => handleUserToggle(user.id)}
+                        data-testid={`checkbox-user-${user.id}`}
+                      />
+                      <div className="flex-1">
+                        <div className="font-medium">{user.fullName}</div>
+                        <div className="text-sm text-gray-500">
+                          {user.employeeId} • {org?.name || t('common.notSpecified')}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="text-sm text-gray-500">
+                {t('qr.selectedUsers')}: {selectedUserIds.length}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {/* Preview */}
+            <div className="print:hidden">
+              <h3 className="font-semibold mb-2">{t('qr.preview')}</h3>
+              {generatedQRCodes.length === 0 ? (
+                <div className="border rounded-lg p-8 bg-gray-50 text-center text-gray-500">
+                  {t('common.noData')}
+                </div>
+              ) : (
+                <div className="border rounded-lg p-4 bg-gray-50 max-h-96 overflow-y-auto">
+                  <div className={`grid ${getGridColumns()} gap-4`}>
+                    {generatedQRCodes.slice(0, parseInt(qrPerPage)).map((qr, idx) => (
+                      <div key={idx} className="border rounded p-3 bg-white text-center" style={getCardSize()}>
+                        <img src={qr.qrCode} alt={qr.fullName} className="mx-auto mb-2" style={{ width: qrSize + 'px' }} />
+                        <div className="font-semibold text-sm">{qr.fullName}</div>
+                        <div className="text-xs text-gray-600">{qr.employeeId}</div>
+                        <div className="text-xs text-gray-500">{qr.organization}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Print Layout (hidden on screen) */}
+            <div className="hidden print:block">
+              <div className={`grid ${getGridColumns()} gap-4`}>
+                {generatedQRCodes.map((qr, idx) => (
+                  <div 
+                    key={idx} 
+                    className="border-2 border-gray-300 rounded-lg p-4 text-center break-inside-avoid" 
+                    style={getCardSize()}
+                  >
+                    <img src={qr.qrCode} alt={qr.fullName} className="mx-auto mb-3" style={{ width: qrSize + 'px' }} />
+                    <div className="font-bold text-base mb-1">{qr.fullName}</div>
+                    <div className="text-sm text-gray-700 mb-1">{qr.employeeId}</div>
+                    <div className="text-sm text-gray-600">{qr.organization}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <DialogFooter className="print:hidden">
+          {!showPreview ? (
+            <Button 
+              onClick={handleGenerate} 
+              disabled={isGenerating || selectedUserIds.length === 0}
+              data-testid="button-generate-qr"
+            >
+              <QrCode className="w-4 h-4 mr-2" />
+              {isGenerating ? t('qr.generating') : t('qr.generateAndPrint')}
+            </Button>
+          ) : (
+            <div className="flex gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setShowPreview(false)}
+                data-testid="button-back-to-settings"
+              >
+                {t('common.back')}
+              </Button>
+              <Button 
+                onClick={handlePrint}
+                data-testid="button-print"
+              >
+                <Printer className="w-4 h-4 mr-2" />
+                {t('qr.print')}
+              </Button>
+            </div>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

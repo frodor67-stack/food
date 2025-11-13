@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Users, Building2, FileText, Search, Upload, Trash2, Plus, LogOut, Edit, Lock } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Search, Upload, Trash2, Plus, LogOut, Edit, Lock, QrCode } from "lucide-react";
+import { PrintQRCodes } from '@/components/PrintQRCodes';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -53,6 +54,7 @@ export const AdminUsers = (): JSX.Element => {
   const { t } = useLanguage();
   const [searchTerm, setSearchTerm] = React.useState("");
   const [editingUser, setEditingUser] = React.useState<User | null>(null);
+  const [isPrintQRDialogOpen, setIsPrintQRDialogOpen] = React.useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = React.useState(false);
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [isBulkUploadModalOpen, setIsBulkUploadModalOpen] = React.useState(false);
@@ -65,7 +67,7 @@ export const AdminUsers = (): JSX.Element => {
     enabled: user?.role === 'admin',
   });
 
-  const { data: organizations = [] } = useQuery({
+  const { data: organizations = [] } = useQuery<Organization[]>({
     queryKey: ['/api/organizations'],
   });
 
@@ -465,9 +467,20 @@ export const AdminUsers = (): JSX.Element => {
           </div>
 
           <div className="mb-6 sm:mb-8">
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
-              Пользователи
-            </h1>
+            <div className="flex items-center justify-between">
+              <h1 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
+                Пользователи
+              </h1>
+              <Button 
+                onClick={() => setIsPrintQRDialogOpen(true)}
+                variant="outline"
+                size="sm"
+                data-testid="button-print-qr-codes"
+              >
+                <QrCode className="w-4 h-4 mr-2" />
+                {t('qr.printQRCodes')}
+              </Button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
@@ -1051,6 +1064,14 @@ export const AdminUsers = (): JSX.Element => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Print QR Codes Dialog */}
+      <PrintQRCodes 
+        users={users as any || []}
+        organizations={organizations || []}
+        open={isPrintQRDialogOpen}
+        onOpenChange={setIsPrintQRDialogOpen}
+      />
     </div>
   );
 };

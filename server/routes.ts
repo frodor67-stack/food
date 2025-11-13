@@ -2669,6 +2669,115 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Массовая генерация QR кодов для печати (без сохранения в БД)
+  app.post("/api/admin/users/batch-qr-codes", async (req, res) => {
+    try {
+      // 1. Валидация входных данных
+      const batchQRSchema = z.object({
+        userIds: z.array(z.number().int().positive()).min(1, "Требуется хотя бы один ID пользователя").max(100, "Максимум 100 пользователей за раз"),
+        qrSize: z.number().int().min(100).max(600).optional().default(300)
+      });
+
+      const validatedData = batchQRSchema.parse(req.body);
+      const { userIds, qrSize } = validatedData;
+
+      // 2. Аутентификация: получаем пользователя по X-User-Id
+      const userIdHeader = req.headers['x-user-id'];
+      if (!userIdHeader) {
+        console.warn("[BATCH_QR] Missing X-User-Id header");
+        return res.status(401).json({ message: "Необходима аутентификация" });
+      }
+
+      const currentUserId = parseInt(userIdHeader as string, 10);
+      if (isNaN(currentUserId)) {
+        console.warn("[BATCH_QR] Invalid X-User-Id header");
+        return res.status(401).json({ message: "Неверный формат ID пользователя" });
+      }
+
+      const currentUser = await storage.getUser(currentUserId);
+      if (!currentUser) {
+        console.warn(`[BATCH_QR] User ${currentUserId} not found`);
+        return res.status(401).json({ message: "Пользователь не найден" });
+      }
+
+      // 3. Авторизация: проверка роли
+      if (currentUser.role !== 'admin' && currentUser.role !== 'superadmin') {
+        console.warn(`[BATCH_QR] User ${currentUserId} (role: ${currentUser.role}) attempted unauthorized access`);
+        return res.status(403).json({ message: "Доступ запрещен. Требуется роль admin или superadmin" });
+      }
+
+      console.log(`[BATCH_QR] User ${currentUserId} (${currentUser.role}) requesting ${userIds.length} QR codes`);
+
+      // 4. Фильтрация по организациям (для admin)
+      const allowedUserIds = new Set<number>();
+      if (currentUser.role === 'admin' && currentUser.organizationId) {
+        // Admin может генерировать QR только для пользователей своей организации
+        const allUsers = await storage.getAllUsers();
+        allUsers.forEach(u => {
+          if (u.organizationId === currentUser.organizationId) {
+            allowedUserIds.add(u.id);
+          }
+        });
+        console.log(`[BATCH_QR] Admin restricted to ${allowedUserIds.size} users from org ${currentUser.organizationId}`);
+      } else {
+        // SuperAdmin может генерировать для всех
+        console.log(`[BATCH_QR] SuperAdmin has full access`);
+      }
+
+      // 5. Генерация QR кодов
+      const organizations = await storage.getAllOrganizations();
+      const qrCodes = [];
+
+      for (const userId of userIds) {
+        // Проверка доступа для admin
+        if (currentUser.role === 'admin' && !allowedUserIds.has(userId)) {
+          console.warn(`[BATCH_QR] Admin ${currentUserId} denied access to user ${userId} (different organization)`);
+          continue;
+        }
+
+        const user = await storage.getUser(userId);
+        
+        if (!user || !user.fullName || !user.employeeId || !user.organizationId) {
+          console.warn(`[BATCH_QR] Skipping user ${userId} - missing required data`);
+          continue;
+        }
+
+        const organization = organizations.find(org => org.id === user.organizationId);
+        if (!organization) {
+          console.warn(`[BATCH_QR] Skipping user ${userId} - organization ${user.organizationId} not found`);
+          continue;
+        }
+
+        const qrCode = await generateEmployeeQRCode({
+          fullName: user.fullName,
+          employeeId: user.employeeId,
+          organization: organization.name
+        }, qrSize);
+
+        qrCodes.push({
+          userId: user.id,
+          fullName: user.fullName,
+          employeeId: user.employeeId,
+          organization: organization.name,
+          qrCode
+        });
+      }
+
+      console.log(`[BATCH_QR] Successfully generated ${qrCodes.length} QR codes for user ${currentUserId}`);
+      res.json({ qrCodes });
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        console.error("[BATCH_QR] Validation error:", error.errors);
+        return res.status(400).json({ 
+          message: "Ошибка валидации данных", 
+          errors: error.errors 
+        });
+      }
+      console.error("[BATCH_QR] Unexpected error:", error);
+      res.status(500).json({ message: "Ошибка генерации QR кодов", error: error.message });
+    }
+  });
+
   // SMTP Settings endpoints
   app.get("/api/superadmin/smtp-settings", async (req, res) => {
     try {
