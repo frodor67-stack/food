@@ -47,6 +47,19 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
 
+  // Сброс состояния при закрытии диалога
+  const handleDialogChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      // Сбрасываем все состояния
+      setShowPreview(false);
+      setSelectedUserIds([]);
+      setGeneratedQRCodes([]);
+      setQrSize("300");
+      setQrPerPage("4");
+    }
+    onOpenChange(isOpen);
+  };
+
   const handleUserToggle = (userId: number) => {
     setSelectedUserIds(prev => 
       prev.includes(userId) 
@@ -231,7 +244,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleDialogChange}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto print:!border-0 print:!shadow-none">
         <DialogHeader className="hide-on-print">
           <DialogTitle className="flex items-center gap-2">
