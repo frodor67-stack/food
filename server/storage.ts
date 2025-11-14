@@ -83,6 +83,7 @@ export interface IStorage {
   createOrder(order: InsertOrder): Promise<Order>;
   updateOrderStatus(orderId: number, status: string): Promise<Order>;
   updateOrderPickupLocation(orderId: number, pickupLocationId: number): Promise<Order>;
+  deleteOrder(orderId: number): Promise<void>;
   addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
   getOrderItems(orderId: number): Promise<OrderItem[]>;
   
@@ -398,6 +399,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(orders.id, orderId))
       .returning();
     return updatedOrder;
+  }
+
+  async deleteOrder(orderId: number): Promise<void> {
+    // Удаляем связанные order items
+    await db.delete(orderItems).where(eq(orderItems.orderId, orderId));
+    // Удаляем сам заказ
+    await db.delete(orders).where(eq(orders.id, orderId));
   }
 
   async addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem> {

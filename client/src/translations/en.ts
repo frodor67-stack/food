@@ -140,6 +140,14 @@ export default {
   "myOrders.orderId": "Order",
   "myOrders.id": "ID",
   "myOrders.actions": "Actions",
+  "myOrders.deleteOrder": "Delete Order",
+  "myOrders.deleteConfirmTitle": "Delete Confirmation",
+  "myOrders.deleteConfirmDescription": "Are you sure you want to delete this order? This action cannot be undone.",
+  "myOrders.orderDeleted": "Order successfully deleted",
+  "myOrders.cannotDeleteAfter8am": "Orders can only be deleted before 8:00 AM on pickup day",
+  "myOrders.cannotDeletePastOrders": "Cannot delete past orders",
+  "myOrders.deleteFailed": "Failed to delete order",
+  "myOrders.canDeleteOnlyPending": "Can only delete orders with Pending status",
 
   // User Profile
   "profile.title": "User Profile",

@@ -326,6 +326,14 @@ export default {
   'myOrders.orderId': 'Заказ',
   'myOrders.id': 'ID',
   'myOrders.actions': 'Действия',
+  'myOrders.deleteOrder': 'Удалить заказ',
+  'myOrders.deleteConfirmTitle': 'Подтверждение удаления',
+  'myOrders.deleteConfirmDescription': 'Вы уверены, что хотите удалить этот заказ? Это действие нельзя отменить.',
+  'myOrders.orderDeleted': 'Заказ успешно удален',
+  'myOrders.cannotDeleteAfter8am': 'Заказ можно удалить только до 8:00 утра дня выдачи',
+  'myOrders.cannotDeletePastOrders': 'Нельзя удалить заказ за прошедший день',
+  'myOrders.deleteFailed': 'Не удалось удалить заказ',
+  'myOrders.canDeleteOnlyPending': 'Можно удалить только заказы со статусом "В ожидании"',
   
   // Operator specific  
   'operator.currentMealPeriod': 'Текущий период питания',

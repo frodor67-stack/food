@@ -1576,6 +1576,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Удаление заказа
+  app.delete("/api/orders/:orderId", async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.orderId);
+      const currentUser = req.user as any;
+
+      if (!currentUser) {
+        return res.status(401).json({ message: "Требуется авторизация" });
+      }
+
+      // Получаем заказ для проверки
+      const order = await storage.getOrderById(orderId);
+      if (!order) {
+        return res.status(404).json({ message: "Заказ не найден" });
+      }
+
+      // Нельзя удалять уже выданные заказы (для всех пользователей, включая админов)
+      if (order.status === 'picked_up') {
+        return res.status(400).json({ message: "Нельзя удалить уже выданный заказ" });
+      }
+
+      // Проверяем права доступа
+      const isAdmin = currentUser.role === 'admin' || currentUser.role === 'superadmin';
+      const isOwner = order.userId === currentUser.id;
+
+      if (!isAdmin && !isOwner) {
+        return res.status(403).json({ message: "Недостаточно прав для удаления этого заказа" });
+      }
+
+      // Пользователи могут удалять только свои подтвержденные заказы (статус 'confirmed')
+      // Админы могут удалять любые заказы (но не picked_up - проверка выше)
+      if (!isAdmin && order.status !== 'confirmed') {
+        return res.status(403).json({ message: "Можно удалить только подтвержденные заказы" });
+      }
+
+      // Проверяем временное ограничение - можно удалить только до 8:00 утра дня выдачи заказа
+      const orderDate = new Date(order.date);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      orderDate.setHours(0, 0, 0, 0);
+      
+      // Запрещаем удаление заказов за прошедшие дни
+      if (orderDate.getTime() < today.getTime()) {
+        return res.status(400).json({ 
+          message: "Нельзя удалить заказ за прошедший день" 
+        });
+      }
+      
+      // Для заказа на сегодня проверяем, что текущее время до 8:00
+      if (orderDate.getTime() === today.getTime()) {
+        const currentHour = new Date().getHours();
+        const currentMinute = new Date().getMinutes();
+        const currentTimeInMinutes = currentHour * 60 + currentMinute;
+        const cutoffTimeInMinutes = 8 * 60; // 8:00 утра
+        
+        if (currentTimeInMinutes >= cutoffTimeInMinutes) {
+          return res.status(400).json({ 
+            message: "Заказ можно удалить только до 8:00 утра дня выдачи" 
+          });
+        }
+      }
+
+      // Для будущих заказов удаление разрешено в любое время
+
+      // Удаляем заказ
+      await storage.deleteOrder(orderId);
+
+      // Логируем действие
+      await logAuditAction(req, {
+        userId: currentUser.id,
+        action: "delete_order",
+        entityType: "order",
+        entityId: orderId,
+        details: { 
+          orderId, 
+          mealType: order.mealType, 
+          date: order.date,
+          status: order.status,
+          deletedBy: isAdmin ? 'admin' : 'user'
+        },
+      });
+
+      res.json({ message: "Заказ успешно удален" });
+    } catch (error) {
+      console.error("Delete order error:", error);
+      res.status(500).json({ message: "Ошибка удаления заказа" });
+    }
+  });
+
   // Получение списка пользователей
   app.get("/api/users", async (req, res) => {
     try {

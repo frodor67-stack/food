@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Edit2, X, Check } from "lucide-react";
+import { Loader2, Edit2, X, Check, Trash2 } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -19,6 +19,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
@@ -33,6 +43,7 @@ export const MyOrders = (): JSX.Element => {
   const { t, language } = useLanguage();
   const [editingOrderId, setEditingOrderId] = useState<number | null>(null);
   const [newPickupLocationId, setNewPickupLocationId] = useState<number | null>(null);
+  const [deletingOrderId, setDeletingOrderId] = useState<number | null>(null);
   
   // Получаем локаль date-fns на основе выбранного языка
   const getDateLocale = () => {
@@ -77,6 +88,28 @@ export const MyOrders = (): JSX.Element => {
     },
   });
 
+  const deleteOrderMutation = useMutation({
+    mutationFn: async (orderId: number) => {
+      return await apiRequest(`/api/orders/${orderId}`, 'DELETE');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/orders/${user?.id}`] });
+      toast({
+        title: t('common.success'),
+        description: t('myOrders.orderDeleted'),
+      });
+      setDeletingOrderId(null);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: t('common.error'),
+        description: error.message || t('myOrders.deleteFailed'),
+      });
+      setDeletingOrderId(null);
+    },
+  });
+
   // Проверяем, можно ли изменить место выдачи для заказа
   const canEditPickupLocation = (orderDate: string): boolean => {
     const order = new Date(orderDate);
@@ -103,6 +136,32 @@ export const MyOrders = (): JSX.Element => {
     return true;
   };
 
+  // Проверяем, можно ли удалить заказ
+  const canDeleteOrder = (orderDate: string): boolean => {
+    const order = new Date(orderDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    order.setHours(0, 0, 0, 0);
+    
+    // Запрещаем удаление заказов за прошедшие дни
+    if (order.getTime() < today.getTime()) {
+      return false;
+    }
+    
+    // Для заказа на сегодня проверяем, что текущее время до 8:00
+    if (order.getTime() === today.getTime()) {
+      const currentHour = new Date().getHours();
+      const currentMinute = new Date().getMinutes();
+      const currentTimeInMinutes = currentHour * 60 + currentMinute;
+      const cutoffTimeInMinutes = 8 * 60; // 8:00 утра
+      
+      return currentTimeInMinutes < cutoffTimeInMinutes;
+    }
+    
+    // Для будущих заказов удаление разрешено
+    return true;
+  };
+
   const handleStartEdit = (order: OrderWithLocation) => {
     setEditingOrderId(order.id);
     setNewPickupLocationId(order.pickupLocationId);
@@ -123,6 +182,24 @@ export const MyOrders = (): JSX.Element => {
       return;
     }
     updateLocationMutation.mutate({ orderId, pickupLocationId: newPickupLocationId });
+  };
+
+  const handleDeleteClick = (order: OrderWithLocation) => {
+    if (!canDeleteOrder(order.date)) {
+      toast({
+        variant: "destructive",
+        title: t('common.error'),
+        description: t('myOrders.cannotDeleteAfter8am'),
+      });
+      return;
+    }
+    setDeletingOrderId(order.id);
+  };
+
+  const handleConfirmDelete = () => {
+    if (deletingOrderId) {
+      deleteOrderMutation.mutate(deletingOrderId);
+    }
   };
 
   return (
@@ -289,16 +366,28 @@ export const MyOrders = (): JSX.Element => {
                             </Button>
                           </>
                         ) : (
-                          canEditPickupLocation(order.date) && order.status === 'confirmed' && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => handleStartEdit(order)}
-                              data-testid={`button-edit-${order.id}`}
-                            >
-                              <Edit2 className="h-4 w-4 text-gray-600" />
-                            </Button>
-                          )
+                          <>
+                            {canEditPickupLocation(order.date) && order.status === 'confirmed' && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleStartEdit(order)}
+                                data-testid={`button-edit-${order.id}`}
+                              >
+                                <Edit2 className="h-4 w-4 text-gray-600" />
+                              </Button>
+                            )}
+                            {canDeleteOrder(order.date) && order.status === 'confirmed' && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => handleDeleteClick(order)}
+                                data-testid={`button-delete-${order.id}`}
+                              >
+                                <Trash2 className="h-4 w-4 text-red-600" />
+                              </Button>
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -381,18 +470,32 @@ export const MyOrders = (): JSX.Element => {
                           </span>
                         )}
                       </div>
-                      {canEditPickupLocation(order.date) && order.status === 'confirmed' && editingOrderId !== order.id && (
+                      {order.status === 'confirmed' && editingOrderId !== order.id && (canEditPickupLocation(order.date) || canDeleteOrder(order.date)) && (
                         <div className="flex gap-2 pt-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleStartEdit(order)}
-                            className="w-full"
-                            data-testid={`button-edit-mobile-${order.id}`}
-                          >
-                            <Edit2 className="h-4 w-4 mr-1" />
-                            {t('myOrders.editLocation')}
-                          </Button>
+                          {canEditPickupLocation(order.date) && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleStartEdit(order)}
+                              className="flex-1"
+                              data-testid={`button-edit-mobile-${order.id}`}
+                            >
+                              <Edit2 className="h-4 w-4 mr-1" />
+                              {t('myOrders.editLocation')}
+                            </Button>
+                          )}
+                          {canDeleteOrder(order.date) && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleDeleteClick(order)}
+                              className="flex-1"
+                              data-testid={`button-delete-mobile-${order.id}`}
+                            >
+                              <Trash2 className="h-4 w-4 mr-1 text-red-600" />
+                              {t('myOrders.deleteOrder')}
+                            </Button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -403,6 +506,34 @@ export const MyOrders = (): JSX.Element => {
           </CardContent>
         </Card>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deletingOrderId !== null} onOpenChange={(open) => !open && setDeletingOrderId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('myOrders.confirmDeleteTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('myOrders.confirmDeleteMessage')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">
+              {t('common.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-red-600 hover:bg-red-700"
+              data-testid="button-confirm-delete"
+            >
+              {deleteOrderMutation.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                t('common.delete')
+              )}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ShoppingCart, Users, Building2, FileText, Search, Filter, Download, LogOut, Lock } from "lucide-react";
+import { ShoppingCart, Users, Building2, FileText, Search, Filter, Download, LogOut, Lock, Trash2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +13,16 @@ import { useToast } from "@/hooks/use-toast";
 import { Order } from "@shared/schema";
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export const AdminOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
@@ -21,6 +31,7 @@ export const AdminOrders = (): JSX.Element => {
   const [searchTerm, setSearchTerm] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState("all");
   const [currentOrderPage, setCurrentOrderPage] = React.useState(1);
+  const [deletingOrderId, setDeletingOrderId] = React.useState<number | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -48,6 +59,72 @@ export const AdminOrders = (): JSX.Element => {
       });
     },
   });
+
+  const deleteOrderMutation = useMutation({
+    mutationFn: async (orderId: number) => {
+      return await apiRequest(`/api/orders/${orderId}`, 'DELETE');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/orders'] });
+      toast({
+        title: t('common.success'),
+        description: t('myOrders.orderDeleted'),
+      });
+      setDeletingOrderId(null);
+    },
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: t('common.error'),
+        description: error.message || t('myOrders.deleteFailed'),
+      });
+      setDeletingOrderId(null);
+    },
+  });
+
+  // Проверяем, можно ли удалить заказ (для админов - проверка только времени)
+  const canDeleteOrder = (orderDate: string): boolean => {
+    const order = new Date(orderDate);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    order.setHours(0, 0, 0, 0);
+    
+    // Запрещаем удаление заказов за прошедшие дни
+    if (order.getTime() < today.getTime()) {
+      return false;
+    }
+    
+    // Для заказа на сегодня проверяем, что текущее время до 8:00
+    if (order.getTime() === today.getTime()) {
+      const currentHour = new Date().getHours();
+      const currentMinute = new Date().getMinutes();
+      const currentTimeInMinutes = currentHour * 60 + currentMinute;
+      const cutoffTimeInMinutes = 8 * 60; // 8:00 утра
+      
+      return currentTimeInMinutes < cutoffTimeInMinutes;
+    }
+    
+    // Для будущих заказов удаление разрешено
+    return true;
+  };
+
+  const handleDeleteClick = (order: Order) => {
+    if (!canDeleteOrder(order.date)) {
+      toast({
+        variant: "destructive",
+        title: t('common.error'),
+        description: t('myOrders.cannotDeleteAfter8am'),
+      });
+      return;
+    }
+    setDeletingOrderId(order.id);
+  };
+
+  const handleConfirmDelete = () => {
+    if (deletingOrderId) {
+      deleteOrderMutation.mutate(deletingOrderId);
+    }
+  };
 
   const filteredOrders = orders.filter(order => {
     const matchesSearch = order.notes?.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -397,9 +474,21 @@ export const AdminOrders = (): JSX.Element => {
                             </Select>
                           </td>
                           <td className="py-4 px-4">
-                            <Button variant="outline" size="sm">
-                              {t('common.details')}
-                            </Button>
+                            <div className="flex gap-2">
+                              <Button variant="outline" size="sm">
+                                {t('common.details')}
+                              </Button>
+                              {canDeleteOrder(order.date) && (
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => handleDeleteClick(order)}
+                                  data-testid={`button-delete-admin-${order.id}`}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-600" />
+                                </Button>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))
@@ -467,6 +556,16 @@ export const AdminOrders = (): JSX.Element => {
                             <SelectItem value="picked_up">{t('myOrders.status.picked_up')}</SelectItem>
                           </SelectContent>
                         </Select>
+                        {canDeleteOrder(order.date) && (
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => handleDeleteClick(order)}
+                            data-testid={`button-delete-admin-mobile-${order.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-red-600" />
+                          </Button>
+                        )}
                       </div>
                     </div>
                   ))
@@ -534,6 +633,30 @@ export const AdminOrders = (): JSX.Element => {
           </Card>
         </main>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={deletingOrderId !== null} onOpenChange={(open) => !open && setDeletingOrderId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('myOrders.confirmDeleteTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('myOrders.confirmDeleteMessage')}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete-admin">
+              {t('common.cancel')}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-red-600 hover:bg-red-700"
+              data-testid="button-confirm-delete-admin"
+            >
+              {t('common.delete')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

@@ -141,6 +141,14 @@ export default {
   "myOrders.orderId": "Sipariş",
   "myOrders.id": "ID",
   "myOrders.actions": "İşlemler",
+  "myOrders.deleteOrder": "Siparişi Sil",
+  "myOrders.deleteConfirmTitle": "Silme Onayı",
+  "myOrders.deleteConfirmDescription": "Bu siparişi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+  "myOrders.orderDeleted": "Sipariş başarıyla silindi",
+  "myOrders.cannotDeleteAfter8am": "Siparişler sadece teslim günü saat 08:00'den önce silinebilir",
+  "myOrders.cannotDeletePastOrders": "Geçmiş siparişler silinemez",
+  "myOrders.deleteFailed": "Sipariş silinemedi",
+  "myOrders.canDeleteOnlyPending": "Sadece Beklemede durumundaki siparişler silinebilir",
 
   // User Profile
   "profile.title": "Kullanıcı Profili",
