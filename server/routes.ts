@@ -1580,10 +1580,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/orders/:orderId", async (req, res) => {
     try {
       const orderId = parseInt(req.params.orderId);
-      const currentUser = req.user as any;
+      const userId = req.headers['x-user-id'];
 
-      if (!currentUser) {
+      if (!userId) {
         return res.status(401).json({ message: "Требуется авторизация" });
+      }
+
+      // Получаем текущего пользователя
+      const currentUser = await storage.getUser(parseInt(userId as string));
+      if (!currentUser) {
+        return res.status(401).json({ message: "Пользователь не найден" });
       }
 
       // Получаем заказ для проверки
