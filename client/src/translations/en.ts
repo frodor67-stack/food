@@ -24,6 +24,8 @@ export default {
   "common.details": "Details",
   "common.actions": "Actions",
   "common.updated": "Updated",
+  "common.success": "Success",
+  "common.error": "Error",
   "common.notSpecified": "Not specified",
   "common.user": "User",
   "common.order": "Order",

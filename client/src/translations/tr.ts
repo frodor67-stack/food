@@ -24,6 +24,8 @@ export default {
   "common.details": "Detaylar",
   "common.actions": "İşlemler",
   "common.updated": "Güncellendi",
+  "common.success": "Başarılı",
+  "common.error": "Hata",
   "common.notSpecified": "Belirtilmemiş",
   "common.user": "Kullanıcı",
   "common.order": "Sipariş",

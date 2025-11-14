@@ -24,6 +24,8 @@ export default {
   'common.details': 'Детали',
   'common.actions': 'Действия',
   'common.updated': 'Обновлено',
+  'common.success': 'Успешно',
+  'common.error': 'Ошибка',
   'common.notSpecified': 'Не указано',
   'common.user': 'Пользователь',
   'common.order': 'Заказ',
