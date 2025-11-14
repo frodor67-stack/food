@@ -141,6 +141,8 @@ export default {
   "myOrders.id": "ID",
   "myOrders.actions": "Actions",
   "myOrders.deleteOrder": "Delete Order",
+  "myOrders.confirmDeleteTitle": "Delete Confirmation",
+  "myOrders.confirmDeleteMessage": "Are you sure you want to delete this order? This action cannot be undone.",
   "myOrders.deleteConfirmTitle": "Delete Confirmation",
   "myOrders.deleteConfirmDescription": "Are you sure you want to delete this order? This action cannot be undone.",
   "myOrders.orderDeleted": "Order successfully deleted",

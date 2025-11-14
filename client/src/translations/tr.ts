@@ -142,6 +142,8 @@ export default {
   "myOrders.id": "ID",
   "myOrders.actions": "İşlemler",
   "myOrders.deleteOrder": "Siparişi Sil",
+  "myOrders.confirmDeleteTitle": "Silme Onayı",
+  "myOrders.confirmDeleteMessage": "Bu siparişi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
   "myOrders.deleteConfirmTitle": "Silme Onayı",
   "myOrders.deleteConfirmDescription": "Bu siparişi silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
   "myOrders.orderDeleted": "Sipariş başarıyla silindi",

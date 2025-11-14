@@ -327,6 +327,8 @@ export default {
   'myOrders.id': 'ID',
   'myOrders.actions': 'Действия',
   'myOrders.deleteOrder': 'Удалить заказ',
+  'myOrders.confirmDeleteTitle': 'Подтверждение удаления',
+  'myOrders.confirmDeleteMessage': 'Вы уверены, что хотите удалить этот заказ? Это действие нельзя отменить.',
   'myOrders.deleteConfirmTitle': 'Подтверждение удаления',
   'myOrders.deleteConfirmDescription': 'Вы уверены, что хотите удалить этот заказ? Это действие нельзя отменить.',
   'myOrders.orderDeleted': 'Заказ успешно удален',
