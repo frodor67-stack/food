@@ -185,6 +185,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
         case "4": return 2;
         case "6": return 3;
         case "9": return 3;
+        case "16": return 4;
         case "20": return 4;
         default: return 2;
       }
@@ -268,6 +269,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       case "4": return "grid-cols-2";
       case "6": return "grid-cols-2 md:grid-cols-3";
       case "9": return "grid-cols-3";
+      case "16": return "grid-cols-4";
       case "20": return "grid-cols-4";
       default: return "grid-cols-2";
     }
@@ -325,6 +327,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                     <SelectItem value="4">{t('qr.qrPerPage4')}</SelectItem>
                     <SelectItem value="6">{t('qr.qrPerPage6')}</SelectItem>
                     <SelectItem value="9">{t('qr.qrPerPage9')}</SelectItem>
+                    <SelectItem value="16">16 QR (4×4)</SelectItem>
                     <SelectItem value="20">20 QR (4×5)</SelectItem>
                   </SelectContent>
                 </Select>
