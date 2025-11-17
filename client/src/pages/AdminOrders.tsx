@@ -23,6 +23,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 export const AdminOrders = (): JSX.Element => {
   const { user, logout } = useAuth();
@@ -557,14 +563,25 @@ export const AdminOrders = (): JSX.Element => {
                           </SelectContent>
                         </Select>
                         {canDeleteOrder(order.date) && (
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => handleDeleteClick(order)}
-                            data-testid={`button-delete-admin-mobile-${order.id}`}
-                          >
-                            <Trash2 className="h-4 w-4 text-red-600" />
-                          </Button>
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => handleDeleteClick(order)}
+                                  className="h-8 w-8 p-0"
+                                  aria-label={t('myOrders.deleteOrder')}
+                                  data-testid={`button-delete-admin-mobile-${order.id}`}
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-600" />
+                                </Button>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{t('myOrders.deleteOrder')}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
                         )}
                       </div>
                     </div>

@@ -29,6 +29,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useLanguage } from '@/context/LanguageContext';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
@@ -471,31 +477,47 @@ export const MyOrders = (): JSX.Element => {
                         )}
                       </div>
                       {order.status === 'confirmed' && editingOrderId !== order.id && (canEditPickupLocation(order.date) || canDeleteOrder(order.date)) && (
-                        <div className="flex gap-2 pt-2">
-                          {canEditPickupLocation(order.date) && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleStartEdit(order)}
-                              className="flex-1"
-                              data-testid={`button-edit-mobile-${order.id}`}
-                            >
-                              <Edit2 className="h-4 w-4 mr-1" />
-                              {t('myOrders.editLocation')}
-                            </Button>
-                          )}
-                          {canDeleteOrder(order.date) && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleDeleteClick(order)}
-                              className="flex-1"
-                              data-testid={`button-delete-mobile-${order.id}`}
-                            >
-                              <Trash2 className="h-4 w-4 mr-1 text-red-600" />
-                              {t('myOrders.deleteOrder')}
-                            </Button>
-                          )}
+                        <div className="flex gap-2 pt-2 justify-end">
+                          <TooltipProvider>
+                            {canEditPickupLocation(order.date) && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleStartEdit(order)}
+                                    className="h-8 w-8 p-0"
+                                    aria-label={t('myOrders.editLocation')}
+                                    data-testid={`button-edit-mobile-${order.id}`}
+                                  >
+                                    <Edit2 className="h-4 w-4" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>{t('myOrders.editLocation')}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            )}
+                            {canDeleteOrder(order.date) && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleDeleteClick(order)}
+                                    className="h-8 w-8 p-0"
+                                    aria-label={t('myOrders.deleteOrder')}
+                                    data-testid={`button-delete-mobile-${order.id}`}
+                                  >
+                                    <Trash2 className="h-4 w-4 text-red-600" />
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>{t('myOrders.deleteOrder')}</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            )}
+                          </TooltipProvider>
                         </div>
                       )}
                     </div>
