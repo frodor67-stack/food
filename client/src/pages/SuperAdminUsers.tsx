@@ -63,7 +63,7 @@ export default function SuperAdminUsers() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<"user" | "operator" | "admin" | "superadmin" | "supplier">("user");
+  const [activeTab, setActiveTab] = useState<"user" | "operator" | "admin" | "superadmin" | "supplier" | "accountant">("user");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -549,6 +549,7 @@ export default function SuperAdminUsers() {
                           <SelectItem value="admin">Администратор</SelectItem>
                           <SelectItem value="superadmin">СуперАдмин</SelectItem>
                           <SelectItem value="supplier">Поставщик</SelectItem>
+                          <SelectItem value="accountant">Бухгалтер</SelectItem>
                         </SelectContent>
                       </Select>
                       <p className="text-xs text-gray-500">
@@ -584,6 +585,42 @@ export default function SuperAdminUsers() {
                       />
                     </div>
 
+                    {/* Accountant Restrictions */}
+                    {form.watch("role") === "accountant" && (
+                      <div className="space-y-3 p-4 bg-teal-50 rounded-lg border border-teal-200">
+                        <h4 className="font-semibold text-sm text-teal-900">Ограничения доступа бухгалтера</h4>
+                        
+                        <div className="space-y-2">
+                          <Label className="text-sm font-medium">Организации</Label>
+                          <p className="text-xs text-gray-600">
+                            Бухгалтер сможет формировать отчеты только по выбранным организациям
+                          </p>
+                          <div className="space-y-2 max-h-40 overflow-y-auto">
+                            {Array.isArray(organizations) && organizations.map((org: any) => (
+                              <div key={org.id} className="flex items-center space-x-2">
+                                <Checkbox
+                                  id={`create-accountant-org-${org.id}`}
+                                  checked={form.watch("allowedOrganizationIds")?.includes(org.id)}
+                                  onCheckedChange={(checked) => {
+                                    const current = form.watch("allowedOrganizationIds") || [];
+                                    if (checked) {
+                                      form.setValue("allowedOrganizationIds", [...current, org.id]);
+                                    } else {
+                                      form.setValue("allowedOrganizationIds", current.filter(id => id !== org.id));
+                                    }
+                                  }}
+                                  data-testid={`checkbox-create-accountant-org-${org.id}`}
+                                />
+                                <Label htmlFor={`create-accountant-org-${org.id}`} className="text-sm font-normal cursor-pointer">
+                                  {org.name}
+                                </Label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     <DialogFooter>
                       <Button
                         type="submit"
@@ -601,8 +638,8 @@ export default function SuperAdminUsers() {
           </CardHeader>
           
           <CardContent>
-            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "user" | "operator" | "admin" | "superadmin" | "supplier")}>
-              <TabsList className="grid w-full grid-cols-5 mb-6">
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "user" | "operator" | "admin" | "superadmin" | "supplier" | "accountant")}>
+              <TabsList className="grid w-full grid-cols-6 mb-6">
                 <TabsTrigger value="user" data-testid="tab-employees">
                   Сотрудники
                 </TabsTrigger>
@@ -618,9 +655,12 @@ export default function SuperAdminUsers() {
                 <TabsTrigger value="supplier" data-testid="tab-suppliers">
                   Поставщики
                 </TabsTrigger>
+                <TabsTrigger value="accountant" data-testid="tab-accountants">
+                  Бухгалтеры
+                </TabsTrigger>
               </TabsList>
 
-              {["user", "operator", "admin", "superadmin", "supplier"].map((role) => {
+              {["user", "operator", "admin", "superadmin", "supplier", "accountant"].map((role) => {
                 const filteredUsers = users?.filter((u: any) => u.role === role) || [];
                 
                 return (
