@@ -500,7 +500,7 @@ export default function SuperAdminUsers() {
                     Добавить пользователя
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md">
+                <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>Создать нового пользователя</DialogTitle>
                     <DialogDescription>
