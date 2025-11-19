@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LogOut, UserPlus, Pencil, Trash2, Users, Shield, Mail, FileText, Settings, Database, Upload, Download, QrCode } from "lucide-react";
+import { LogOut, UserPlus, Pencil, Trash2, Users, Shield, Mail, FileText, Settings, Database, Upload, Download, QrCode, RefreshCw, History } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -424,6 +424,24 @@ export default function SuperAdminUsers() {
             >
               <FileText className="h-5 w-5" />
               <span>{t('auditLogs')}</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/ftp-sync")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-ftp-sync"
+            >
+              <RefreshCw className="h-5 w-5" />
+              <span>{t('ftpSync.title')}</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/sync-history")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-sync-history"
+            >
+              <History className="h-5 w-5" />
+              <span>{t('ftpSync.syncHistory')}</span>
             </button>
           </nav>
 

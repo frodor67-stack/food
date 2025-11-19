@@ -132,6 +132,35 @@ export const auditLogs = pgTable("audit_logs", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const ftpSyncSettings = pgTable("ftp_sync_settings", {
+  id: serial("id").primaryKey(),
+  host: text("host").notNull(),
+  port: integer("port").notNull().default(21),
+  path: text("path").notNull().default("/"),
+  username: text("username").notNull(),
+  password: text("password").notNull(),
+  cronSchedule: text("cron_schedule").notNull().default("0 2 * * *"), // Every day at 2:00 AM by default
+  notificationEmail: text("notification_email"),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const syncLogs = pgTable("sync_logs", {
+  id: serial("id").primaryKey(),
+  status: text("status").notNull(), // success, error, partial
+  startedAt: timestamp("started_at").notNull(),
+  completedAt: timestamp("completed_at"),
+  filesProcessed: integer("files_processed").notNull().default(0),
+  employeesAdded: integer("employees_added").notNull().default(0),
+  employeesUpdated: integer("employees_updated").notNull().default(0),
+  organizationsCreated: integer("organizations_created").notNull().default(0),
+  errors: jsonb("errors"), // Array of error objects
+  triggeredBy: text("triggered_by").notNull(), // manual, scheduled
+  triggeredByUserId: integer("triggered_by_user_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
@@ -195,6 +224,17 @@ export const insertAuditLogSchema = createInsertSchema(auditLogs).omit({
   createdAt: true,
 });
 
+export const insertFtpSyncSettingsSchema = createInsertSchema(ftpSyncSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSyncLogSchema = createInsertSchema(syncLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Organization = typeof organizations.$inferSelect;
@@ -215,6 +255,10 @@ export type EmailRecipient = typeof emailRecipients.$inferSelect;
 export type InsertEmailRecipient = z.infer<typeof insertEmailRecipientSchema>;
 export type AuditLog = typeof auditLogs.$inferSelect;
 export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+export type FtpSyncSettings = typeof ftpSyncSettings.$inferSelect;
+export type InsertFtpSyncSettings = z.infer<typeof insertFtpSyncSettingsSchema>;
+export type SyncLog = typeof syncLogs.$inferSelect;
+export type InsertSyncLog = z.infer<typeof insertSyncLogSchema>;
 
 // Расширенный тип Order с информацией о месте выдачи
 export type OrderWithLocation = Order & {

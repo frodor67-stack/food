@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { startEmailScheduler } from "./email-scheduler";
+import { startFtpScheduler } from "./ftp-scheduler";
 
 const app = express();
 app.use(express.json({ limit: '50mb' }));
@@ -58,6 +59,16 @@ app.use((req, res, next) => {
     log("Starting email scheduler...");
     startEmailScheduler();
     log("Email scheduler started");
+
+    // Start FTP scheduler for automatic employee synchronization
+    log("Starting FTP scheduler...");
+    try {
+      await startFtpScheduler();
+      log("FTP scheduler started");
+    } catch (error: any) {
+      log(`Warning: FTP scheduler failed to start: ${error.message}`, "error");
+      log("Application will continue without FTP synchronization");
+    }
 
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;

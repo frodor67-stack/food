@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LogOut, FileText, Filter, X, Users, Shield, Mail, Settings, ChevronDown, ChevronRight } from "lucide-react";
+import { LogOut, FileText, Filter, X, Users, Shield, Mail, Settings, ChevronDown, ChevronRight, RefreshCw, History } from "lucide-react";
 import { format } from "date-fns";
 import { ru, enUS, tr } from 'date-fns/locale';
 import { useLanguage } from '@/context/LanguageContext';
@@ -200,6 +200,24 @@ export default function SuperAdminAuditLogs() {
             >
               <FileText className="h-5 w-5" />
               <span>{t('auditLogs')}</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/ftp-sync")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-ftp-sync"
+            >
+              <RefreshCw className="h-5 w-5" />
+              <span>{t('ftpSync.title')}</span>
+            </button>
+            
+            <button
+              onClick={() => setLocation("/superadmin/sync-history")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-sync-history"
+            >
+              <History className="h-5 w-5" />
+              <span>{t('ftpSync.syncHistory')}</span>
             </button>
           </nav>
         </div>

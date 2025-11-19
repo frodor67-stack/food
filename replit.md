@@ -44,6 +44,7 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 -   **Database Backup & Restore**: SuperAdmins can export/import database to/from JSON, including version control and validation to prevent duplicates.
 -   **Internationalization**: Full multi-language support (Russian, English, Turkish) with dynamic date localization. Language persists across sessions.
 -   **Mass QR Code Printing**: Dialog for batch generation and printing of QR codes for employees across organizations. Includes Zod validation, access control, audit logging, print settings (size, layout), and preview.
+-   **FTP Employee Synchronization**: Automated employee data synchronization from external FTP server. JSON file format parsing with support for fields: ТабельныйНомер (employee_id), Организация (organization), ФИО (full name), ФизическоеЛицоКод (employee_code). Auto-creates organizations if not found. Updates existing employees by employee_code (organization only), creates new employees with default password "123456". Configurable cron schedule, FTP credentials, notification email. Tracks sync history (added/updated counts, errors) in `sync_logs` table. SuperAdmin interface for settings management, connection testing, manual sync trigger, and history viewing. Email notifications sent after each sync via SMTP.
 
 ### System Design Choices
 -   **Database ORM**: Drizzle ORM with PostgreSQL dialect and Drizzle Kit for migrations.
@@ -61,6 +62,9 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 -   **HTTP Client**: Fetch API, integrated with TanStack React Query.
 -   **QR Scanner**: `html5-qrcode`.
 -   **Excel Export**: `exceljs`.
+-   **FTP Client**: `basic-ftp` for FTP protocol operations.
+-   **Cron Scheduler**: `node-cron` for scheduled tasks.
+-   **Email**: `nodemailer` for SMTP email notifications.
 -   **Database Driver**: `@neondatabase/serverless`.
 -   **ORM**: `drizzle-orm`, `drizzle-kit`.
 -   **Session Store**: `connect-pg-simple`.

@@ -1,13 +1,15 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserSchema, createUserWithPasswordSchema, insertSmtpSettingsSchema, insertEmailRecipientSchema, type Order, organizations, locations, pickupLocations, users, menuItems, orders, orderItems, smtpSettings, emailRecipients, auditLogs } from "@shared/schema";
+import { insertUserSchema, createUserWithPasswordSchema, insertSmtpSettingsSchema, insertEmailRecipientSchema, insertFtpSyncSettingsSchema, type Order, organizations, locations, pickupLocations, users, menuItems, orders, orderItems, smtpSettings, emailRecipients, auditLogs, ftpSyncSettings, syncLogs } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
 import { z } from "zod";
 import { db } from "./db";
 import { sql, eq } from "drizzle-orm";
 import { generateEmployeeQRCode } from "./qr";
 import { logAuditAction } from "./audit-logger";
+import { performSync, testFtpConnection } from "./ftpSync";
+import { updateFtpSchedule } from "./ftp-scheduler";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Validate database connection at startup
@@ -3558,6 +3560,203 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error generating accountant report:", error);
       res.status(500).json({ message: "Ошибка формирования отчета", error: error.message });
+    }
+  });
+
+  // FTP Sync Settings - Get settings
+  app.get("/api/superadmin/ftp-settings", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUser(parseInt(userId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const settings = await db.query.ftpSyncSettings.findFirst({
+        where: (ftpSyncSettings, { eq }) => eq(ftpSyncSettings.active, true),
+      });
+
+      res.json(settings || null);
+    } catch (error: any) {
+      console.error("Error fetching FTP settings:", error);
+      res.status(500).json({ message: "Ошибка получения настроек FTP", error: error.message });
+    }
+  });
+
+  // FTP Sync Settings - Create or Update settings
+  app.post("/api/superadmin/ftp-settings", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUser(parseInt(userId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const settingsData = insertFtpSyncSettingsSchema.parse(req.body);
+
+      // Деактивируем все существующие настройки
+      await db
+        .update(ftpSyncSettings)
+        .set({ active: false })
+        .where(eq(ftpSyncSettings.active, true));
+
+      // Создаем новые настройки
+      const [newSettings] = await db
+        .insert(ftpSyncSettings)
+        .values(settingsData)
+        .returning();
+
+      // Обновляем расписание FTP синхронизации
+      await updateFtpSchedule();
+
+      await logAuditAction(req, {
+        userId: userId ? parseInt(userId as string) : undefined,
+        action: "update_ftp_settings",
+        entityType: "ftp_sync_settings",
+        entityId: newSettings.id,
+        details: { cronSchedule: newSettings.cronSchedule },
+      });
+
+      res.json(newSettings);
+    } catch (error: any) {
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: fromZodError(error).message });
+      }
+      console.error("Error saving FTP settings:", error);
+      res.status(500).json({ message: "Ошибка сохранения настроек FTP", error: error.message });
+    }
+  });
+
+  // FTP Sync - Test connection
+  app.post("/api/superadmin/ftp-test", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUser(parseInt(userId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const { host, port, username, password, path } = req.body;
+
+      if (!host || !port || !username || !password || !path) {
+        return res.status(400).json({ message: "Все поля обязательны для заполнения" });
+      }
+
+      const result = await testFtpConnection({ host, port, username, password, path });
+
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error testing FTP connection:", error);
+      res.status(500).json({ 
+        success: false,
+        message: error.message || "Ошибка тестирования подключения FTP"
+      });
+    }
+  });
+
+  // FTP Sync - Trigger sync now
+  app.post("/api/superadmin/ftp-sync-now", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUser(parseInt(userId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      console.log("[FTP SYNC NOW] Manual sync triggered by user:", userId);
+
+      // Запускаем синхронизацию
+      const result = await performSync('manual', userId ? parseInt(userId as string) : undefined);
+
+      await logAuditAction(req, {
+        userId: userId ? parseInt(userId as string) : undefined,
+        action: "manual_ftp_sync",
+        entityType: "ftp_sync",
+        details: {
+          success: result.success,
+          employeesAdded: result.employeesAdded,
+          employeesUpdated: result.employeesUpdated,
+          errors: result.errors.length,
+        },
+      });
+
+      res.json(result);
+    } catch (error: any) {
+      console.error("Error triggering FTP sync:", error);
+      res.status(500).json({ 
+        success: false,
+        message: error.message || "Ошибка запуска синхронизации"
+      });
+    }
+  });
+
+  // FTP Sync - Get sync logs
+  app.get("/api/superadmin/sync-logs", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      // Дополнительная проверка - пользователь с таким ID действительно существует и является superadmin
+      const user = await storage.getUser(parseInt(userId as string));
+      if (!user || user.role !== 'superadmin') {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      const limit = parseInt(req.query.limit as string) || 50;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const logs = await db
+        .select()
+        .from(syncLogs)
+        .orderBy(sql`${syncLogs.createdAt} DESC`)
+        .limit(limit)
+        .offset(offset);
+
+      const totalCount = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(syncLogs);
+
+      res.json({
+        logs,
+        total: totalCount[0]?.count || 0,
+        limit,
+        offset,
+      });
+    } catch (error: any) {
+      console.error("Error fetching sync logs:", error);
+      res.status(500).json({ message: "Ошибка получения истории синхронизаций", error: error.message });
     }
   });
 

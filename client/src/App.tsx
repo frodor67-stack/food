@@ -34,6 +34,8 @@ import SuperAdminUsers from "@/pages/SuperAdminUsers";
 import SuperAdminSmtp from "@/pages/SuperAdminSmtp";
 import SuperAdminEmailRecipients from "@/pages/SuperAdminEmailRecipients";
 import SuperAdminAuditLogs from "@/pages/SuperAdminAuditLogs";
+import SuperAdminFtpSync from "@/pages/SuperAdminFtpSync";
+import SuperAdminSyncHistory from "@/pages/SuperAdminSyncHistory";
 
 function AppContent() {
   const { isAuthenticated, user } = useAuth();
@@ -80,6 +82,8 @@ function AppContent() {
           <Route path="/superadmin/smtp" component={SuperAdminSmtp} />
           <Route path="/superadmin/email-recipients" component={SuperAdminEmailRecipients} />
           <Route path="/superadmin/audit-logs" component={SuperAdminAuditLogs} />
+          <Route path="/superadmin/ftp-sync" component={SuperAdminFtpSync} />
+          <Route path="/superadmin/sync-history" component={SuperAdminSyncHistory} />
         </>
       ) : user?.role === 'admin' ? (
         <>
