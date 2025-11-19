@@ -21,6 +21,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useLanguage } from '@/context/LanguageContext';
 import { PrintQRCodes } from '@/components/PrintQRCodes';
+import { LoadingDialog } from "@/components/LoadingDialog";
 
 const roleTranslation: Record<string, string> = {
   user: "Сотрудник",
@@ -70,6 +71,8 @@ export default function SuperAdminUsers() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [editingUser, setEditingUser] = useState<any | null>(null);
   const [isPrintQRDialogOpen, setIsPrintQRDialogOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
 
   // Если пользователь не СуперАдмин, перенаправляем
   useEffect(() => {
@@ -307,6 +310,7 @@ export default function SuperAdminUsers() {
   };
 
   const handleExportDatabase = async () => {
+    setIsExporting(true);
     try {
       const response = await fetch('/api/superadmin/database/export', {
         method: 'GET',
@@ -339,6 +343,8 @@ export default function SuperAdminUsers() {
         description: error.message,
         variant: "destructive",
       });
+    } finally {
+      setIsExporting(false);
     }
   };
 
@@ -350,6 +356,7 @@ export default function SuperAdminUsers() {
       const file = e.target.files[0];
       if (!file) return;
 
+      setIsImporting(true);
       try {
         const text = await file.text();
         const data = JSON.parse(text);
@@ -369,6 +376,8 @@ export default function SuperAdminUsers() {
           description: error.message,
           variant: "destructive",
         });
+      } finally {
+        setIsImporting(false);
       }
     };
     fileInput.click();
@@ -1177,6 +1186,18 @@ export default function SuperAdminUsers() {
           organizations={organizations || []}
           open={isPrintQRDialogOpen}
           onOpenChange={setIsPrintQRDialogOpen}
+        />
+
+        <LoadingDialog
+          open={isExporting}
+          title={t('backup.exporting')}
+          description={t('backup.exportingDesc')}
+        />
+
+        <LoadingDialog
+          open={isImporting}
+          title={t('backup.importing')}
+          description={t('backup.importingDesc')}
         />
         </div>
       </main>
