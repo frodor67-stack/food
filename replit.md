@@ -32,7 +32,7 @@ FoodOrder is a full-stack web application designed for corporate food order mana
 -   **Backend Framework**: Express.js with TypeScript.
 -   **Database**: PostgreSQL, managed via Drizzle ORM.
 -   **API Design**: RESTful endpoints returning JSON.
--   **Authentication**: Role-based access (SuperAdmin, Admin, Operator, Supplier, User) with organization-based authentication. Login via employee ID and password, session persistence via `localStorage`. Supplier role has configurable read-only access to reports.
+-   **Authentication**: Role-based access (SuperAdmin, Admin, Operator, Supplier, Accountant, User) with organization-based authentication. Login via employee ID and password, session persistence via `localStorage`. Supplier role has configurable read-only access to reports. Accountant role has organization-filtered access to summary reports.
 -   **User Management**: Hierarchical organizations, global pickup locations, bulk user operations via JSON upload, full CRUD for all roles. Employee ID normalization (e.g., "ЗК-0003018" → "3018"). Uniqueness enforced for `employee_id` and `employee_code`.
 -   **Order Management**: Multi-step order creation, "Confirmed" and "Issued" statuses, admin panel, menu integration. Orders track `menuLanguage` for reporting.
 -   **Order Deletion**: Time-restricted order deletion (before 8:00 AM on pickup day only). Users can delete only their 'confirmed' orders. Admins can delete any 'confirmed' orders. 'Picked_up' orders cannot be deleted by anyone. All deletions logged in `audit_logs` with full context (orderId, mealType, date, status, deletedBy). Deletion UI in both MyOrders and AdminOrders with AlertDialog confirmation.

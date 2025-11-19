@@ -22,6 +22,7 @@ import { AdminUsers } from "@/pages/AdminUsers";
 import { AdminOrganizations } from "@/pages/AdminOrganizations";
 import { AdminReports } from "@/pages/AdminReports";
 import { AdminChangePassword } from "@/pages/AdminChangePassword";
+import { AccountantReports } from "@/pages/AccountantReports";
 import { InitDatabase } from "@/pages/InitDatabase";
 import OperatorLogin from "@/pages/OperatorLogin";
 import OperatorOrders from "@/pages/OperatorOrders";
@@ -41,7 +42,7 @@ function AppContent() {
   // Перенаправление после входа
   useEffect(() => {
     if (isAuthenticated && user) {
-      const loginPaths = ['/employee/login', '/admin/login', '/operator/login', '/superadmin/login', '/'];
+      const loginPaths = ['/employee/login', '/admin/login', '/operator/login', '/superadmin/login', '/accountant/login', '/'];
       if (loginPaths.includes(location)) {
         if (user.role === 'superadmin') {
           setLocation('/superadmin/users');
@@ -49,6 +50,8 @@ function AppContent() {
           setLocation('/admin/orders');
         } else if (user.role === 'supplier') {
           setLocation('/supplier/reports');
+        } else if (user.role === 'accountant') {
+          setLocation('/accountant/reports');
         } else if (user.role === 'operator') {
           setLocation('/operator/orders');
         } else {
@@ -64,6 +67,7 @@ function AppContent() {
       <Route path="/init-db" component={InitDatabase} />
       <Route path="/employee/login" component={EmployeeLogin} />
       <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/accountant/login" component={AdminLogin} />
       <Route path="/operator/login" component={OperatorLogin} />
       <Route path="/superadmin/login" component={SuperAdminLogin} />
       
@@ -90,6 +94,11 @@ function AppContent() {
         <>
           <Route path="/" component={AdminReports} />
           <Route path="/supplier/reports" component={AdminReports} />
+        </>
+      ) : user?.role === 'accountant' ? (
+        <>
+          <Route path="/" component={AccountantReports} />
+          <Route path="/accountant/reports" component={AccountantReports} />
         </>
       ) : user?.role === 'operator' ? (
         <>

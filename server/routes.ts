@@ -3393,6 +3393,174 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Accountant Reports - Сводный отчет по организациям
+  app.post('/api/accountant/reports/organization-summary', async (req, res) => {
+    try {
+      const { startDate, endDate, organizationIds } = req.body;
+
+      if (!startDate || !endDate) {
+        return res.status(400).json({ message: "Укажите период для отчета" });
+      }
+
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'accountant') {
+        return res.status(403).json({ message: "Доступ запрещен" });
+      }
+
+      // Получаем данные бухгалтера
+      const accountant = await storage.getUser(parseInt(userId as string));
+      if (!accountant || accountant.role !== 'accountant') {
+        return res.status(403).json({ message: "Доступ запрещен" });
+      }
+
+      // Применяем ограничения бухгалтера по организациям
+      let allowedOrgIds: number[] = [];
+      if (accountant.allowedOrganizationIds && accountant.allowedOrganizationIds.length > 0) {
+        if (organizationIds && organizationIds.length > 0) {
+          // Пересечение: только те организации, которые разрешены И выбраны
+          allowedOrgIds = organizationIds.filter((id: number) => 
+            accountant.allowedOrganizationIds!.includes(id)
+          );
+          // Если пересечение пустое - запрещаем доступ
+          if (allowedOrgIds.length === 0) {
+            return res.status(403).json({ message: "У вас нет доступа к выбранным организациям" });
+          }
+        } else {
+          // Не выбрано ничего - используем все разрешенные
+          allowedOrgIds = accountant.allowedOrganizationIds;
+        }
+      } else {
+        // У бухгалтера нет ограничений - используем выбранные или все
+        allowedOrgIds = organizationIds || [];
+      }
+
+      // Получаем все заказы
+      const allOrders = await storage.getAllOrders();
+
+      // Получаем организации
+      const allOrganizations = await storage.getAllOrganizations();
+
+      // Обогащаем заказы информацией о пользователях и организациях
+      const enrichedOrders = await Promise.all(
+        allOrders.map(async (order) => {
+          const user = await storage.getUser(order.userId);
+          const organization = user?.organizationId 
+            ? allOrganizations.find(org => org.id === user.organizationId)
+            : null;
+          
+          return {
+            ...order,
+            user: user ? {
+              id: user.id,
+              fullName: user.fullName,
+              employeeId: user.employeeId,
+              organizationId: user.organizationId
+            } : null,
+            organization: organization ? {
+              id: organization.id,
+              name: organization.name,
+              code: organization.code
+            } : null
+          };
+        })
+      );
+
+      // Фильтруем заказы по дате и организациям
+      const filteredOrders = enrichedOrders.filter(order => {
+        // Фильтр по дате
+        if (order.date < startDate || order.date > endDate) {
+          return false;
+        }
+        
+        // Фильтр по организациям (если указаны)
+        if (allowedOrgIds.length > 0) {
+          if (!order.user?.organizationId || !allowedOrgIds.includes(order.user.organizationId)) {
+            return false;
+          }
+        }
+
+        return true;
+      });
+
+      // Группируем данные по организациям
+      const organizationMap = new Map<number | string, {
+        id: number | string;
+        name: string;
+        code: string;
+        mealTypes: {
+          breakfast: number;
+          lunch: number;
+          dinner: number;
+          night: number;
+        };
+        total: number;
+      }>();
+
+      // Подсчитываем заказы по организациям
+      filteredOrders.forEach(order => {
+        const orgKey = order.organization ? order.organization.id : 'no-organization';
+        const orgName = order.organization ? order.organization.name : 'Без организации';
+        const orgCode = order.organization ? order.organization.code : 'N/A';
+
+        // Инициализируем организацию если её нет
+        if (!organizationMap.has(orgKey)) {
+          organizationMap.set(orgKey, {
+            id: orgKey,
+            name: orgName,
+            code: orgCode,
+            mealTypes: {
+              breakfast: 0,
+              lunch: 0,
+              dinner: 0,
+              night: 0
+            },
+            total: 0
+          });
+        }
+
+        const org = organizationMap.get(orgKey)!;
+
+        // Увеличиваем счетчики
+        org.total++;
+        if (order.mealType === 'breakfast') org.mealTypes.breakfast++;
+        else if (order.mealType === 'lunch') org.mealTypes.lunch++;
+        else if (order.mealType === 'dinner') org.mealTypes.dinner++;
+        else if (order.mealType === 'night') org.mealTypes.night++;
+      });
+
+      // Формируем итоговую структуру данных
+      const organizations = Array.from(organizationMap.values()).sort((a, b) => {
+        if (typeof a.name === 'string' && typeof b.name === 'string') {
+          return a.name.localeCompare(b.name, 'ru');
+        }
+        return 0;
+      });
+
+      // Подсчитываем общий итог
+      const grandTotal = organizations.reduce((acc, org) => ({
+        total: acc.total + org.total,
+        breakfast: acc.breakfast + org.mealTypes.breakfast,
+        lunch: acc.lunch + org.mealTypes.lunch,
+        dinner: acc.dinner + org.mealTypes.dinner,
+        night: acc.night + org.mealTypes.night
+      }), { total: 0, breakfast: 0, lunch: 0, dinner: 0, night: 0 });
+
+      res.json({
+        startDate,
+        endDate,
+        organizations,
+        grandTotal,
+        totalOrders: filteredOrders.length
+      });
+
+    } catch (error: any) {
+      console.error("Error generating accountant report:", error);
+      res.status(500).json({ message: "Ошибка формирования отчета", error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

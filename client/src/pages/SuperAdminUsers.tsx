@@ -27,7 +27,8 @@ const roleTranslation: Record<string, string> = {
   admin: "Администратор",
   operator: "Оператор",
   superadmin: "СуперАдмин",
-  supplier: "Поставщик"
+  supplier: "Поставщик",
+  accountant: "Бухгалтер"
 };
 
 const roleColors: Record<string, string> = {
@@ -35,13 +36,14 @@ const roleColors: Record<string, string> = {
   admin: "bg-red-100 text-red-800",
   operator: "bg-green-100 text-green-800",
   superadmin: "bg-purple-100 text-purple-800",
-  supplier: "bg-orange-100 text-orange-800"
+  supplier: "bg-orange-100 text-orange-800",
+  accountant: "bg-teal-100 text-teal-800"
 };
 
 const userFormSchema = z.object({
   username: z.string().min(1, "Введите имя пользователя"),
   password: z.string().min(6, "Пароль должен быть не менее 6 символов"),
-  role: z.enum(["user", "admin", "operator", "superadmin", "supplier"]),
+  role: z.enum(["user", "admin", "operator", "superadmin", "supplier", "accountant"]),
   fullName: z.string().optional(),
   employeeId: z.string().optional(),
   email: z.string().email().optional().or(z.literal("")),
@@ -96,7 +98,7 @@ export default function SuperAdminUsers() {
   const editFormSchema = z.object({
     username: z.string().min(1, "Введите имя пользователя"),
     password: z.string().min(6, "Пароль должен быть не менее 6 символов").optional().or(z.literal("")),
-    role: z.enum(["user", "admin", "operator", "superadmin", "supplier"]),
+    role: z.enum(["user", "admin", "operator", "superadmin", "supplier", "accountant"]),
     fullName: z.string().optional(),
     employeeId: z.string().optional(),
     email: z.string().email().optional().or(z.literal("")),
@@ -1017,6 +1019,44 @@ export default function SuperAdminUsers() {
                       <p className="text-xs text-gray-600">
                         Какой формат отчета будет доступен этому поставщику
                       </p>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Accountant Restrictions */}
+              {editForm.watch("role") === "accountant" && (
+                <>
+                  <div className="space-y-3 p-4 bg-teal-50 rounded-lg border border-teal-200">
+                    <h4 className="font-semibold text-sm text-teal-900">Ограничения доступа бухгалтера</h4>
+                    
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium">Организации</Label>
+                      <p className="text-xs text-gray-600">
+                        Бухгалтер сможет формировать отчеты только по выбранным организациям
+                      </p>
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {Array.isArray(organizations) && organizations.map((org: any) => (
+                          <div key={org.id} className="flex items-center space-x-2">
+                            <Checkbox
+                              id={`edit-accountant-org-${org.id}`}
+                              checked={editForm.watch("allowedOrganizationIds")?.includes(org.id)}
+                              onCheckedChange={(checked) => {
+                                const current = editForm.watch("allowedOrganizationIds") || [];
+                                if (checked) {
+                                  editForm.setValue("allowedOrganizationIds", [...current, org.id]);
+                                } else {
+                                  editForm.setValue("allowedOrganizationIds", current.filter(id => id !== org.id));
+                                }
+                              }}
+                              data-testid={`checkbox-edit-accountant-org-${org.id}`}
+                            />
+                            <Label htmlFor={`edit-accountant-org-${org.id}`} className="text-sm font-normal cursor-pointer">
+                              {org.name}
+                            </Label>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </>
