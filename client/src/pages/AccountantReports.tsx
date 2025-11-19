@@ -182,7 +182,6 @@ export const AccountantReports = (): JSX.Element => {
     const headerRow = worksheet.getRow(currentRow);
     const headers = [
       t('accountantReports.organizationName'),
-      t('accountantReports.organizationCode'),
       t('accountantReports.breakfast'),
       t('accountantReports.lunch'),
       t('accountantReports.dinner'),
@@ -215,7 +214,6 @@ export const AccountantReports = (): JSX.Element => {
       const dataRow = worksheet.getRow(currentRow);
       const values = [
         org.name,
-        org.code,
         org.mealTypes.breakfast,
         org.mealTypes.lunch,
         org.mealTypes.dinner,
@@ -226,7 +224,7 @@ export const AccountantReports = (): JSX.Element => {
       values.forEach((value, idx) => {
         const cell = dataRow.getCell(idx + 1);
         cell.value = value;
-        if (idx > 1) {
+        if (idx > 0) {
           cell.alignment = { horizontal: 'center' };
         }
         cell.border = {
@@ -243,7 +241,6 @@ export const AccountantReports = (): JSX.Element => {
     const totalRow = worksheet.getRow(currentRow);
     const totalValues = [
       t('accountantReports.grandTotal'),
-      '',
       reportResult.grandTotal.breakfast,
       reportResult.grandTotal.lunch,
       reportResult.grandTotal.dinner,
@@ -260,7 +257,7 @@ export const AccountantReports = (): JSX.Element => {
         pattern: 'solid',
         fgColor: { argb: 'FFFFD966' }
       };
-      if (idx > 1) {
+      if (idx > 0) {
         cell.alignment = { horizontal: 'center' };
       }
       cell.border = {
@@ -496,7 +493,6 @@ export const AccountantReports = (): JSX.Element => {
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t('accountantReports.organizationName')}</TableHead>
-                      <TableHead className="text-center">{t('accountantReports.organizationCode')}</TableHead>
                       <TableHead className="text-center">{t('accountantReports.breakfast')}</TableHead>
                       <TableHead className="text-center">{t('accountantReports.lunch')}</TableHead>
                       <TableHead className="text-center">{t('accountantReports.dinner')}</TableHead>
@@ -508,7 +504,6 @@ export const AccountantReports = (): JSX.Element => {
                     {reportResult.organizations.map((org, index) => (
                       <TableRow key={org.id} data-testid={`row-organization-${index}`}>
                         <TableCell className="font-medium">{org.name}</TableCell>
-                        <TableCell className="text-center">{org.code}</TableCell>
                         <TableCell className="text-center">{org.mealTypes.breakfast}</TableCell>
                         <TableCell className="text-center">{org.mealTypes.lunch}</TableCell>
                         <TableCell className="text-center">{org.mealTypes.dinner}</TableCell>
@@ -518,7 +513,6 @@ export const AccountantReports = (): JSX.Element => {
                     ))}
                     <TableRow className="bg-yellow-50 font-bold" data-testid="row-grand-total">
                       <TableCell className="font-bold">{t('accountantReports.grandTotal')}</TableCell>
-                      <TableCell></TableCell>
                       <TableCell className="text-center">{reportResult.grandTotal.breakfast}</TableCell>
                       <TableCell className="text-center">{reportResult.grandTotal.lunch}</TableCell>
                       <TableCell className="text-center">{reportResult.grandTotal.dinner}</TableCell>
