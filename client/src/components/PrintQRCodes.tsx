@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Printer, QrCode, Search } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { LoadingDialog } from "@/components/LoadingDialog";
 
 interface User {
   id: number;
@@ -488,6 +489,12 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
           )}
         </DialogFooter>
       </DialogContent>
+
+      <LoadingDialog
+        open={isGenerating}
+        title={t('qr.generating')}
+        description={t('qr.generatingQRCodes')}
+      />
     </Dialog>
   );
 }
