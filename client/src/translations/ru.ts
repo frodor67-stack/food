@@ -220,6 +220,8 @@ export default {
   'reports.selectMealType': 'Выберите тип питания',
   'reports.downloadExcel': 'Скачать Excel',
   'reports.noData': 'Нет данных для отображения',
+  'reports.exportingExcel': 'Экспорт в Excel',
+  'reports.exportingExcelDesc': 'Пожалуйста, подождите, пока мы готовим ваш Excel файл...',
   
   // Operator
   'operator.orders': 'Выдача заказов',

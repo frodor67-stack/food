@@ -279,6 +279,8 @@ export default {
   "reports.selectMealType": "Select Meal Type",
   "reports.downloadExcel": "Download Excel",
   "reports.noData": "No data to display",
+  "reports.exportingExcel": "Exporting to Excel",
+  "reports.exportingExcelDesc": "Please wait while we prepare your Excel file...",
 
   // Operator
   "operator.orders": "Order Pickup",

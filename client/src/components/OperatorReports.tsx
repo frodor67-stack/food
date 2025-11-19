@@ -13,6 +13,7 @@ import { ru, enUS, tr } from "date-fns/locale";
 import type { PickupLocation } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/context/LanguageContext";
+import { LoadingDialog } from "@/components/LoadingDialog";
 import * as XLSX from "xlsx";
 
 interface SummaryReportPickupLocation {
@@ -105,6 +106,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   const [summaryData, setSummaryData] = useState<SummaryReportResponse | null>(null);
   const [detailedData, setDetailedData] = useState<DetailedReportResponse | null>(null);
   const [selectedPickupForDetailed, setSelectedPickupForDetailed] = useState<string>(selectedPickupLocationId || "");
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
 
   const getDateLocale = () => {
     switch (language) {
@@ -191,103 +193,113 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   const handleExportSummary = () => {
     if (!summaryData) return;
 
-    const ws_data: any[] = [];
-    
-    // Заголовок
-    ws_data.push([t('operator.summaryReportTitle')]);
-    ws_data.push([`${t('operator.period')}: ${format(new Date(summaryData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}`]);
-    ws_data.push([]);
-
-    // Для каждого местоположения
-    summaryData.locations.forEach(location => {
-      ws_data.push([location.name]);
-      ws_data.push([
-        t('operator.pickupPoint'), 
-        t('operator.total'), 
-        t('operator.lunchRu'), 
-        t('operator.lunchTr'), 
-        t('operator.dinnerRu'), 
-        t('operator.dinnerTr'), 
-        t('operator.breakfastRu'), 
-        t('operator.breakfastTr')
-      ]);
+    setIsExportingExcel(true);
+    try {
+      const ws_data: any[] = [];
       
-      location.pickupLocations.forEach(pl => {
+      // Заголовок
+      ws_data.push([t('operator.summaryReportTitle')]);
+      ws_data.push([`${t('operator.period')}: ${format(new Date(summaryData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}`]);
+      ws_data.push([]);
+
+      // Для каждого местоположения
+      summaryData.locations.forEach(location => {
+        ws_data.push([location.name]);
         ws_data.push([
-          pl.name,
-          pl.total,
-          pl.lunchRussian,
-          pl.lunchTurkish,
-          pl.dinnerRussian,
-          pl.dinnerTurkish,
-          pl.breakfastRussian,
-          pl.breakfastTurkish,
+          t('operator.pickupPoint'), 
+          t('operator.total'), 
+          t('operator.lunchRu'), 
+          t('operator.lunchTr'), 
+          t('operator.dinnerRu'), 
+          t('operator.dinnerTr'), 
+          t('operator.breakfastRu'), 
+          t('operator.breakfastTr')
         ]);
+        
+        location.pickupLocations.forEach(pl => {
+          ws_data.push([
+            pl.name,
+            pl.total,
+            pl.lunchRussian,
+            pl.lunchTurkish,
+            pl.dinnerRussian,
+            pl.dinnerTurkish,
+            pl.breakfastRussian,
+            pl.breakfastTurkish,
+          ]);
+        });
+
+        // Подытог
+        ws_data.push([
+          t('operator.subtotal'),
+          location.subtotal.total,
+          location.subtotal.lunchRussian,
+          location.subtotal.lunchTurkish,
+          location.subtotal.dinnerRussian,
+          location.subtotal.dinnerTurkish,
+          location.subtotal.breakfastRussian,
+          location.subtotal.breakfastTurkish,
+        ]);
+        ws_data.push([]);
       });
 
-      // Подытог
+      // Общий итог
       ws_data.push([
-        t('operator.subtotal'),
-        location.subtotal.total,
-        location.subtotal.lunchRussian,
-        location.subtotal.lunchTurkish,
-        location.subtotal.dinnerRussian,
-        location.subtotal.dinnerTurkish,
-        location.subtotal.breakfastRussian,
-        location.subtotal.breakfastTurkish,
+        t('operator.grandTotal'),
+        summaryData.grandTotal.total,
+        summaryData.grandTotal.lunchRussian,
+        summaryData.grandTotal.lunchTurkish,
+        summaryData.grandTotal.dinnerRussian,
+        summaryData.grandTotal.dinnerTurkish,
+        summaryData.grandTotal.breakfastRussian,
+        summaryData.grandTotal.breakfastTurkish,
       ]);
-      ws_data.push([]);
-    });
 
-    // Общий итог
-    ws_data.push([
-      t('operator.grandTotal'),
-      summaryData.grandTotal.total,
-      summaryData.grandTotal.lunchRussian,
-      summaryData.grandTotal.lunchTurkish,
-      summaryData.grandTotal.dinnerRussian,
-      summaryData.grandTotal.dinnerTurkish,
-      summaryData.grandTotal.breakfastRussian,
-      summaryData.grandTotal.breakfastTurkish,
-    ]);
-
-    const ws = XLSX.utils.aoa_to_sheet(ws_data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, t('operator.summaryReport'));
-    XLSX.writeFile(wb, `summary_report_${currentDate}.xlsx`);
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, t('operator.summaryReport'));
+      XLSX.writeFile(wb, `summary_report_${currentDate}.xlsx`);
+    } finally {
+      setIsExportingExcel(false);
+    }
   };
 
   const handleExportDetailed = () => {
     if (!detailedData) return;
 
-    const ws_data = [
-      [t('operator.detailedReportTitle')],
-      [`${t('operator.date')}: ${format(new Date(detailedData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}`],
-      [],
-      [
-        'ID', 
-        t('operator.organization'), 
-        t('operator.pickupPoint'), 
-        t('operator.employeeNumber'), 
-        t('operator.fullName'), 
-        t('operator.orderType'), 
-        t('common.status')
-      ],
-      ...detailedData.data.map(row => [
-        row.id,
-        row.organization,
-        row.location,
-        row.employeeId,
-        row.employeeName,
-        getMealTypeLabel(row.mealType),
-        row.status === 'picked_up' ? t('operator.statusIssued') : t('operator.statusConfirmed'),
-      ]),
-    ];
+    setIsExportingExcel(true);
+    try {
+      const ws_data = [
+        [t('operator.detailedReportTitle')],
+        [`${t('operator.date')}: ${format(new Date(detailedData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}`],
+        [],
+        [
+          'ID', 
+          t('operator.organization'), 
+          t('operator.pickupPoint'), 
+          t('operator.employeeNumber'), 
+          t('operator.fullName'), 
+          t('operator.orderType'), 
+          t('common.status')
+        ],
+        ...detailedData.data.map(row => [
+          row.id,
+          row.organization,
+          row.location,
+          row.employeeId,
+          row.employeeName,
+          getMealTypeLabel(row.mealType),
+          row.status === 'picked_up' ? t('operator.statusIssued') : t('operator.statusConfirmed'),
+        ]),
+      ];
 
-    const ws = XLSX.utils.aoa_to_sheet(ws_data);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, t('operator.detailedReport'));
-    XLSX.writeFile(wb, `detailed_report_${currentDate}.xlsx`);
+      const ws = XLSX.utils.aoa_to_sheet(ws_data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, t('operator.detailedReport'));
+      XLSX.writeFile(wb, `detailed_report_${currentDate}.xlsx`);
+    } finally {
+      setIsExportingExcel(false);
+    }
   };
 
   const getMealTypeLabel = (mealType: string) => {
@@ -563,6 +575,12 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           </TabsContent>
         </Tabs>
       </CardContent>
+      
+      <LoadingDialog
+        open={isExportingExcel}
+        title={t('reports.exportingExcel')}
+        description={t('reports.exportingExcelDesc')}
+      />
     </Card>
   );
 };

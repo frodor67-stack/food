@@ -282,6 +282,8 @@ export default {
   "reports.selectMealType": "Öğün Türü Seçin",
   "reports.downloadExcel": "Excel İndir",
   "reports.noData": "Gösterilecek veri yok",
+  "reports.exportingExcel": "Excel'e Aktarılıyor",
+  "reports.exportingExcelDesc": "Lütfen Excel dosyanızı hazırlarken bekleyin...",
 
   // Operator
   "operator.orders": "Sipariş Teslimi",
