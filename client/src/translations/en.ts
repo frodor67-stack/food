@@ -506,6 +506,7 @@ export default {
   'qr.qrPerPage9': '9 per page',
   'qr.generateAndPrint': 'Generate and Print',
   'qr.generating': 'Generating QR codes...',
+  'qr.generatingQRCodes': 'Please wait, generating QR codes for selected employees...',
   'qr.generatedSuccess': 'QR codes generated successfully',
   'qr.generationError': 'QR code generation error',
   'qr.selectAtLeastOne': 'Select at least one user',
@@ -580,4 +581,14 @@ export default {
   'ftpSync.manual': 'Manual',
   'ftpSync.scheduled': 'Scheduled',
   'ftpSync.errorDetails': 'Error Details',
+  'ftpSync.testingConnection': 'Testing connection...',
+  'ftpSync.testingConnectionDesc': 'Checking connection to FTP server and directory accessibility...',
+  'ftpSync.syncInProgress': 'Synchronization in progress...',
+  'ftpSync.syncInProgressDesc': 'Downloading data from FTP server and updating database...',
+
+  // Backup & Restore
+  'backup.exporting': 'Exporting database...',
+  'backup.exportingDesc': 'Creating database backup, please wait...',
+  'backup.importing': 'Importing database...',
+  'backup.importingDesc': 'Restoring data from backup, please wait...',
 };

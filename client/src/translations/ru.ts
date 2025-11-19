@@ -500,6 +500,7 @@ export default {
   'qr.qrPerPage9': '9 на странице',
   'qr.generateAndPrint': 'Сгенерировать и печать',
   'qr.generating': 'Генерация QR кодов...',
+  'qr.generatingQRCodes': 'Пожалуйста, подождите, генерируем QR коды для выбранных сотрудников...',
   'qr.generatedSuccess': 'QR коды успешно сгенерированы',
   'qr.generationError': 'Ошибка генерации QR кодов',
   'qr.selectAtLeastOne': 'Выберите хотя бы одного пользователя',
@@ -574,4 +575,14 @@ export default {
   'ftpSync.manual': 'Вручную',
   'ftpSync.scheduled': 'По расписанию',
   'ftpSync.errorDetails': 'Детали ошибок',
+  'ftpSync.testingConnection': 'Тестирование подключения...',
+  'ftpSync.testingConnectionDesc': 'Проверяем соединение с FTP сервером и доступность каталога...',
+  'ftpSync.syncInProgress': 'Выполняется синхронизация...',
+  'ftpSync.syncInProgressDesc': 'Загружаем данные с FTP сервера и обновляем базу данных...',
+
+  // Backup & Restore
+  'backup.exporting': 'Экспорт базы данных...',
+  'backup.exportingDesc': 'Создаем резервную копию базы данных, пожалуйста подождите...',
+  'backup.importing': 'Импорт базы данных...',
+  'backup.importingDesc': 'Восстанавливаем данные из резервной копии, пожалуйста подождите...',
 };

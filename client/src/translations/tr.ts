@@ -513,6 +513,7 @@ export default {
   'qr.qrPerPage9': 'Sayfa başına 9',
   'qr.generateAndPrint': 'Oluştur ve Yazdır',
   'qr.generating': 'QR kodları oluşturuluyor...',
+  'qr.generatingQRCodes': 'Lütfen bekleyin, seçili çalışanlar için QR kodları oluşturuluyor...',
   'qr.generatedSuccess': 'QR kodları başarıyla oluşturuldu',
   'qr.generationError': 'QR kodu oluşturma hatası',
   'qr.selectAtLeastOne': 'En az bir kullanıcı seçin',
@@ -587,4 +588,14 @@ export default {
   'ftpSync.manual': 'Manuel',
   'ftpSync.scheduled': 'Zamanlanmış',
   'ftpSync.errorDetails': 'Hata Detayları',
+  'ftpSync.testingConnection': 'Bağlantı test ediliyor...',
+  'ftpSync.testingConnectionDesc': 'FTP sunucusuna bağlantı ve dizin erişilebilirliği kontrol ediliyor...',
+  'ftpSync.syncInProgress': 'Senkronizasyon devam ediyor...',
+  'ftpSync.syncInProgressDesc': 'FTP sunucusundan veri indiriliyor ve veritabanı güncelleniyor...',
+
+  // Backup & Restore
+  'backup.exporting': 'Veritabanı dışa aktarılıyor...',
+  'backup.exportingDesc': 'Veritabanı yedeği oluşturuluyor, lütfen bekleyin...',
+  'backup.importing': 'Veritabanı içe aktarılıyor...',
+  'backup.importingDesc': 'Yedekten veri geri yükleniyor, lütfen bekleyin...',
 };
