@@ -15,6 +15,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { AlertCircle, CheckCircle, Loader2, Server, Play, TestTube, LogOut, Users, Shield, Settings, Mail, FileText, RefreshCw, History } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { insertFtpSyncSettingsSchema, type InsertFtpSyncSettings } from "@shared/schema";
+import { LoadingDialog } from "@/components/LoadingDialog";
 
 const ftpSettingsSchema = insertFtpSyncSettingsSchema.extend({
   host: z.string().min(1, "Введите хост FTP сервера"),
@@ -464,6 +465,18 @@ export default function SuperAdminFtpSync() {
           </div>
         </div>
       </main>
+
+      <LoadingDialog
+        open={testConnectionMutation.isPending}
+        title={t('ftpSync.testingConnection')}
+        description={t('ftpSync.testingConnectionDesc')}
+      />
+
+      <LoadingDialog
+        open={syncNowMutation.isPending}
+        title={t('ftpSync.syncInProgress')}
+        description={t('ftpSync.syncInProgressDesc')}
+      />
     </div>
   );
 }
