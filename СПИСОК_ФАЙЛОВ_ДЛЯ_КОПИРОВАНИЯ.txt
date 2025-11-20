@@ -1,0 +1,184 @@
+========================================
+ПОЛНЫЙ СПИСОК ФАЙЛОВ ДЛЯ ОБНОВЛЕНИЯ
+Дата: 19 ноября 2025
+========================================
+
+ВАЖНО: Скопируйте ВСЕ файлы из этого списка на продакшн-сервер!
+Путь назначения на сервере: /home/frodor/foodorder/
+
+========================================
+FRONTEND - КЛИЕНТСКАЯ ЧАСТЬ (13 файлов)
+========================================
+
+1.  client/src/App.tsx
+2.  client/src/components/LoadingDialog.tsx                  ← НОВЫЙ ФАЙЛ!
+3.  client/src/components/OperatorReports.tsx
+4.  client/src/components/PrintQRCodes.tsx
+5.  client/src/pages/SuperAdminAuditLogs.tsx
+6.  client/src/pages/SuperAdminEmailRecipients.tsx
+7.  client/src/pages/SuperAdminFtpSync.tsx
+8.  client/src/pages/SuperAdminSmtp.tsx
+9.  client/src/pages/SuperAdminSyncHistory.tsx
+10. client/src/pages/SuperAdminUsers.tsx
+11. client/src/translations/en.ts
+12. client/src/translations/ru.ts
+13. client/src/translations/tr.ts
+
+========================================
+BACKEND - СЕРВЕРНАЯ ЧАСТЬ (4 файла)
+========================================
+
+14. server/ftp-scheduler.ts
+15. server/ftpSync.ts
+16. server/index.ts
+17. server/routes.ts
+
+========================================
+ОБЩАЯ СХЕМА ДАННЫХ (1 файл)
+========================================
+
+18. shared/schema.ts
+
+========================================
+КОНФИГУРАЦИЯ (2 файла) ⚠️ КРИТИЧЕСКИ ВАЖНЫ!
+========================================
+
+19. package.json                  ← БЕЗ ЭТОГО npm install НЕ СРАБОТАЕТ!
+20. package-lock.json             ← БЕЗ ЭТОГО npm install НЕ СРАБОТАЕТ!
+
+========================================
+ИТОГО: 20 ФАЙЛОВ
+========================================
+- 1 новый файл (LoadingDialog.tsx)
+- 19 обновленных файлов
+- 2 критически важных файла конфигурации
+
+========================================
+КОМАНДЫ ДЛЯ КОПИРОВАНИЯ (Linux/macOS)
+========================================
+
+# Если копируете файлы по SCP:
+scp client/src/App.tsx user@server:/home/frodor/foodorder/client/src/
+scp client/src/components/LoadingDialog.tsx user@server:/home/frodor/foodorder/client/src/components/
+scp client/src/components/OperatorReports.tsx user@server:/home/frodor/foodorder/client/src/components/
+scp client/src/components/PrintQRCodes.tsx user@server:/home/frodor/foodorder/client/src/components/
+scp client/src/pages/SuperAdminAuditLogs.tsx user@server:/home/frodor/foodorder/client/src/pages/
+scp client/src/pages/SuperAdminEmailRecipients.tsx user@server:/home/frodor/foodorder/client/src/pages/
+scp client/src/pages/SuperAdminFtpSync.tsx user@server:/home/frodor/foodorder/client/src/pages/
+scp client/src/pages/SuperAdminSmtp.tsx user@server:/home/frodor/foodorder/client/src/pages/
+scp client/src/pages/SuperAdminSyncHistory.tsx user@server:/home/frodor/foodorder/client/src/pages/
+scp client/src/pages/SuperAdminUsers.tsx user@server:/home/frodor/foodorder/client/src/pages/
+scp client/src/translations/en.ts user@server:/home/frodor/foodorder/client/src/translations/
+scp client/src/translations/ru.ts user@server:/home/frodor/foodorder/client/src/translations/
+scp client/src/translations/tr.ts user@server:/home/frodor/foodorder/client/src/translations/
+scp server/ftp-scheduler.ts user@server:/home/frodor/foodorder/server/
+scp server/ftpSync.ts user@server:/home/frodor/foodorder/server/
+scp server/index.ts user@server:/home/frodor/foodorder/server/
+scp server/routes.ts user@server:/home/frodor/foodorder/server/
+scp shared/schema.ts user@server:/home/frodor/foodorder/shared/
+scp package.json user@server:/home/frodor/foodorder/
+scp package-lock.json user@server:/home/frodor/foodorder/
+
+========================================
+АЛЬТЕРНАТИВА: СОЗДАТЬ АРХИВ
+========================================
+
+# На машине с исходным кодом:
+tar -czf foodorder_update_$(date +%Y%m%d).tar.gz \
+  client/src/App.tsx \
+  client/src/components/LoadingDialog.tsx \
+  client/src/components/OperatorReports.tsx \
+  client/src/components/PrintQRCodes.tsx \
+  client/src/pages/SuperAdminAuditLogs.tsx \
+  client/src/pages/SuperAdminEmailRecipients.tsx \
+  client/src/pages/SuperAdminFtpSync.tsx \
+  client/src/pages/SuperAdminSmtp.tsx \
+  client/src/pages/SuperAdminSyncHistory.tsx \
+  client/src/pages/SuperAdminUsers.tsx \
+  client/src/translations/en.ts \
+  client/src/translations/ru.ts \
+  client/src/translations/tr.ts \
+  server/ftp-scheduler.ts \
+  server/ftpSync.ts \
+  server/index.ts \
+  server/routes.ts \
+  shared/schema.ts \
+  package.json \
+  package-lock.json
+
+# Скопируйте архив на сервер:
+scp foodorder_update_*.tar.gz user@server:/home/frodor/
+
+# На сервере распакуйте:
+cd /home/frodor/foodorder/
+tar -xzf ../foodorder_update_*.tar.gz
+
+========================================
+ПРОВЕРКА КОПИРОВАНИЯ
+========================================
+
+После копирования выполните на сервере:
+
+cd /home/frodor/foodorder/
+
+# Проверьте что все файлы скопированы:
+ls -la client/src/components/LoadingDialog.tsx
+ls -la package.json
+ls -la package-lock.json
+
+# Проверьте дату модификации package.json:
+ls -l package.json
+# Дата должна быть свежей (сегодняшняя)
+
+# Проверьте наличие basic-ftp в package.json:
+grep "basic-ftp" package.json
+# Должна быть строка: "basic-ftp": "^5.0.5",
+
+========================================
+СЛЕДУЮЩИЙ ШАГ ПОСЛЕ КОПИРОВАНИЯ
+========================================
+
+Выполните установку зависимостей:
+
+cd /home/frodor/foodorder/
+rm -rf node_modules
+npm install
+
+Это установит ~90 пакетов, включая:
+- basic-ftp (для FTP синхронизации)
+- @neondatabase/serverless (для PostgreSQL)
+- ws (для WebSocket)
+- express, node-cron, nodemailer и другие
+
+========================================
+КОНТРОЛЬНЫЙ ЧЕКЛИСТ
+========================================
+
+□ Скопировано 20 файлов
+□ Проверено наличие LoadingDialog.tsx (новый файл)
+□ Проверено наличие package.json
+□ Проверено наличие package-lock.json
+□ Дата модификации package.json свежая
+□ В package.json есть "basic-ftp": "^5.0.5"
+□ Выполнен npm install
+□ Проверено наличие node_modules/basic-ftp/
+□ Выполнен npm run build
+□ PM2 перезапущен
+□ Проверены логи (нет ошибок)
+
+========================================
+ПОМОЩЬ
+========================================
+
+Если что-то не работает после копирования:
+
+1. Проверьте права доступа к файлам:
+   chmod -R 755 /home/frodor/foodorder/
+
+2. Проверьте владельца файлов:
+   chown -R frodor:frodor /home/frodor/foodorder/
+
+3. Используйте скрипт диагностики:
+   bash ДИАГНОСТИКА_ПРОБЛЕМ.sh
+
+========================================
