@@ -439,6 +439,11 @@ export default {
   "operator.summaryReportTitle": "Summary Order Report",
   "operator.period": "Period",
   "operator.detailedReportTitle": "Detailed Order Report",
+  "operator.selectPeriod": "Select period",
+  "operator.applyFilter": "Apply",
+  "operator.resetFilter": "Reset",
+  "operator.fromDate": "From",
+  "operator.toDate": "To",
 
   // Pickup Order
   "pickup.showQrDescription": "Show your QR code to employee to pick up order",

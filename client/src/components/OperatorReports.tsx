@@ -107,6 +107,11 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   const [detailedData, setDetailedData] = useState<DetailedReportResponse | null>(null);
   const [selectedPickupForDetailed, setSelectedPickupForDetailed] = useState<string>(selectedPickupLocationId || "");
   const [isExportingExcel, setIsExportingExcel] = useState(false);
+  
+  // Period selection
+  const currentDate = new Date().toISOString().split('T')[0];
+  const [startDate, setStartDate] = useState<string>(currentDate);
+  const [endDate, setEndDate] = useState<string>(currentDate);
 
   const getDateLocale = () => {
     switch (language) {
@@ -132,13 +137,17 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
     }
   }
 
-  const currentDate = new Date().toISOString().split('T')[0];
+  const handleResetPeriod = () => {
+    setStartDate(currentDate);
+    setEndDate(currentDate);
+  };
 
   // Mutation для сводного отчета
   const summaryMutation = useMutation({
-    mutationFn: async (date?: string) => {
+    mutationFn: async () => {
       const response = await apiRequest('/api/operator/reports/summary', 'POST', {
-        date: date || currentDate,
+        startDate: startDate,
+        endDate: endDate,
       });
       return response as SummaryReportResponse;
     },
@@ -158,7 +167,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   const detailedMutation = useMutation({
     mutationFn: async ({ pickupLocationId }: { pickupLocationId: string }) => {
       const response = await apiRequest('/api/operator/reports/detailed', 'POST', {
-        date: currentDate,
+        startDate: startDate,
+        endDate: endDate,
         mealType: getCurrentMealType(),
         pickupLocationId,
       });
@@ -176,19 +186,19 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
     },
   });
 
-  // Автоматическая загрузка сводного отчета при монтировании
+  // Автоматическая загрузка сводного отчета при монтировании и изменении периода
   useEffect(() => {
-    summaryMutation.mutate(undefined);
+    summaryMutation.mutate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [startDate, endDate]);
 
-  // Загружаем детальный отчет при выборе места выдачи
+  // Загружаем детальный отчет при выборе места выдачи или изменении периода
   useEffect(() => {
     if (selectedPickupForDetailed && activeTab === "detailed") {
       detailedMutation.mutate({ pickupLocationId: selectedPickupForDetailed });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedPickupForDetailed, activeTab]);
+  }, [selectedPickupForDetailed, activeTab, startDate, endDate]);
 
   const handleExportSummary = () => {
     if (!summaryData) return;
@@ -258,7 +268,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
       const ws = XLSX.utils.aoa_to_sheet(ws_data);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, t('operator.summaryReport'));
-      XLSX.writeFile(wb, `summary_report_${currentDate}.xlsx`);
+      XLSX.writeFile(wb, `summary_report_${startDate}_${endDate}.xlsx`);
     } finally {
       setIsExportingExcel(false);
     }
@@ -296,7 +306,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
       const ws = XLSX.utils.aoa_to_sheet(ws_data);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, t('operator.detailedReport'));
-      XLSX.writeFile(wb, `detailed_report_${currentDate}.xlsx`);
+      XLSX.writeFile(wb, `detailed_report_${startDate}_${endDate}.xlsx`);
     } finally {
       setIsExportingExcel(false);
     }
@@ -315,6 +325,44 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   return (
     <Card>
       <CardContent className="p-6">
+        {/* Period Selection */}
+        <div className="mb-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+          <div className="flex flex-col sm:flex-row sm:items-end gap-4">
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                {t('operator.fromDate')}
+              </label>
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                data-testid="input-start-date"
+              />
+            </div>
+            <div className="flex-1">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                {t('operator.toDate')}
+              </label>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                data-testid="input-end-date"
+              />
+            </div>
+            <Button
+              onClick={handleResetPeriod}
+              variant="outline"
+              size="default"
+              data-testid="button-reset-period"
+            >
+              {t('operator.resetFilter')}
+            </Button>
+          </div>
+        </div>
+
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "summary" | "detailed")}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
             <TabsList className="grid w-full sm:w-auto grid-cols-2">

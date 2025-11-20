@@ -434,6 +434,11 @@ export default {
   'operator.summaryReportTitle': 'Сводный отчет по заказам',
   'operator.period': 'Период',
   'operator.detailedReportTitle': 'Детальный отчет по заказам',
+  'operator.selectPeriod': 'Выбрать период',
+  'operator.applyFilter': 'Применить',
+  'operator.resetFilter': 'Сбросить',
+  'operator.fromDate': 'С',
+  'operator.toDate': 'По',
   
   // Pickup Order
   'pickup.showQrDescription': 'Покажите ваш QR-код сотруднику для получения заказа',

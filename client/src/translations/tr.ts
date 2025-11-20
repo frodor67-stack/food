@@ -444,6 +444,11 @@ export default {
   "operator.summaryReportTitle": "Özet Sipariş Raporu",
   "operator.period": "Dönem",
   "operator.detailedReportTitle": "Detaylı Sipariş Raporu",
+  "operator.selectPeriod": "Dönem seç",
+  "operator.applyFilter": "Uygula",
+  "operator.resetFilter": "Sıfırla",
+  "operator.fromDate": "Başlangıç",
+  "operator.toDate": "Bitiş",
 
   // Pickup Order
   "pickup.showQrDescription":

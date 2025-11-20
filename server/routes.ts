@@ -878,8 +878,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Доступ запрещен" });
       }
 
-      const { date } = req.body;
-      const reportDate = date || new Date().toISOString().split('T')[0];
+      const { startDate, endDate, date } = req.body;
+      // Поддержка старого формата с одной датой
+      const reportStartDate = startDate || date || new Date().toISOString().split('T')[0];
+      const reportEndDate = endDate || date || new Date().toISOString().split('T')[0];
 
       // Определяем разрешенные типы заказов
       const allowedMealTypes = operator.allowedMealTypes && operator.allowedMealTypes.length > 0
@@ -946,8 +948,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let filteredOrders = enrichedOrders.filter(order => {
         const orderDate = new Date(order.date).toISOString().split('T')[0];
         
-        // Фильтр по дате
-        if (orderDate !== reportDate) {
+        // Фильтр по диапазону дат
+        if (orderDate < reportStartDate || orderDate > reportEndDate) {
           return false;
         }
 
@@ -1063,7 +1065,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         meta: {
           generatedAt: new Date().toISOString(),
-          period: { startDate: reportDate, endDate: reportDate },
+          period: { startDate: reportStartDate, endDate: reportEndDate },
           totalOrders: filteredOrders.length,
           filters: {
             mealTypes: allowedMealTypes,
@@ -1089,8 +1091,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Доступ запрещен" });
       }
 
-      const { date, mealType, pickupLocationId } = req.body;
-      const reportDate = date || new Date().toISOString().split('T')[0];
+      const { startDate, endDate, date, mealType, pickupLocationId } = req.body;
+      // Поддержка старого формата с одной датой
+      const reportStartDate = startDate || date || new Date().toISOString().split('T')[0];
+      const reportEndDate = endDate || date || new Date().toISOString().split('T')[0];
 
       if (!pickupLocationId) {
         return res.status(400).json({ message: "Укажите место выдачи" });
@@ -1171,7 +1175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const filteredOrders = enrichedOrders.filter(order => {
         const orderDate = new Date(order.date).toISOString().split('T')[0];
         
-        return orderDate === reportDate &&
+        return (orderDate >= reportStartDate && orderDate <= reportEndDate) &&
                order.mealType === currentMealType &&
                allOrders.find(o => o.id === order.id)?.pickupLocationId === parseInt(pickupLocationId);
       });
@@ -1179,7 +1183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         meta: {
           generatedAt: new Date().toISOString(),
-          period: { startDate: reportDate, endDate: reportDate },
+          period: { startDate: reportStartDate, endDate: reportEndDate },
           totalRecords: filteredOrders.length,
           filters: {
             mealType: currentMealType,
