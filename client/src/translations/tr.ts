@@ -449,6 +449,15 @@ export default {
   "operator.resetFilter": "Sıfırla",
   "operator.fromDate": "Başlangıç",
   "operator.toDate": "Bitiş",
+  "operator.organizationReport": "Kuruluşlara Göre",
+  "operator.organizationName": "Kuruluş",
+  "operator.breakfast": "Kahvaltı",
+  "operator.lunch": "Öğle",
+  "operator.dinner": "Akşam",
+  "operator.night": "Gece",
+  "operator.organizationsCount": "Kuruluşlar",
+  "operator.reportPeriod": "Rapor Dönemi",
+  "operator.excelSaved": "Excel dosyası kaydedildi",
 
   // Pickup Order
   "pickup.showQrDescription":

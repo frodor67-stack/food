@@ -439,6 +439,15 @@ export default {
   'operator.resetFilter': 'Сбросить',
   'operator.fromDate': 'С',
   'operator.toDate': 'По',
+  'operator.organizationReport': 'По организациям',
+  'operator.organizationName': 'Организация',
+  'operator.breakfast': 'Завтрак',
+  'operator.lunch': 'Обед',
+  'operator.dinner': 'Ужин',
+  'operator.night': 'Ночь',
+  'operator.organizationsCount': 'Организаций',
+  'operator.reportPeriod': 'Период отчета',
+  'operator.excelSaved': 'Excel-файл сохранен',
   
   // Pickup Order
   'pickup.showQrDescription': 'Покажите ваш QR-код сотруднику для получения заказа',

@@ -1198,6 +1198,191 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Оператор - Отчет по организациям
+  app.post("/api/operator/reports/organization-summary", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const userRole = req.headers['x-user-role'];
+      
+      if (!userId || userRole !== 'operator') {
+        return res.status(403).json({ message: "Доступ запрещен" });
+      }
+
+      const operator = await storage.getUser(parseInt(userId as string));
+      if (!operator || operator.role !== 'operator') {
+        return res.status(403).json({ message: "Доступ запрещен" });
+      }
+
+      const { startDate, endDate, date } = req.body;
+      // Поддержка старого формата с одной датой
+      const reportStartDate = startDate || date || new Date().toISOString().split('T')[0];
+      const reportEndDate = endDate || date || new Date().toISOString().split('T')[0];
+
+      // Определяем разрешенные типы заказов
+      const allowedMealTypes = operator.allowedMealTypes && operator.allowedMealTypes.length > 0
+        ? operator.allowedMealTypes
+        : ['breakfast', 'lunch', 'dinner', 'night'];
+
+      // Определяем разрешенные места выдачи
+      const allPickupLocations = await storage.getAllPickupLocations();
+      let allowedPickupLocationIds: number[] = [];
+
+      if (operator.allowedLocationIds && operator.allowedLocationIds.length > 0) {
+        // Фильтруем места выдачи по разрешенным локациям
+        const filteredByLocation = allPickupLocations.filter(pl => 
+          pl.locationId && operator.allowedLocationIds!.includes(pl.locationId)
+        );
+        allowedPickupLocationIds = filteredByLocation.map(pl => pl.id);
+      } else {
+        // Если нет ограничений по локациям, берем все места выдачи
+        allowedPickupLocationIds = allPickupLocations.map(pl => pl.id);
+      }
+
+      // Если есть ограничения по конкретным местам выдачи, применяем их
+      if (operator.allowedPickupLocationIds && operator.allowedPickupLocationIds.length > 0) {
+        allowedPickupLocationIds = allowedPickupLocationIds.filter(id =>
+          operator.allowedPickupLocationIds!.includes(id)
+        );
+      }
+
+      // Получаем все заказы
+      const allOrders = await storage.getAllOrders();
+
+      // Получаем организации
+      const allOrganizations = await storage.getAllOrganizations();
+
+      // Обогащаем заказы информацией о пользователях и организациях
+      const enrichedOrders = await Promise.all(
+        allOrders.map(async (order) => {
+          const user = await storage.getUser(order.userId);
+          const organization = user?.organizationId 
+            ? allOrganizations.find(org => org.id === user.organizationId)
+            : null;
+          
+          return {
+            ...order,
+            user: user ? {
+              id: user.id,
+              fullName: user.fullName,
+              employeeId: user.employeeId,
+              organizationId: user.organizationId
+            } : null,
+            organization: organization ? {
+              id: organization.id,
+              name: organization.name,
+              code: organization.code
+            } : null
+          };
+        })
+      );
+
+      // Фильтруем заказы
+      const filteredOrders = enrichedOrders.filter(order => {
+        const orderDate = new Date(order.date).toISOString().split('T')[0];
+        
+        // Фильтр по диапазону дат
+        if (orderDate < reportStartDate || orderDate > reportEndDate) {
+          return false;
+        }
+
+        // Фильтр по разрешенным местам выдачи
+        if (!allowedPickupLocationIds.includes(order.pickupLocationId)) {
+          return false;
+        }
+
+        // Фильтр по разрешенным типам блюд
+        if (!allowedMealTypes.includes(order.mealType)) {
+          return false;
+        }
+
+        return true;
+      });
+
+      // Группируем данные по организациям
+      const organizationMap = new Map<number | string, {
+        id: number | string;
+        name: string;
+        code: string;
+        mealTypes: {
+          breakfast: number;
+          lunch: number;
+          dinner: number;
+          night: number;
+        };
+        total: number;
+      }>();
+
+      // Подсчитываем заказы по организациям
+      filteredOrders.forEach(order => {
+        const orgKey = order.organization ? order.organization.id : 'no-organization';
+        const orgName = order.organization ? order.organization.name : 'Без организации';
+        const orgCode = order.organization ? order.organization.code : 'N/A';
+
+        // Инициализируем организацию если её нет
+        if (!organizationMap.has(orgKey)) {
+          organizationMap.set(orgKey, {
+            id: orgKey,
+            name: orgName,
+            code: orgCode,
+            mealTypes: {
+              breakfast: 0,
+              lunch: 0,
+              dinner: 0,
+              night: 0
+            },
+            total: 0
+          });
+        }
+
+        const org = organizationMap.get(orgKey)!;
+
+        // Увеличиваем счетчики
+        org.total++;
+        if (order.mealType === 'breakfast') org.mealTypes.breakfast++;
+        else if (order.mealType === 'lunch') org.mealTypes.lunch++;
+        else if (order.mealType === 'dinner') org.mealTypes.dinner++;
+        else if (order.mealType === 'night') org.mealTypes.night++;
+      });
+
+      // Формируем итоговую структуру данных
+      const organizations = Array.from(organizationMap.values()).sort((a, b) => {
+        if (typeof a.name === 'string' && typeof b.name === 'string') {
+          return a.name.localeCompare(b.name, 'ru');
+        }
+        return 0;
+      });
+
+      // Подсчитываем общий итог
+      const grandTotal = organizations.reduce((acc, org) => ({
+        total: acc.total + org.total,
+        breakfast: acc.breakfast + org.mealTypes.breakfast,
+        lunch: acc.lunch + org.mealTypes.lunch,
+        dinner: acc.dinner + org.mealTypes.dinner,
+        night: acc.night + org.mealTypes.night
+      }), { total: 0, breakfast: 0, lunch: 0, dinner: 0, night: 0 });
+
+      res.json({
+        startDate: reportStartDate,
+        endDate: reportEndDate,
+        organizations,
+        grandTotal,
+        totalOrders: filteredOrders.length,
+        meta: {
+          generatedAt: new Date().toISOString(),
+          period: { startDate: reportStartDate, endDate: reportEndDate },
+          filters: {
+            mealTypes: allowedMealTypes,
+            pickupLocationIds: allowedPickupLocationIds,
+          },
+        }
+      });
+
+    } catch (error: any) {
+      console.error("Operator organization report error:", error);
+      res.status(500).json({ message: "Ошибка формирования отчета по организациям", error: error.message });
+    }
+  });
+
   // ==================== SuperAdmin Routes ====================
   
   // Вход в систему для СуперАдмина

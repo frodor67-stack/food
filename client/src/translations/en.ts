@@ -444,6 +444,15 @@ export default {
   "operator.resetFilter": "Reset",
   "operator.fromDate": "From",
   "operator.toDate": "To",
+  "operator.organizationReport": "By Organizations",
+  "operator.organizationName": "Organization",
+  "operator.breakfast": "Breakfast",
+  "operator.lunch": "Lunch",
+  "operator.dinner": "Dinner",
+  "operator.night": "Night",
+  "operator.organizationsCount": "Organizations",
+  "operator.reportPeriod": "Report Period",
+  "operator.excelSaved": "Excel file saved",
 
   // Pickup Order
   "pickup.showQrDescription": "Show your QR code to employee to pick up order",

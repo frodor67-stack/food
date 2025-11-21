@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { LoadingDialog } from "@/components/LoadingDialog";
 import * as XLSX from "xlsx";
+import * as ExcelJS from "exceljs";
 
 interface SummaryReportPickupLocation {
   name: string;
@@ -93,6 +94,41 @@ interface DetailedReportResponse {
   data: DetailedReportData[];
 }
 
+interface OrganizationSummary {
+  id: number | string;
+  name: string;
+  code: string;
+  mealTypes: {
+    breakfast: number;
+    lunch: number;
+    dinner: number;
+    night: number;
+  };
+  total: number;
+}
+
+interface OrganizationReportResponse {
+  startDate: string;
+  endDate: string;
+  organizations: OrganizationSummary[];
+  grandTotal: {
+    total: number;
+    breakfast: number;
+    lunch: number;
+    dinner: number;
+    night: number;
+  };
+  totalOrders: number;
+  meta: {
+    generatedAt: string;
+    period: { startDate: string; endDate: string };
+    filters: {
+      mealTypes: string[];
+      pickupLocationIds: number[];
+    };
+  };
+}
+
 interface OperatorReportsProps {
   pickupLocations: PickupLocation[];
   selectedPickupLocationId?: string;
@@ -102,9 +138,10 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   const { user } = useAuth();
   const { toast } = useToast();
   const { t, language } = useLanguage();
-  const [activeTab, setActiveTab] = useState<"summary" | "detailed">("summary");
+  const [activeTab, setActiveTab] = useState<"summary" | "detailed" | "organizations">("summary");
   const [summaryData, setSummaryData] = useState<SummaryReportResponse | null>(null);
   const [detailedData, setDetailedData] = useState<DetailedReportResponse | null>(null);
+  const [organizationData, setOrganizationData] = useState<OrganizationReportResponse | null>(null);
   const [selectedPickupForDetailed, setSelectedPickupForDetailed] = useState<string>(selectedPickupLocationId || "");
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   
@@ -186,6 +223,27 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
     },
   });
 
+  // Mutation для отчета по организациям
+  const organizationMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest('/api/operator/reports/organization-summary', 'POST', {
+        startDate: startDate,
+        endDate: endDate,
+      });
+      return response as OrganizationReportResponse;
+    },
+    onSuccess: (data) => {
+      setOrganizationData(data);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: t('common.error'),
+        description: error.message || t('common.error'),
+        variant: "destructive",
+      });
+    },
+  });
+
   // Автоматическая загрузка сводного отчета при монтировании и изменении периода
   useEffect(() => {
     summaryMutation.mutate();
@@ -199,6 +257,14 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedPickupForDetailed, activeTab, startDate, endDate]);
+
+  // Загружаем отчет по организациям при переключении вкладки или изменении периода
+  useEffect(() => {
+    if (activeTab === "organizations") {
+      organizationMutation.mutate();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, startDate, endDate]);
 
   const handleExportSummary = () => {
     if (!summaryData) return;
@@ -312,6 +378,142 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
     }
   };
 
+  const handleExportOrganizations = async () => {
+    if (!organizationData) return;
+
+    setIsExportingExcel(true);
+    try {
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet(t('operator.organizationReport'));
+
+      let currentRow = 1;
+
+      // Title with dates
+      const titleRow = worksheet.getRow(currentRow);
+      titleRow.getCell(1).value = `${t('operator.reportPeriod')}: ${format(new Date(organizationData.startDate), 'd MMMM yyyy', { locale: getDateLocale() })} - ${format(new Date(organizationData.endDate), 'd MMMM yyyy', { locale: getDateLocale() })}`;
+      titleRow.getCell(1).font = { bold: true, size: 14 };
+      currentRow += 2;
+
+      // Table headers
+      const headerRow = worksheet.getRow(currentRow);
+      const headers = [
+        t('operator.organizationName'),
+        t('operator.breakfast'),
+        t('operator.lunch'),
+        t('operator.dinner'),
+        t('operator.night'),
+        t('operator.total')
+      ];
+
+      headers.forEach((header, idx) => {
+        const cell = headerRow.getCell(idx + 1);
+        cell.value = header;
+        cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFDC2626' }
+        };
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' }
+        };
+      });
+      headerRow.height = 25;
+      currentRow++;
+
+      // Data rows
+      organizationData.organizations.forEach(org => {
+        const dataRow = worksheet.getRow(currentRow);
+        const values = [
+          org.name,
+          org.mealTypes.breakfast,
+          org.mealTypes.lunch,
+          org.mealTypes.dinner,
+          org.mealTypes.night,
+          org.total
+        ];
+
+        values.forEach((value, idx) => {
+          const cell = dataRow.getCell(idx + 1);
+          cell.value = value;
+          if (idx > 0) {
+            cell.alignment = { horizontal: 'center' };
+          }
+          cell.border = {
+            top: { style: 'thin' },
+            left: { style: 'thin' },
+            bottom: { style: 'thin' },
+            right: { style: 'thin' }
+          };
+        });
+        currentRow++;
+      });
+
+      // Grand total row
+      const totalRow = worksheet.getRow(currentRow);
+      const totalValues = [
+        t('operator.grandTotal'),
+        organizationData.grandTotal.breakfast,
+        organizationData.grandTotal.lunch,
+        organizationData.grandTotal.dinner,
+        organizationData.grandTotal.night,
+        organizationData.grandTotal.total
+      ];
+
+      totalValues.forEach((value, idx) => {
+        const cell = totalRow.getCell(idx + 1);
+        cell.value = value;
+        cell.font = { bold: true, size: 12 };
+        cell.fill = {
+          type: 'pattern',
+          pattern: 'solid',
+          fgColor: { argb: 'FFFCD34D' }
+        };
+        if (idx > 0) {
+          cell.alignment = { horizontal: 'center' };
+        }
+        cell.border = {
+          top: { style: 'medium' },
+          left: { style: 'medium' },
+          bottom: { style: 'medium' },
+          right: { style: 'medium' }
+        };
+      });
+
+      // Set column widths
+      worksheet.columns = [
+        { width: 35 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 15 },
+        { width: 18 }
+      ];
+
+      // Generate and download file
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      const fileName = `organization_report_${startDate}_${endDate}.xlsx`;
+      link.download = fileName;
+      link.click();
+      window.URL.revokeObjectURL(url);
+
+      toast({
+        title: t('operator.excelSaved'),
+        description: fileName,
+      });
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
   const getMealTypeLabel = (mealType: string) => {
     switch (mealType) {
       case 'breakfast': return t('order.breakfast');
@@ -363,9 +565,9 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "summary" | "detailed")}>
+        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as "summary" | "detailed" | "organizations")}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-            <TabsList className="grid w-full sm:w-auto grid-cols-2">
+            <TabsList className="grid w-full sm:w-auto grid-cols-3">
               <TabsTrigger value="summary" data-testid="tab-summary-report">
                 <FileText className="w-4 h-4 mr-2" />
                 {t('operator.summaryReport')}
@@ -373,6 +575,10 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
               <TabsTrigger value="detailed" data-testid="tab-detailed-report">
                 <Calendar className="w-4 h-4 mr-2" />
                 {t('operator.detailedReport')}
+              </TabsTrigger>
+              <TabsTrigger value="organizations" data-testid="tab-organizations-report">
+                <FileText className="w-4 h-4 mr-2" />
+                {t('operator.organizationReport')}
               </TabsTrigger>
             </TabsList>
 
@@ -394,6 +600,18 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                 variant="outline"
                 size="sm"
                 data-testid="button-export-detailed"
+              >
+                <Download className="w-4 h-4 mr-2" />
+                {t('operator.export')}
+              </Button>
+            )}
+
+            {activeTab === "organizations" && organizationData && (
+              <Button
+                onClick={handleExportOrganizations}
+                variant="outline"
+                size="sm"
+                data-testid="button-export-organizations"
               >
                 <Download className="w-4 h-4 mr-2" />
                 {t('operator.export')}
@@ -613,6 +831,87 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                       </tbody>
                     </table>
                   </div>
+                )}
+              </>
+            ) : (
+              <div className="text-center py-8">
+                <p className="text-gray-500">{t('operator.loadReport')}</p>
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="organizations" className="mt-0">
+            {organizationMutation.isPending ? (
+              <div className="space-y-3">
+                {[...Array(3)].map((_, i) => (
+                  <Skeleton key={i} className="h-32 w-full" />
+                ))}
+              </div>
+            ) : organizationData ? (
+              <>
+                {/* Report Meta Info */}
+                <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <p className="text-xs text-gray-500">{t('operator.period')}</p>
+                      <p className="text-sm font-medium text-gray-900">
+                        {format(new Date(organizationData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })} - {format(new Date(organizationData.meta.period.endDate), 'd MMMM yyyy', { locale: getDateLocale() })}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">{t('operator.totalOrders')}</p>
+                      <p className="text-sm font-medium text-gray-900">{organizationData.grandTotal.total}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-gray-500">{t('operator.organizationsCount')}</p>
+                      <p className="text-sm font-medium text-gray-900">{organizationData.organizations.length}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {organizationData.organizations.length === 0 ? (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">{t('operator.noOrdersThisPeriod')}</p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="overflow-x-auto">
+                      <table className="w-full border border-gray-200 rounded-lg">
+                        <thead>
+                          <tr className="bg-gray-50 border-b border-gray-200">
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('operator.organizationName')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfast')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.lunch')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinner')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.night')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.total')}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {organizationData.organizations.map((org) => (
+                            <tr key={org.id} className="border-b border-gray-100 hover:bg-gray-50">
+                              <td className="py-3 px-4 text-sm text-gray-900">{org.name}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.mealTypes.breakfast}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.mealTypes.lunch}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.mealTypes.dinner}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.mealTypes.night}</td>
+                              <td className="py-3 px-4 text-sm font-medium text-gray-900 text-center">{org.total}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr className="bg-yellow-50 border-t-2 border-yellow-200">
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900">{t('operator.grandTotal')}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.breakfast}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.lunch}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.dinner}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.night}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.total}</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </>
                 )}
               </>
             ) : (
