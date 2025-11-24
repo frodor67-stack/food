@@ -317,8 +317,25 @@ export const MyOrders = (): JSX.Element => {
                       <div className="text-sm font-medium text-gray-900 [font-family:'Inter',sans-serif]">
                         #{order.id}
                       </div>
-                      <div className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
-                        {t(`order.${order.mealType}` as any)}
+                      <div className="text-sm text-gray-600 [font-family:'Inter',sans-serif] flex items-center gap-2">
+                        <span>{t(`order.${order.mealType}` as any)}</span>
+                        {order.menuLanguage && (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span 
+                                  className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                                  data-testid={`badge-menu-${order.id}`}
+                                >
+                                  {order.menuLanguage === 'russian' ? 'RU' : 'TR'}
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{t(order.menuLanguage === 'russian' ? 'order.russianMenu' : 'order.turkishMenu')}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
                       </div>
                       <div className="text-sm text-gray-600 [font-family:'Inter',sans-serif]">
                         {editingOrderId === order.id ? (
@@ -415,9 +432,28 @@ export const MyOrders = (): JSX.Element => {
                       <div className="grid grid-cols-2 gap-2 text-sm">
                         <div>
                           <span className="text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.type')}</span>
-                          <span className="ml-1 text-gray-900 [font-family:'Inter',sans-serif]">
-                            {t(`order.${order.mealType}` as any)}
-                          </span>
+                          <div className="flex items-center gap-1 mt-1">
+                            <span className="text-gray-900 [font-family:'Inter',sans-serif]">
+                              {t(`order.${order.mealType}` as any)}
+                            </span>
+                            {order.menuLanguage && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <span 
+                                      className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                                      data-testid={`badge-menu-mobile-${order.id}`}
+                                    >
+                                      {order.menuLanguage === 'russian' ? 'RU' : 'TR'}
+                                    </span>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p>{t(order.menuLanguage === 'russian' ? 'order.russianMenu' : 'order.turkishMenu')}</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                          </div>
                         </div>
                         <div>
                           <span className="text-gray-600 [font-family:'Inter',sans-serif]">{t('myOrders.date')}</span>

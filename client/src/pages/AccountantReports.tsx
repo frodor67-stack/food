@@ -38,12 +38,14 @@ interface OrganizationSummary {
   id: number | string;
   name: string;
   code: string;
-  mealTypes: {
-    breakfast: number;
-    lunch: number;
-    dinner: number;
-    night: number;
-  };
+  breakfastRussian: number;
+  breakfastTurkish: number;
+  lunchRussian: number;
+  lunchTurkish: number;
+  dinnerRussian: number;
+  dinnerTurkish: number;
+  nightRussian: number;
+  nightTurkish: number;
   total: number;
 }
 
@@ -53,10 +55,14 @@ interface ReportResponse {
   organizations: OrganizationSummary[];
   grandTotal: {
     total: number;
-    breakfast: number;
-    lunch: number;
-    dinner: number;
-    night: number;
+    breakfastRussian: number;
+    breakfastTurkish: number;
+    lunchRussian: number;
+    lunchTurkish: number;
+    dinnerRussian: number;
+    dinnerTurkish: number;
+    nightRussian: number;
+    nightTurkish: number;
   };
   totalOrders: number;
 }
@@ -182,10 +188,14 @@ export const AccountantReports = (): JSX.Element => {
     const headerRow = worksheet.getRow(currentRow);
     const headers = [
       t('accountantReports.organizationName'),
-      t('accountantReports.breakfast'),
-      t('accountantReports.lunch'),
-      t('accountantReports.dinner'),
-      t('accountantReports.nightShift'),
+      t('operator.breakfastRu'),
+      t('operator.breakfastTr'),
+      t('operator.lunchRu'),
+      t('operator.lunchTr'),
+      t('operator.dinnerRu'),
+      t('operator.dinnerTr'),
+      t('operator.nightRu'),
+      t('operator.nightTr'),
       t('accountantReports.total')
     ];
 
@@ -214,10 +224,14 @@ export const AccountantReports = (): JSX.Element => {
       const dataRow = worksheet.getRow(currentRow);
       const values = [
         org.name,
-        org.mealTypes.breakfast,
-        org.mealTypes.lunch,
-        org.mealTypes.dinner,
-        org.mealTypes.night,
+        org.breakfastRussian,
+        org.breakfastTurkish,
+        org.lunchRussian,
+        org.lunchTurkish,
+        org.dinnerRussian,
+        org.dinnerTurkish,
+        org.nightRussian,
+        org.nightTurkish,
         org.total
       ];
 
@@ -241,10 +255,14 @@ export const AccountantReports = (): JSX.Element => {
     const totalRow = worksheet.getRow(currentRow);
     const totalValues = [
       t('accountantReports.grandTotal'),
-      reportResult.grandTotal.breakfast,
-      reportResult.grandTotal.lunch,
-      reportResult.grandTotal.dinner,
-      reportResult.grandTotal.night,
+      reportResult.grandTotal.breakfastRussian,
+      reportResult.grandTotal.breakfastTurkish,
+      reportResult.grandTotal.lunchRussian,
+      reportResult.grandTotal.lunchTurkish,
+      reportResult.grandTotal.dinnerRussian,
+      reportResult.grandTotal.dinnerTurkish,
+      reportResult.grandTotal.nightRussian,
+      reportResult.grandTotal.nightTurkish,
       reportResult.grandTotal.total
     ];
 
@@ -271,11 +289,14 @@ export const AccountantReports = (): JSX.Element => {
     // Set column widths
     worksheet.columns = [
       { width: 35 },
-      { width: 20 },
       { width: 15 },
       { width: 15 },
       { width: 15 },
-      { width: 18 },
+      { width: 15 },
+      { width: 15 },
+      { width: 15 },
+      { width: 15 },
+      { width: 15 },
       { width: 15 }
     ];
 
@@ -493,10 +514,14 @@ export const AccountantReports = (): JSX.Element => {
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t('accountantReports.organizationName')}</TableHead>
-                      <TableHead className="text-center">{t('accountantReports.breakfast')}</TableHead>
-                      <TableHead className="text-center">{t('accountantReports.lunch')}</TableHead>
-                      <TableHead className="text-center">{t('accountantReports.dinner')}</TableHead>
-                      <TableHead className="text-center">{t('accountantReports.nightShift')}</TableHead>
+                      <TableHead className="text-center">{t('operator.breakfastRu')}</TableHead>
+                      <TableHead className="text-center">{t('operator.breakfastTr')}</TableHead>
+                      <TableHead className="text-center">{t('operator.lunchRu')}</TableHead>
+                      <TableHead className="text-center">{t('operator.lunchTr')}</TableHead>
+                      <TableHead className="text-center">{t('operator.dinnerRu')}</TableHead>
+                      <TableHead className="text-center">{t('operator.dinnerTr')}</TableHead>
+                      <TableHead className="text-center">{t('operator.nightRu')}</TableHead>
+                      <TableHead className="text-center">{t('operator.nightTr')}</TableHead>
                       <TableHead className="text-center">{t('accountantReports.total')}</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -504,19 +529,27 @@ export const AccountantReports = (): JSX.Element => {
                     {reportResult.organizations.map((org, index) => (
                       <TableRow key={org.id} data-testid={`row-organization-${index}`}>
                         <TableCell className="font-medium">{org.name}</TableCell>
-                        <TableCell className="text-center">{org.mealTypes.breakfast}</TableCell>
-                        <TableCell className="text-center">{org.mealTypes.lunch}</TableCell>
-                        <TableCell className="text-center">{org.mealTypes.dinner}</TableCell>
-                        <TableCell className="text-center">{org.mealTypes.night}</TableCell>
+                        <TableCell className="text-center">{org.breakfastRussian}</TableCell>
+                        <TableCell className="text-center">{org.breakfastTurkish}</TableCell>
+                        <TableCell className="text-center">{org.lunchRussian}</TableCell>
+                        <TableCell className="text-center">{org.lunchTurkish}</TableCell>
+                        <TableCell className="text-center">{org.dinnerRussian}</TableCell>
+                        <TableCell className="text-center">{org.dinnerTurkish}</TableCell>
+                        <TableCell className="text-center">{org.nightRussian}</TableCell>
+                        <TableCell className="text-center">{org.nightTurkish}</TableCell>
                         <TableCell className="text-center font-semibold">{org.total}</TableCell>
                       </TableRow>
                     ))}
                     <TableRow className="bg-yellow-50 font-bold" data-testid="row-grand-total">
                       <TableCell className="font-bold">{t('accountantReports.grandTotal')}</TableCell>
-                      <TableCell className="text-center">{reportResult.grandTotal.breakfast}</TableCell>
-                      <TableCell className="text-center">{reportResult.grandTotal.lunch}</TableCell>
-                      <TableCell className="text-center">{reportResult.grandTotal.dinner}</TableCell>
-                      <TableCell className="text-center">{reportResult.grandTotal.night}</TableCell>
+                      <TableCell className="text-center">{reportResult.grandTotal.breakfastRussian}</TableCell>
+                      <TableCell className="text-center">{reportResult.grandTotal.breakfastTurkish}</TableCell>
+                      <TableCell className="text-center">{reportResult.grandTotal.lunchRussian}</TableCell>
+                      <TableCell className="text-center">{reportResult.grandTotal.lunchTurkish}</TableCell>
+                      <TableCell className="text-center">{reportResult.grandTotal.dinnerRussian}</TableCell>
+                      <TableCell className="text-center">{reportResult.grandTotal.dinnerTurkish}</TableCell>
+                      <TableCell className="text-center">{reportResult.grandTotal.nightRussian}</TableCell>
+                      <TableCell className="text-center">{reportResult.grandTotal.nightTurkish}</TableCell>
                       <TableCell className="text-center font-bold text-lg">{reportResult.grandTotal.total}</TableCell>
                     </TableRow>
                   </TableBody>

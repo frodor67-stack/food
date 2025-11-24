@@ -425,6 +425,8 @@ export default {
   'operator.dinnerTr': 'Ужин TR',
   'operator.breakfastRu': 'Завтрак РУ',
   'operator.breakfastTr': 'Завтрак TR',
+  'operator.nightRu': 'Ночь РУ',
+  'operator.nightTr': 'Ночь TR',
   'operator.subtotal': 'Итого',
   'operator.subtotalFor': 'Итого по',
   'operator.grandTotal': 'ОБЩИЙ ИТОГ',
@@ -452,6 +454,7 @@ export default {
   'operator.organizationsCount': 'Организаций',
   'operator.reportPeriod': 'Период отчета',
   'operator.excelSaved': 'Excel-файл сохранен',
+  'operator.menu': 'Меню',
   
   // Pickup Order
   'pickup.showQrDescription': 'Покажите ваш QR-код сотруднику для получения заказа',

@@ -431,6 +431,8 @@ export default {
   "operator.dinnerTr": "Akşam TR",
   "operator.breakfastRu": "Kahvaltı RU",
   "operator.breakfastTr": "Kahvaltı TR",
+  "operator.nightRu": "Gece RU",
+  "operator.nightTr": "Gece TR",
   "operator.subtotal": "Ara Toplam",
   "operator.subtotalFor": "Ara toplam",
   "operator.grandTotal": "GENEL TOPLAM",
@@ -458,6 +460,7 @@ export default {
   "operator.organizationsCount": "Kuruluşlar",
   "operator.reportPeriod": "Rapor Dönemi",
   "operator.excelSaved": "Excel dosyası kaydedildi",
+  "operator.menu": "Menü",
 
   // Order Menu Selection
   "order.menuSelection": "Menü Seçimi",

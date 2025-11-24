@@ -426,6 +426,8 @@ export default {
   "operator.dinnerTr": "Dinner TR",
   "operator.breakfastRu": "Breakfast RU",
   "operator.breakfastTr": "Breakfast TR",
+  "operator.nightRu": "Night RU",
+  "operator.nightTr": "Night TR",
   "operator.subtotal": "Subtotal",
   "operator.subtotalFor": "Subtotal for",
   "operator.grandTotal": "GRAND TOTAL",
@@ -453,6 +455,7 @@ export default {
   "operator.organizationsCount": "Organizations",
   "operator.reportPeriod": "Report Period",
   "operator.excelSaved": "Excel file saved",
+  "operator.menu": "Menu",
 
   // Order Menu Selection
   "order.menuSelection": "Menu Selection",

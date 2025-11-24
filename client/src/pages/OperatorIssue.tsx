@@ -9,6 +9,12 @@ import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { apiRequest } from "@/lib/queryClient";
 import { Search, Package, CheckCircle, Calendar, ArrowLeft, Camera, ScanLine, User } from "lucide-react";
 import { format } from "date-fns";
@@ -28,6 +34,7 @@ interface Order {
   id: number;
   userId: number;
   mealType: string;
+  menuLanguage?: string;
   pickupLocationId: number;
   date: string;
   status: string;
@@ -487,6 +494,23 @@ export default function OperatorIssue() {
                         <Badge className="bg-blue-100 text-blue-800">
                           {getMealTypeTranslation(order.mealType)}
                         </Badge>
+                        {order.menuLanguage && (
+                          <TooltipProvider>
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <span 
+                                  className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
+                                  data-testid={`badge-menu-${order.id}`}
+                                >
+                                  {order.menuLanguage === 'russian' ? 'RU' : 'TR'}
+                                </span>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>{t(order.menuLanguage === 'russian' ? 'order.russianMenu' : 'order.turkishMenu')}</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          </TooltipProvider>
+                        )}
                       </div>
                       <div className="flex items-center gap-1 text-sm text-gray-600">
                         <Calendar className="w-4 h-4 flex-shrink-0" />

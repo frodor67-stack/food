@@ -40,6 +40,7 @@ interface ReportData {
   employeeId: string;
   employeeName: string;
   mealType: string;
+  menuLanguage?: string;
   date: string;
   status: string;
   totalAmount: string;
@@ -72,6 +73,8 @@ interface SummaryReportPickupLocation {
   dinnerTurkish: number;
   breakfastRussian: number;
   breakfastTurkish: number;
+  nightRussian: number;
+  nightTurkish: number;
 }
 
 interface SummaryReportLocation {
@@ -86,6 +89,8 @@ interface SummaryReportLocation {
     dinnerTurkish: number;
     breakfastRussian: number;
     breakfastTurkish: number;
+    nightRussian: number;
+    nightTurkish: number;
   };
 }
 
@@ -109,6 +114,8 @@ interface SummaryReportResponse {
     dinnerTurkish: number;
     breakfastRussian: number;
     breakfastTurkish: number;
+    nightRussian: number;
+    nightTurkish: number;
   };
 }
 
@@ -421,6 +428,7 @@ export const AdminReports = (): JSX.Element => {
               <th>Таб. №</th>
               <th>ФИО</th>
               <th>Тип питания</th>
+              <th>Меню</th>
               <th>Дата</th>
               ${reportResult.meta.filters.reportType === 'issued_orders' ? '<th>Время выдачи</th>' : ''}
               <th>Статус</th>
@@ -441,6 +449,7 @@ export const AdminReports = (): JSX.Element => {
                   item.mealType === 'lunch' ? 'Обед' :
                   item.mealType === 'dinner' ? 'Ужин' : 'Ночной'
                 }</td>
+                <td>${item.menuLanguage === 'turkish' ? 'TR' : item.menuLanguage === 'russian' ? 'RU' : '-'}</td>
                 <td>${new Date(item.date).toLocaleDateString('ru-RU')}</td>
                 ${reportResult.meta.filters.reportType === 'issued_orders' ? 
                   `<td>${item.deliveryTime ? new Date(item.deliveryTime).toLocaleString('ru-RU', {
@@ -490,6 +499,7 @@ export const AdminReports = (): JSX.Element => {
         'Тип питания': item.mealType === 'breakfast' ? 'Завтрак' :
                         item.mealType === 'lunch' ? 'Обед' :
                         item.mealType === 'dinner' ? 'Ужин' : 'Ночной',
+        'Меню': item.menuLanguage === 'turkish' ? 'TR' : item.menuLanguage === 'russian' ? 'RU' : '-',
         'Дата': new Date(item.date).toLocaleDateString('ru-RU'),
       };
       
@@ -524,6 +534,7 @@ export const AdminReports = (): JSX.Element => {
       { wch: 15 }, // Табельный №
       { wch: 30 }, // ФИО сотрудника
       { wch: 15 }, // Тип питания
+      { wch: 8 },  // Меню
       { wch: 12 }, // Дата
       { wch: 18 }, // Время выдачи
       { wch: 15 }, // Статус
@@ -536,6 +547,7 @@ export const AdminReports = (): JSX.Element => {
       { wch: 15 }, // Табельный №
       { wch: 30 }, // ФИО сотрудника
       { wch: 15 }, // Тип питания
+      { wch: 8 },  // Меню
       { wch: 12 }, // Дата
       { wch: 15 }, // Статус
       { wch: 10 }, // Сумма
@@ -580,12 +592,14 @@ export const AdminReports = (): JSX.Element => {
     const headers = [
       'Местоположение / Точка выдачи / Konum / Teslimat Noktası',
       'Всего / Toplam',
+      'Завтрак русский / Kahvaltı Rusça',
+      'Завтрак турецкий / Kahvaltı Türkçe',
       'Обед русский / Öğle Yemeği Rusça',
       'Обед турецкий / Öğle Yemeği Türkçe',
       'Ужин русский / Akşam Yemeği Rusça',
       'Ужин турецкий / Akşam Yemeği Türkçe',
-      'Завтрак русский / Kahvaltı Rusça',
-      'Завтрак турецкий / Kahvaltı Türkçe'
+      'Ночной русский / Gece Rusça',
+      'Ночной турецкий / Gece Türkçe'
     ];
 
     headers.forEach((header, idx) => {
@@ -627,12 +641,14 @@ export const AdminReports = (): JSX.Element => {
         const values = [
           `  ${pickupLoc.name}`,
           pickupLoc.total,
+          pickupLoc.breakfastRussian,
+          pickupLoc.breakfastTurkish,
           pickupLoc.lunchRussian,
           pickupLoc.lunchTurkish,
           pickupLoc.dinnerRussian,
           pickupLoc.dinnerTurkish,
-          pickupLoc.breakfastRussian,
-          pickupLoc.breakfastTurkish
+          pickupLoc.nightRussian,
+          pickupLoc.nightTurkish
         ];
 
         values.forEach((value, idx) => {
@@ -656,12 +672,14 @@ export const AdminReports = (): JSX.Element => {
       const subtotalValues = [
         `Итого по ${location.name}`,
         location.subtotal.total,
+        location.subtotal.breakfastRussian,
+        location.subtotal.breakfastTurkish,
         location.subtotal.lunchRussian,
         location.subtotal.lunchTurkish,
         location.subtotal.dinnerRussian,
         location.subtotal.dinnerTurkish,
-        location.subtotal.breakfastRussian,
-        location.subtotal.breakfastTurkish
+        location.subtotal.nightRussian,
+        location.subtotal.nightTurkish
       ];
 
       subtotalValues.forEach((value, idx) => {
@@ -691,12 +709,14 @@ export const AdminReports = (): JSX.Element => {
     const grandTotalValues = [
       'ОБЩИЙ ИТОГ',
       summaryReportResult.grandTotal.total,
+      summaryReportResult.grandTotal.breakfastRussian,
+      summaryReportResult.grandTotal.breakfastTurkish,
       summaryReportResult.grandTotal.lunchRussian,
       summaryReportResult.grandTotal.lunchTurkish,
       summaryReportResult.grandTotal.dinnerRussian,
       summaryReportResult.grandTotal.dinnerTurkish,
-      summaryReportResult.grandTotal.breakfastRussian,
-      summaryReportResult.grandTotal.breakfastTurkish
+      summaryReportResult.grandTotal.nightRussian,
+      summaryReportResult.grandTotal.nightTurkish
     ];
 
     grandTotalValues.forEach((value, idx) => {
@@ -723,6 +743,8 @@ export const AdminReports = (): JSX.Element => {
     worksheet.columns = [
       { width: 45 },
       { width: 12 },
+      { width: 20 },
+      { width: 20 },
       { width: 20 },
       { width: 20 },
       { width: 20 },
@@ -1332,6 +1354,7 @@ export const AdminReports = (): JSX.Element => {
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Табельный №</th>
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">ФИО сотрудника</th>
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Тип питания</th>
+                            <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Меню</th>
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Дата</th>
                             {reportResult.meta.filters.reportType === 'issued_orders' && (
                               <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">Время выдачи</th>
@@ -1351,6 +1374,9 @@ export const AdminReports = (): JSX.Element => {
                                 {item.mealType === 'lunch' && t('order.lunch')}
                                 {item.mealType === 'dinner' && t('order.dinner')}
                                 {item.mealType === 'night' && t('order.night')}
+                              </td>
+                              <td className="py-3 px-4 text-sm text-gray-600">
+                                {item.menuLanguage === 'turkish' ? 'TR' : item.menuLanguage === 'russian' ? 'RU' : '-'}
                               </td>
                               <td className="py-3 px-4 text-sm text-gray-600">
                                 {new Date(item.date).toLocaleDateString('ru-RU')}

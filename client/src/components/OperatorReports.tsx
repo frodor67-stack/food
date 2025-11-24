@@ -26,6 +26,8 @@ interface SummaryReportPickupLocation {
   dinnerTurkish: number;
   breakfastRussian: number;
   breakfastTurkish: number;
+  nightRussian: number;
+  nightTurkish: number;
 }
 
 interface SummaryReportLocation {
@@ -40,6 +42,8 @@ interface SummaryReportLocation {
     dinnerTurkish: number;
     breakfastRussian: number;
     breakfastTurkish: number;
+    nightRussian: number;
+    nightTurkish: number;
   };
 }
 
@@ -62,6 +66,8 @@ interface SummaryReportResponse {
     dinnerTurkish: number;
     breakfastRussian: number;
     breakfastTurkish: number;
+    nightRussian: number;
+    nightTurkish: number;
   };
 }
 
@@ -98,12 +104,14 @@ interface OrganizationSummary {
   id: number | string;
   name: string;
   code: string;
-  mealTypes: {
-    breakfast: number;
-    lunch: number;
-    dinner: number;
-    night: number;
-  };
+  breakfastRussian: number;
+  breakfastTurkish: number;
+  lunchRussian: number;
+  lunchTurkish: number;
+  dinnerRussian: number;
+  dinnerTurkish: number;
+  nightRussian: number;
+  nightTurkish: number;
   total: number;
 }
 
@@ -113,10 +121,14 @@ interface OrganizationReportResponse {
   organizations: OrganizationSummary[];
   grandTotal: {
     total: number;
-    breakfast: number;
-    lunch: number;
-    dinner: number;
-    night: number;
+    breakfastRussian: number;
+    breakfastTurkish: number;
+    lunchRussian: number;
+    lunchTurkish: number;
+    dinnerRussian: number;
+    dinnerTurkish: number;
+    nightRussian: number;
+    nightTurkish: number;
   };
   totalOrders: number;
   meta: {
@@ -289,7 +301,9 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           t('operator.dinnerRu'), 
           t('operator.dinnerTr'), 
           t('operator.breakfastRu'), 
-          t('operator.breakfastTr')
+          t('operator.breakfastTr'),
+          t('operator.nightRu'),
+          t('operator.nightTr')
         ]);
         
         location.pickupLocations.forEach(pl => {
@@ -302,6 +316,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
             pl.dinnerTurkish,
             pl.breakfastRussian,
             pl.breakfastTurkish,
+            pl.nightRussian,
+            pl.nightTurkish,
           ]);
         });
 
@@ -315,6 +331,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           location.subtotal.dinnerTurkish,
           location.subtotal.breakfastRussian,
           location.subtotal.breakfastTurkish,
+          location.subtotal.nightRussian,
+          location.subtotal.nightTurkish,
         ]);
         ws_data.push([]);
       });
@@ -329,6 +347,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         summaryData.grandTotal.dinnerTurkish,
         summaryData.grandTotal.breakfastRussian,
         summaryData.grandTotal.breakfastTurkish,
+        summaryData.grandTotal.nightRussian,
+        summaryData.grandTotal.nightTurkish,
       ]);
 
       const ws = XLSX.utils.aoa_to_sheet(ws_data);
@@ -356,6 +376,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           t('operator.employeeNumber'), 
           t('operator.fullName'), 
           t('operator.orderType'), 
+          t('operator.menu'),
           t('common.status')
         ],
         ...detailedData.data.map(row => [
@@ -365,6 +386,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           row.employeeId,
           row.employeeName,
           getMealTypeLabel(row.mealType),
+          row.menuLanguage === 'turkish' ? 'TR' : row.menuLanguage === 'russian' ? 'RU' : '-',
           row.status === 'picked_up' ? t('operator.statusIssued') : t('operator.statusConfirmed'),
         ]),
       ];
@@ -398,10 +420,14 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
       const headerRow = worksheet.getRow(currentRow);
       const headers = [
         t('operator.organizationName'),
-        t('operator.breakfast'),
-        t('operator.lunch'),
-        t('operator.dinner'),
-        t('operator.night'),
+        t('operator.breakfastRu'),
+        t('operator.breakfastTr'),
+        t('operator.lunchRu'),
+        t('operator.lunchTr'),
+        t('operator.dinnerRu'),
+        t('operator.dinnerTr'),
+        t('operator.nightRu'),
+        t('operator.nightTr'),
         t('operator.total')
       ];
 
@@ -430,10 +456,14 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         const dataRow = worksheet.getRow(currentRow);
         const values = [
           org.name,
-          org.mealTypes.breakfast,
-          org.mealTypes.lunch,
-          org.mealTypes.dinner,
-          org.mealTypes.night,
+          org.breakfastRussian,
+          org.breakfastTurkish,
+          org.lunchRussian,
+          org.lunchTurkish,
+          org.dinnerRussian,
+          org.dinnerTurkish,
+          org.nightRussian,
+          org.nightTurkish,
           org.total
         ];
 
@@ -457,10 +487,14 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
       const totalRow = worksheet.getRow(currentRow);
       const totalValues = [
         t('operator.grandTotal'),
-        organizationData.grandTotal.breakfast,
-        organizationData.grandTotal.lunch,
-        organizationData.grandTotal.dinner,
-        organizationData.grandTotal.night,
+        organizationData.grandTotal.breakfastRussian,
+        organizationData.grandTotal.breakfastTurkish,
+        organizationData.grandTotal.lunchRussian,
+        organizationData.grandTotal.lunchTurkish,
+        organizationData.grandTotal.dinnerRussian,
+        organizationData.grandTotal.dinnerTurkish,
+        organizationData.grandTotal.nightRussian,
+        organizationData.grandTotal.nightTurkish,
         organizationData.grandTotal.total
       ];
 
@@ -487,10 +521,14 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
       // Set column widths
       worksheet.columns = [
         { width: 35 },
-        { width: 15 },
-        { width: 15 },
-        { width: 15 },
-        { width: 15 },
+        { width: 13 },
+        { width: 13 },
+        { width: 13 },
+        { width: 13 },
+        { width: 13 },
+        { width: 13 },
+        { width: 13 },
+        { width: 13 },
         { width: 18 }
       ];
 
@@ -679,6 +717,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                                 <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinnerTr')}</th>
                                 <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastRu')}</th>
                                 <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastTr')}</th>
+                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightRu')}</th>
+                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightTr')}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -692,6 +732,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                                   <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.dinnerTurkish ?? 0}</td>
                                   <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.breakfastRussian ?? 0}</td>
                                   <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.breakfastTurkish ?? 0}</td>
+                                  <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.nightRussian ?? 0}</td>
+                                  <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.nightTurkish ?? 0}</td>
                                 </tr>
                               ))}
                               {/* Subtotal Row */}
@@ -704,6 +746,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.dinnerTurkish ?? 0}</td>
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.breakfastRussian ?? 0}</td>
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.breakfastTurkish ?? 0}</td>
+                                <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.nightRussian ?? 0}</td>
+                                <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.nightTurkish ?? 0}</td>
                               </tr>
                             </tbody>
                           </table>
@@ -725,6 +769,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                               <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.dinnerTurkish ?? 0}</th>
                               <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastRussian ?? 0}</th>
                               <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastTurkish ?? 0}</th>
+                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightRussian ?? 0}</th>
+                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightTurkish ?? 0}</th>
                             </tr>
                           </thead>
                         </table>
@@ -811,6 +857,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                           <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('operator.employeeNumber')}</th>
                           <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('operator.fullName')}</th>
                           <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('operator.orderType')}</th>
+                          <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('operator.menu')}</th>
                           <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('common.status')}</th>
                         </tr>
                       </thead>
@@ -823,6 +870,9 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                             <td className="py-3 px-4 text-sm text-gray-900">{row.employeeId}</td>
                             <td className="py-3 px-4 text-sm text-gray-900">{row.employeeName}</td>
                             <td className="py-3 px-4 text-sm text-gray-900">{getMealTypeLabel(row.mealType)}</td>
+                            <td className="py-3 px-4 text-sm text-gray-900">
+                              {row.menuLanguage === 'turkish' ? 'TR' : row.menuLanguage === 'russian' ? 'RU' : '-'}
+                            </td>
                             <td className="py-3 px-4 text-sm text-gray-900">
                               {row.status === 'picked_up' ? t('operator.statusIssued') : t('operator.statusConfirmed')}
                             </td>
@@ -880,10 +930,14 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                         <thead>
                           <tr className="bg-gray-50 border-b border-gray-200">
                             <th className="text-left py-3 px-4 text-sm font-medium text-gray-700">{t('operator.organizationName')}</th>
-                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfast')}</th>
-                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.lunch')}</th>
-                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinner')}</th>
-                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.night')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastRu')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastTr')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.lunchRu')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.lunchTr')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinnerRu')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinnerTr')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightRu')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightTr')}</th>
                             <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.total')}</th>
                           </tr>
                         </thead>
@@ -891,10 +945,14 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                           {organizationData.organizations.map((org) => (
                             <tr key={org.id} className="border-b border-gray-100 hover:bg-gray-50">
                               <td className="py-3 px-4 text-sm text-gray-900">{org.name}</td>
-                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.mealTypes.breakfast}</td>
-                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.mealTypes.lunch}</td>
-                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.mealTypes.dinner}</td>
-                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.mealTypes.night}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.breakfastRussian}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.breakfastTurkish}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.lunchRussian}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.lunchTurkish}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.dinnerRussian}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.dinnerTurkish}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.nightRussian}</td>
+                              <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.nightTurkish}</td>
                               <td className="py-3 px-4 text-sm font-medium text-gray-900 text-center">{org.total}</td>
                             </tr>
                           ))}
@@ -902,10 +960,14 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                         <tfoot>
                           <tr className="bg-yellow-50 border-t-2 border-yellow-200">
                             <td className="py-3 px-4 text-sm font-bold text-gray-900">{t('operator.grandTotal')}</td>
-                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.breakfast}</td>
-                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.lunch}</td>
-                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.dinner}</td>
-                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.night}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.breakfastRussian}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.breakfastTurkish}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.lunchRussian}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.lunchTurkish}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.dinnerRussian}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.dinnerTurkish}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.nightRussian}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.nightTurkish}</td>
                             <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.total}</td>
                           </tr>
                         </tfoot>
