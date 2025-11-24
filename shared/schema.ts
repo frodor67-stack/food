@@ -55,6 +55,7 @@ export const users = pgTable("users", {
   fullName: text("full_name"),
   email: text("email"),
   qrCode: text("qr_code"),
+  preferredMenu: text("preferred_menu").default("russian"), // russian, turkish
   createdAt: timestamp("created_at").defaultNow(),
 });
 
