@@ -454,6 +454,12 @@ export default {
   "operator.reportPeriod": "Report Period",
   "operator.excelSaved": "Excel file saved",
 
+  // Order Menu Selection
+  "order.menuSelection": "Menu Selection",
+  "order.russianMenu": "Russian Menu",
+  "order.turkishMenu": "Turkish Menu",
+  "order.mealType": "Meal Type",
+
   // Pickup Order
   "pickup.showQrDescription": "Show your QR code to employee to pick up order",
   "pickup.yourQrCode": "Your QR code for order pickup",

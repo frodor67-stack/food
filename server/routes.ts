@@ -1633,10 +1633,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Сохранение предпочитаемого меню пользователя
+  app.post("/api/user/preferred-menu", async (req, res) => {
+    try {
+      const userId = req.headers['x-user-id'];
+      const { preferredMenu } = req.body;
+      
+      if (!userId) {
+        return res.status(401).json({ message: "Не авторизован" });
+      }
+
+      if (!preferredMenu || !['russian', 'turkish'].includes(preferredMenu)) {
+        return res.status(400).json({ message: "Некорректное значение меню" });
+      }
+
+      const user = await storage.getUser(Number(userId));
+      if (!user) {
+        return res.status(404).json({ message: "Пользователь не найден" });
+      }
+
+      await storage.updateUser(Number(userId), { preferredMenu });
+      res.json({ message: "Предпочтение сохранено" });
+    } catch (error) {
+      console.error("Error saving preferred menu:", error);
+      res.status(500).json({ message: "Ошибка сохранения предпочтения" });
+    }
+  });
+
   // Создание заказа
   app.post("/api/orders", async (req, res) => {
     try {
-      const { userId, mealType, pickupLocationId, date, notes } = req.body;
+      const { userId, mealType, menuLanguage, pickupLocationId, date, notes } = req.body;
       
       if (!userId || !mealType || !pickupLocationId || !date) {
         return res.status(400).json({ message: "Все поля обязательны" });
@@ -1673,6 +1700,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const order = await storage.createOrder({
         userId,
         mealType,
+        menuLanguage: menuLanguage || 'russian',
         pickupLocationId,
         date,
         status: "confirmed",

@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Calendar, MapPin, Sun, Utensils, Moon, Star, CheckCircle2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -45,7 +46,8 @@ export const CreateOrder = (): JSX.Element => {
   const { toast } = useToast();
   const { user, logout } = useAuth();
   const { t, language } = useLanguage();
-  const [selectedMealTypes, setSelectedMealTypes] = React.useState<string[]>([]);
+  const [selectedMealType, setSelectedMealType] = React.useState<string>("");
+  const [selectedMenu, setSelectedMenu] = React.useState<string>(user?.preferredMenu || "russian");
   const [selectedPickupLocationId, setSelectedPickupLocationId] = React.useState<string>("");
   const [selectedDates, setSelectedDates] = React.useState<string[]>([]);
 
@@ -94,7 +96,7 @@ export const CreateOrder = (): JSX.Element => {
     return days;
   }, [canOrderToday, language]);
 
-  const canSubmit = selectedMealTypes.length > 0 && selectedPickupLocationId && selectedDates.length > 0;
+  const canSubmit = selectedMealType && selectedPickupLocationId && selectedDates.length > 0;
 
   const createOrderMutation = useMutation({
     mutationFn: async (orders: any[]) => {
@@ -123,22 +125,28 @@ export const CreateOrder = (): JSX.Element => {
     },
   });
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (canSubmit) {
-      // Создаем массив заказов для каждой комбинации типа и даты
+      // Сначала сохраняем предпочтение меню
+      try {
+        await apiRequest("/api/user/preferred-menu", "POST", { preferredMenu: selectedMenu });
+      } catch (error) {
+        console.error("Failed to save menu preference:", error);
+      }
+      
+      // Создаем массив заказов для каждой даты
       const orders = [];
       const dateLocale = getDateLocale();
-      for (const mealType of selectedMealTypes) {
-        for (const date of selectedDates) {
-          const mealName = t(`order.${mealType}` as any);
-          orders.push({
-            userId: user?.id,
-            mealType: mealType,
-            pickupLocationId: parseInt(selectedPickupLocationId),
-            date: date,
-            notes: `${mealName} - ${format(new Date(date), 'dd.MM.yyyy', { locale: dateLocale })}`
-          });
-        }
+      for (const date of selectedDates) {
+        const mealName = t(`order.${selectedMealType}` as any);
+        orders.push({
+          userId: user?.id,
+          mealType: selectedMealType,
+          menuLanguage: selectedMenu,
+          pickupLocationId: parseInt(selectedPickupLocationId),
+          date: date,
+          notes: `${mealName} - ${format(new Date(date), 'dd.MM.yyyy', { locale: dateLocale })}`
+        });
       }
       createOrderMutation.mutate(orders);
     }
@@ -249,56 +257,81 @@ export const CreateOrder = (): JSX.Element => {
             </CardContent>
           </Card>
 
+          {/* Выбор меню */}
+          <Card className="border border-gray-200">
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex items-center space-x-2 mb-4 sm:mb-6">
+                <Utensils className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
+                <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+                  {t('order.menuSelection')}
+                </Label>
+              </div>
+              <RadioGroup value={selectedMenu} onValueChange={setSelectedMenu} className="space-y-3">
+                <div 
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                    selectedMenu === 'russian' ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                  onClick={() => setSelectedMenu('russian')}
+                >
+                  <div className="flex items-center space-x-3">
+                    <RadioGroupItem value="russian" id="menu-russian" />
+                    <Label htmlFor="menu-russian" className="flex-1 cursor-pointer text-sm sm:text-base font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+                      {t('order.russianMenu')}
+                    </Label>
+                  </div>
+                </div>
+                <div 
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                    selectedMenu === 'turkish' ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                  onClick={() => setSelectedMenu('turkish')}
+                >
+                  <div className="flex items-center space-x-3">
+                    <RadioGroupItem value="turkish" id="menu-turkish" />
+                    <Label htmlFor="menu-turkish" className="flex-1 cursor-pointer text-sm sm:text-base font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+                      {t('order.turkishMenu')}
+                    </Label>
+                  </div>
+                </div>
+              </RadioGroup>
+            </CardContent>
+          </Card>
+
           {/* Вид заказа */}
           <Card className="border border-gray-200">
             <CardContent className="p-4 sm:p-6">
               <div className="flex items-center space-x-2 mb-4 sm:mb-6">
                 <Utensils className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
                 <Label className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                  {t('order.mealTypesMultiple')}
+                  {t('order.mealType')}
                 </Label>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <RadioGroup value={selectedMealType} onValueChange={setSelectedMealType} className="space-y-3">
                 {mealTypesConfig.map((meal) => {
                   const IconComponent = meal.icon;
-                  const isSelected = selectedMealTypes.includes(meal.id);
-                  const toggleMealType = () => {
-                    if (isSelected) {
-                      setSelectedMealTypes(selectedMealTypes.filter(id => id !== meal.id));
-                    } else {
-                      setSelectedMealTypes([...selectedMealTypes, meal.id]);
-                    }
-                  };
+                  const isSelected = selectedMealType === meal.id;
                   return (
                     <div
                       key={meal.id}
-                      onClick={toggleMealType}
+                      onClick={() => setSelectedMealType(meal.id)}
                       className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
-                        isSelected
-                          ? 'border-red-500 bg-red-50'
-                          : 'border-gray-200 hover:border-gray-300'
+                        isSelected ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
                       }`}
+                      data-testid={`meal-option-${meal.id}`}
                     >
                       <div className="flex items-center space-x-3">
-                        <Checkbox 
-                          checked={isSelected}
-                          onCheckedChange={toggleMealType}
-                          className="h-5 w-5"
-                          data-testid={`checkbox-meal-${meal.id}`}
-                        />
+                        <RadioGroupItem value={meal.id} id={`meal-${meal.id}`} />
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${meal.color}`}>
                           <IconComponent className="w-5 h-5" />
                         </div>
-                        <div className="flex-1">
-                          <h3 className="text-sm sm:text-base font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
-                            {t(`order.${meal.id}` as any)}
-                          </h3>
-                        </div>
+                        <Label htmlFor={`meal-${meal.id}`} className="flex-1 cursor-pointer text-sm sm:text-base font-semibold text-gray-900 [font-family:'Inter',sans-serif]">
+                          {t(`order.${meal.id}` as any)}
+                        </Label>
                       </div>
                     </div>
                   );
                 })}
-              </div>
+              </RadioGroup>
             </CardContent>
           </Card>
 
@@ -378,24 +411,22 @@ export const CreateOrder = (): JSX.Element => {
               </h3>
               <div className="space-y-3 sm:space-y-4 text-sm [font-family:'Inter',sans-serif]">
                 <div>
+                  <span className="text-gray-600 font-medium">{t('order.menuSelection')}:</span>
+                  <p className="text-gray-900 mt-1">
+                    {selectedMenu === 'russian' ? t('order.russianMenu') : t('order.turkishMenu')}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-gray-600 font-medium">{t('order.mealType')}:</span>
+                  <p className="text-gray-900 mt-1">
+                    {selectedMealType ? t(`order.${selectedMealType}` as any) : t('order.notSelected')}
+                  </p>
+                </div>
+                <div>
                   <span className="text-gray-600 font-medium">{t('order.pickupLocationColon')}</span>
                   <p className="text-gray-900 mt-1">
                     {selectedLocationName}
                   </p>
-                </div>
-                <div>
-                  <span className="text-gray-600 font-medium">{t('order.mealTypesCount')} ({selectedMealTypes.length}):</span>
-                  <div className="mt-1 space-y-1">
-                    {selectedMealTypes.length > 0 ? (
-                      selectedMealTypes.map(id => (
-                        <div key={id} className="text-gray-900">
-                          • {t(`order.${id}` as any)}
-                        </div>
-                      ))
-                    ) : (
-                      <p className="text-gray-900">{t('order.notSelected')}</p>
-                    )}
-                  </div>
                 </div>
                 <div>
                   <span className="text-gray-600 font-medium">{t('order.daysCount')} ({selectedDates.length}):</span>
@@ -414,7 +445,7 @@ export const CreateOrder = (): JSX.Element => {
                 <div className="pt-2 border-t border-gray-300">
                   <span className="text-gray-600 font-medium">{t('order.totalOrdersWillBeCreated')}</span>
                   <p className="text-xl font-bold text-red-600 mt-1">
-                    {selectedMealTypes.length * selectedDates.length}
+                    {selectedDates.length}
                   </p>
                 </div>
               </div>

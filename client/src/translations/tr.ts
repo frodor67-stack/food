@@ -459,6 +459,12 @@ export default {
   "operator.reportPeriod": "Rapor Dönemi",
   "operator.excelSaved": "Excel dosyası kaydedildi",
 
+  // Order Menu Selection
+  "order.menuSelection": "Menü Seçimi",
+  "order.russianMenu": "Rus Menüsü",
+  "order.turkishMenu": "Türk Menüsü",
+  "order.mealType": "Öğün Türü",
+
   // Pickup Order
   "pickup.showQrDescription":
     "Siparişi almak için QR kodunuzu personele gösterin",
