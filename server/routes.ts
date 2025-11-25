@@ -3862,17 +3862,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Увеличиваем счетчики с учетом языка меню
         org.total++;
         if (order.mealType === 'breakfast') {
-          if (isRussian) org.breakfastRussian++;
-          else org.breakfastTurkish++;
+          if (isRussian) {
+            org.breakfastRussian++;
+            org.totalRussian++;
+          } else {
+            org.breakfastTurkish++;
+            org.totalTurkish++;
+          }
         } else if (order.mealType === 'lunch') {
-          if (isRussian) org.lunchRussian++;
-          else org.lunchTurkish++;
+          if (isRussian) {
+            org.lunchRussian++;
+            org.totalRussian++;
+          } else {
+            org.lunchTurkish++;
+            org.totalTurkish++;
+          }
         } else if (order.mealType === 'dinner') {
-          if (isRussian) org.dinnerRussian++;
-          else org.dinnerTurkish++;
+          if (isRussian) {
+            org.dinnerRussian++;
+            org.totalRussian++;
+          } else {
+            org.dinnerTurkish++;
+            org.totalTurkish++;
+          }
         } else if (order.mealType === 'night') {
-          if (isRussian) org.nightRussian++;
-          else org.nightTurkish++;
+          if (isRussian) {
+            org.nightRussian++;
+            org.totalRussian++;
+          } else {
+            org.nightTurkish++;
+            org.totalTurkish++;
+          }
         }
       });
 
