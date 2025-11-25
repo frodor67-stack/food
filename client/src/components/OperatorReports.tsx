@@ -791,22 +791,22 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                     <div className="bg-red-100 rounded-lg p-6">
                       <div className="overflow-x-auto">
                         <table className="w-full">
-                          <thead>
+                          <tbody>
                             <tr className="border-b-2 border-red-300">
-                              <th className="text-left py-2 text-base font-bold text-gray-900">{t('operator.grandTotal')}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.total}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.lunchRussian ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.lunchTurkish ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.dinnerRussian ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.dinnerTurkish ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastRussian ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastTurkish ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightRussian ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightTurkish ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.totalRussian ?? 0}</th>
-                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.totalTurkish ?? 0}</th>
+                              <td className="text-left py-3 px-6 text-base font-bold text-gray-900">{t('operator.grandTotal')}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.total}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.lunchRussian ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.lunchTurkish ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.dinnerRussian ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.dinnerTurkish ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastRussian ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastTurkish ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightRussian ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightTurkish ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.totalRussian ?? 0}</td>
+                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.totalTurkish ?? 0}</td>
                             </tr>
-                          </thead>
+                          </tbody>
                         </table>
                       </div>
                     </div>
