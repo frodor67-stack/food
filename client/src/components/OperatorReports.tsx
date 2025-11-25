@@ -28,6 +28,8 @@ interface SummaryReportPickupLocation {
   breakfastTurkish: number;
   nightRussian: number;
   nightTurkish: number;
+  totalRussian: number;
+  totalTurkish: number;
 }
 
 interface SummaryReportLocation {
@@ -44,6 +46,8 @@ interface SummaryReportLocation {
     breakfastTurkish: number;
     nightRussian: number;
     nightTurkish: number;
+    totalRussian: number;
+    totalTurkish: number;
   };
 }
 
@@ -68,6 +72,8 @@ interface SummaryReportResponse {
     breakfastTurkish: number;
     nightRussian: number;
     nightTurkish: number;
+    totalRussian: number;
+    totalTurkish: number;
   };
 }
 
@@ -112,6 +118,8 @@ interface OrganizationSummary {
   dinnerTurkish: number;
   nightRussian: number;
   nightTurkish: number;
+  totalRussian: number;
+  totalTurkish: number;
   total: number;
 }
 
@@ -129,6 +137,8 @@ interface OrganizationReportResponse {
     dinnerTurkish: number;
     nightRussian: number;
     nightTurkish: number;
+    totalRussian: number;
+    totalTurkish: number;
   };
   totalOrders: number;
   meta: {
@@ -303,7 +313,9 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           t('operator.breakfastRu'), 
           t('operator.breakfastTr'),
           t('operator.nightRu'),
-          t('operator.nightTr')
+          t('operator.nightTr'),
+          t('operator.totalRussian'),
+          t('operator.totalTurkish')
         ]);
         
         location.pickupLocations.forEach(pl => {
@@ -318,6 +330,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
             pl.breakfastTurkish,
             pl.nightRussian,
             pl.nightTurkish,
+            pl.totalRussian,
+            pl.totalTurkish,
           ]);
         });
 
@@ -333,6 +347,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           location.subtotal.breakfastTurkish,
           location.subtotal.nightRussian,
           location.subtotal.nightTurkish,
+          location.subtotal.totalRussian,
+          location.subtotal.totalTurkish,
         ]);
         ws_data.push([]);
       });
@@ -349,6 +365,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         summaryData.grandTotal.breakfastTurkish,
         summaryData.grandTotal.nightRussian,
         summaryData.grandTotal.nightTurkish,
+        summaryData.grandTotal.totalRussian,
+        summaryData.grandTotal.totalTurkish,
       ]);
 
       const ws = XLSX.utils.aoa_to_sheet(ws_data);
@@ -428,6 +446,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         t('operator.dinnerTr'),
         t('operator.nightRu'),
         t('operator.nightTr'),
+        t('operator.totalRussian'),
+        t('operator.totalTurkish'),
         t('operator.total')
       ];
 
@@ -464,6 +484,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           org.dinnerTurkish,
           org.nightRussian,
           org.nightTurkish,
+          org.totalRussian,
+          org.totalTurkish,
           org.total
         ];
 
@@ -495,6 +517,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         organizationData.grandTotal.dinnerTurkish,
         organizationData.grandTotal.nightRussian,
         organizationData.grandTotal.nightTurkish,
+        organizationData.grandTotal.totalRussian,
+        organizationData.grandTotal.totalTurkish,
         organizationData.grandTotal.total
       ];
 
@@ -521,6 +545,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
       // Set column widths
       worksheet.columns = [
         { width: 35 },
+        { width: 13 },
+        { width: 13 },
         { width: 13 },
         { width: 13 },
         { width: 13 },
@@ -719,6 +745,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                                 <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastTr')}</th>
                                 <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightRu')}</th>
                                 <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightTr')}</th>
+                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.totalRussian')}</th>
+                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.totalTurkish')}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -734,6 +762,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                                   <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.breakfastTurkish ?? 0}</td>
                                   <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.nightRussian ?? 0}</td>
                                   <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.nightTurkish ?? 0}</td>
+                                  <td className="py-3 px-4 text-sm text-center font-medium text-gray-900">{pickupLoc.totalRussian ?? 0}</td>
+                                  <td className="py-3 px-4 text-sm text-center font-medium text-gray-900">{pickupLoc.totalTurkish ?? 0}</td>
                                 </tr>
                               ))}
                               {/* Subtotal Row */}
@@ -748,6 +778,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.breakfastTurkish ?? 0}</td>
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.nightRussian ?? 0}</td>
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.nightTurkish ?? 0}</td>
+                                <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.totalRussian ?? 0}</td>
+                                <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.totalTurkish ?? 0}</td>
                               </tr>
                             </tbody>
                           </table>
@@ -771,6 +803,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                               <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastTurkish ?? 0}</th>
                               <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightRussian ?? 0}</th>
                               <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightTurkish ?? 0}</th>
+                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.totalRussian ?? 0}</th>
+                              <th className="text-center py-2 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.totalTurkish ?? 0}</th>
                             </tr>
                           </thead>
                         </table>
@@ -938,6 +972,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                             <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinnerTr')}</th>
                             <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightRu')}</th>
                             <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightTr')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.totalRussian')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.totalTurkish')}</th>
                             <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.total')}</th>
                           </tr>
                         </thead>
@@ -953,6 +989,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                               <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.dinnerTurkish}</td>
                               <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.nightRussian}</td>
                               <td className="py-3 px-4 text-sm text-gray-900 text-center">{org.nightTurkish}</td>
+                              <td className="py-3 px-4 text-sm font-medium text-gray-900 text-center">{org.totalRussian}</td>
+                              <td className="py-3 px-4 text-sm font-medium text-gray-900 text-center">{org.totalTurkish}</td>
                               <td className="py-3 px-4 text-sm font-medium text-gray-900 text-center">{org.total}</td>
                             </tr>
                           ))}
@@ -968,6 +1006,8 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                             <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.dinnerTurkish}</td>
                             <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.nightRussian}</td>
                             <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.nightTurkish}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.totalRussian}</td>
+                            <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.totalTurkish}</td>
                             <td className="py-3 px-4 text-sm font-bold text-gray-900 text-center">{organizationData.grandTotal.total}</td>
                           </tr>
                         </tfoot>

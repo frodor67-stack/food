@@ -981,6 +981,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           breakfastTurkish: number;
           nightRussian: number;
           nightTurkish: number;
+          totalRussian: number;
+          totalTurkish: number;
         }>;
       }>();
 
@@ -1012,6 +1014,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             breakfastTurkish: 0,
             nightRussian: 0,
             nightTurkish: 0,
+            totalRussian: 0,
+            totalTurkish: 0,
           });
         }
 
@@ -1022,17 +1026,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const isTurkish = order.menuLanguage === 'turkish';
 
         if (order.mealType === 'lunch') {
-          if (isRussian) pickupLoc.lunchRussian++;
-          if (isTurkish) pickupLoc.lunchTurkish++;
+          if (isRussian) {
+            pickupLoc.lunchRussian++;
+            pickupLoc.totalRussian++;
+          }
+          if (isTurkish) {
+            pickupLoc.lunchTurkish++;
+            pickupLoc.totalTurkish++;
+          }
         } else if (order.mealType === 'dinner') {
-          if (isRussian) pickupLoc.dinnerRussian++;
-          if (isTurkish) pickupLoc.dinnerTurkish++;
+          if (isRussian) {
+            pickupLoc.dinnerRussian++;
+            pickupLoc.totalRussian++;
+          }
+          if (isTurkish) {
+            pickupLoc.dinnerTurkish++;
+            pickupLoc.totalTurkish++;
+          }
         } else if (order.mealType === 'breakfast') {
-          if (isRussian) pickupLoc.breakfastRussian++;
-          if (isTurkish) pickupLoc.breakfastTurkish++;
+          if (isRussian) {
+            pickupLoc.breakfastRussian++;
+            pickupLoc.totalRussian++;
+          }
+          if (isTurkish) {
+            pickupLoc.breakfastTurkish++;
+            pickupLoc.totalTurkish++;
+          }
         } else if (order.mealType === 'night') {
-          if (isRussian) pickupLoc.nightRussian++;
-          if (isTurkish) pickupLoc.nightTurkish++;
+          if (isRussian) {
+            pickupLoc.nightRussian++;
+            pickupLoc.totalRussian++;
+          }
+          if (isTurkish) {
+            pickupLoc.nightTurkish++;
+            pickupLoc.totalTurkish++;
+          }
         }
       });
 
@@ -1050,7 +1078,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           breakfastTurkish: acc.breakfastTurkish + pl.breakfastTurkish,
           nightRussian: acc.nightRussian + pl.nightRussian,
           nightTurkish: acc.nightTurkish + pl.nightTurkish,
-        }), { total: 0, lunchRussian: 0, lunchTurkish: 0, dinnerRussian: 0, dinnerTurkish: 0, breakfastRussian: 0, breakfastTurkish: 0, nightRussian: 0, nightTurkish: 0 });
+          totalRussian: acc.totalRussian + pl.totalRussian,
+          totalTurkish: acc.totalTurkish + pl.totalTurkish,
+        }), { total: 0, lunchRussian: 0, lunchTurkish: 0, dinnerRussian: 0, dinnerTurkish: 0, breakfastRussian: 0, breakfastTurkish: 0, nightRussian: 0, nightTurkish: 0, totalRussian: 0, totalTurkish: 0 });
 
         return {
           id: loc.id,
@@ -1071,7 +1101,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         breakfastTurkish: acc.breakfastTurkish + loc.subtotal.breakfastTurkish,
         nightRussian: acc.nightRussian + loc.subtotal.nightRussian,
         nightTurkish: acc.nightTurkish + loc.subtotal.nightTurkish,
-      }), { total: 0, lunchRussian: 0, lunchTurkish: 0, dinnerRussian: 0, dinnerTurkish: 0, breakfastRussian: 0, breakfastTurkish: 0, nightRussian: 0, nightTurkish: 0 });
+        totalRussian: acc.totalRussian + loc.subtotal.totalRussian,
+        totalTurkish: acc.totalTurkish + loc.subtotal.totalTurkish,
+      }), { total: 0, lunchRussian: 0, lunchTurkish: 0, dinnerRussian: 0, dinnerTurkish: 0, breakfastRussian: 0, breakfastTurkish: 0, nightRussian: 0, nightTurkish: 0, totalRussian: 0, totalTurkish: 0 });
 
       res.json({
         meta: {
@@ -1322,6 +1354,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dinnerTurkish: number;
         nightRussian: number;
         nightTurkish: number;
+        totalRussian: number;
+        totalTurkish: number;
         total: number;
       }>();
 
@@ -1345,6 +1379,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             dinnerTurkish: 0,
             nightRussian: 0,
             nightTurkish: 0,
+            totalRussian: 0,
+            totalTurkish: 0,
             total: 0
           });
         }
@@ -1357,17 +1393,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Увеличиваем счетчики по типу блюда И языку меню
         org.total++;
         if (order.mealType === 'breakfast') {
-          if (menuLanguage === 'turkish') org.breakfastTurkish++;
-          else org.breakfastRussian++;
+          if (menuLanguage === 'turkish') {
+            org.breakfastTurkish++;
+            org.totalTurkish++;
+          } else {
+            org.breakfastRussian++;
+            org.totalRussian++;
+          }
         } else if (order.mealType === 'lunch') {
-          if (menuLanguage === 'turkish') org.lunchTurkish++;
-          else org.lunchRussian++;
+          if (menuLanguage === 'turkish') {
+            org.lunchTurkish++;
+            org.totalTurkish++;
+          } else {
+            org.lunchRussian++;
+            org.totalRussian++;
+          }
         } else if (order.mealType === 'dinner') {
-          if (menuLanguage === 'turkish') org.dinnerTurkish++;
-          else org.dinnerRussian++;
+          if (menuLanguage === 'turkish') {
+            org.dinnerTurkish++;
+            org.totalTurkish++;
+          } else {
+            org.dinnerRussian++;
+            org.totalRussian++;
+          }
         } else if (order.mealType === 'night') {
-          if (menuLanguage === 'turkish') org.nightTurkish++;
-          else org.nightRussian++;
+          if (menuLanguage === 'turkish') {
+            org.nightTurkish++;
+            org.totalTurkish++;
+          } else {
+            org.nightRussian++;
+            org.totalRussian++;
+          }
         }
       });
 
@@ -1389,7 +1445,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dinnerRussian: acc.dinnerRussian + org.dinnerRussian,
         dinnerTurkish: acc.dinnerTurkish + org.dinnerTurkish,
         nightRussian: acc.nightRussian + org.nightRussian,
-        nightTurkish: acc.nightTurkish + org.nightTurkish
+        nightTurkish: acc.nightTurkish + org.nightTurkish,
+        totalRussian: acc.totalRussian + org.totalRussian,
+        totalTurkish: acc.totalTurkish + org.totalTurkish
       }), { 
         total: 0, 
         breakfastRussian: 0, 
@@ -1399,7 +1457,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dinnerRussian: 0, 
         dinnerTurkish: 0, 
         nightRussian: 0, 
-        nightTurkish: 0 
+        nightTurkish: 0,
+        totalRussian: 0,
+        totalTurkish: 0
       });
 
       res.json({
@@ -3765,6 +3825,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dinnerTurkish: number;
         nightRussian: number;
         nightTurkish: number;
+        totalRussian: number;
+        totalTurkish: number;
         total: number;
       }>();
 
@@ -3788,6 +3850,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             dinnerTurkish: 0,
             nightRussian: 0,
             nightTurkish: 0,
+            totalRussian: 0,
+            totalTurkish: 0,
             total: 0
           });
         }
@@ -3830,7 +3894,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dinnerRussian: acc.dinnerRussian + org.dinnerRussian,
         dinnerTurkish: acc.dinnerTurkish + org.dinnerTurkish,
         nightRussian: acc.nightRussian + org.nightRussian,
-        nightTurkish: acc.nightTurkish + org.nightTurkish
+        nightTurkish: acc.nightTurkish + org.nightTurkish,
+        totalRussian: acc.totalRussian + org.totalRussian,
+        totalTurkish: acc.totalTurkish + org.totalTurkish
       }), { 
         total: 0, 
         breakfastRussian: 0, 
@@ -3840,7 +3906,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         dinnerRussian: 0, 
         dinnerTurkish: 0, 
         nightRussian: 0, 
-        nightTurkish: 0 
+        nightTurkish: 0,
+        totalRussian: 0,
+        totalTurkish: 0
       });
 
       res.json({
