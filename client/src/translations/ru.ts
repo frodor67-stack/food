@@ -427,6 +427,8 @@ export default {
   'operator.breakfastTr': 'Завтрак TR',
   'operator.nightRu': 'Ночь РУ',
   'operator.nightTr': 'Ночь TR',
+  'operator.totalRussian': 'Всего русское',
+  'operator.totalTurkish': 'Всего турецкое',
   'operator.subtotal': 'Итого',
   'operator.subtotalFor': 'Итого по',
   'operator.grandTotal': 'ОБЩИЙ ИТОГ',

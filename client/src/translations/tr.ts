@@ -433,6 +433,8 @@ export default {
   "operator.breakfastTr": "Kahvaltı TR",
   "operator.nightRu": "Gece RU",
   "operator.nightTr": "Gece TR",
+  "operator.totalRussian": "Toplam Rusça",
+  "operator.totalTurkish": "Toplam Türkçe",
   "operator.subtotal": "Ara Toplam",
   "operator.subtotalFor": "Ara toplam",
   "operator.grandTotal": "GENEL TOPLAM",

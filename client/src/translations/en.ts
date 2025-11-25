@@ -428,6 +428,8 @@ export default {
   "operator.breakfastTr": "Breakfast TR",
   "operator.nightRu": "Night RU",
   "operator.nightTr": "Night TR",
+  "operator.totalRussian": "Total Russian",
+  "operator.totalTurkish": "Total Turkish",
   "operator.subtotal": "Subtotal",
   "operator.subtotalFor": "Subtotal for",
   "operator.grandTotal": "GRAND TOTAL",
