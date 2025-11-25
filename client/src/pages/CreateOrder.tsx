@@ -46,7 +46,7 @@ export const CreateOrder = (): JSX.Element => {
   const { toast } = useToast();
   const { user, logout } = useAuth();
   const { t, language } = useLanguage();
-  const [selectedMealType, setSelectedMealType] = React.useState<string>("");
+  const [selectedMealTypes, setSelectedMealTypes] = React.useState<string[]>([]);
   const [selectedMenu, setSelectedMenu] = React.useState<string>(user?.preferredMenu || "russian");
   const [selectedPickupLocationId, setSelectedPickupLocationId] = React.useState<string>("");
   const [selectedDates, setSelectedDates] = React.useState<string[]>([]);
@@ -96,7 +96,7 @@ export const CreateOrder = (): JSX.Element => {
     return days;
   }, [canOrderToday, language]);
 
-  const canSubmit = selectedMealType && selectedPickupLocationId && selectedDates.length > 0;
+  const canSubmit = selectedMealTypes.length > 0 && selectedPickupLocationId && selectedDates.length > 0;
 
   const createOrderMutation = useMutation({
     mutationFn: async (orders: any[]) => {
@@ -134,19 +134,21 @@ export const CreateOrder = (): JSX.Element => {
         console.error("Failed to save menu preference:", error);
       }
       
-      // Создаем массив заказов для каждой даты
+      // Создаем массив заказов: по одному заказу на каждую комбинацию (mealType × date)
       const orders = [];
       const dateLocale = getDateLocale();
-      for (const date of selectedDates) {
-        const mealName = t(`order.${selectedMealType}` as any);
-        orders.push({
-          userId: user?.id,
-          mealType: selectedMealType,
-          menuLanguage: selectedMenu,
-          pickupLocationId: parseInt(selectedPickupLocationId),
-          date: date,
-          notes: `${mealName} - ${format(new Date(date), 'dd.MM.yyyy', { locale: dateLocale })}`
-        });
+      for (const mealType of selectedMealTypes) {
+        for (const date of selectedDates) {
+          const mealName = t(`order.${mealType}` as any);
+          orders.push({
+            userId: user?.id,
+            mealType: mealType,
+            menuLanguage: selectedMenu,
+            pickupLocationId: parseInt(selectedPickupLocationId),
+            date: date,
+            notes: `${mealName} - ${format(new Date(date), 'dd.MM.yyyy', { locale: dateLocale })}`
+          });
+        }
       }
       createOrderMutation.mutate(orders);
     }
@@ -306,21 +308,37 @@ export const CreateOrder = (): JSX.Element => {
                   {t('order.mealType')}
                 </Label>
               </div>
-              <RadioGroup value={selectedMealType} onValueChange={setSelectedMealType} className="space-y-3">
+              <div className="space-y-3">
                 {mealTypesConfig.map((meal) => {
                   const IconComponent = meal.icon;
-                  const isSelected = selectedMealType === meal.id;
+                  const isSelected = selectedMealTypes.includes(meal.id);
                   return (
                     <div
                       key={meal.id}
-                      onClick={() => setSelectedMealType(meal.id)}
+                      onClick={() => {
+                        setSelectedMealTypes(prev => 
+                          prev.includes(meal.id) 
+                            ? prev.filter(m => m !== meal.id) 
+                            : [...prev, meal.id]
+                        );
+                      }}
                       className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
                         isSelected ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
                       }`}
                       data-testid={`meal-option-${meal.id}`}
                     >
                       <div className="flex items-center space-x-3">
-                        <RadioGroupItem value={meal.id} id={`meal-${meal.id}`} />
+                        <Checkbox 
+                          id={`meal-${meal.id}`} 
+                          checked={isSelected}
+                          onCheckedChange={(checked) => {
+                            setSelectedMealTypes(prev => 
+                              checked 
+                                ? [...prev, meal.id] 
+                                : prev.filter(m => m !== meal.id)
+                            );
+                          }}
+                        />
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${meal.color}`}>
                           <IconComponent className="w-5 h-5" />
                         </div>
@@ -331,7 +349,7 @@ export const CreateOrder = (): JSX.Element => {
                     </div>
                   );
                 })}
-              </RadioGroup>
+              </div>
             </CardContent>
           </Card>
 
@@ -418,9 +436,17 @@ export const CreateOrder = (): JSX.Element => {
                 </div>
                 <div>
                   <span className="text-gray-600 font-medium">{t('order.mealType')}:</span>
-                  <p className="text-gray-900 mt-1">
-                    {selectedMealType ? t(`order.${selectedMealType}` as any) : t('order.notSelected')}
-                  </p>
+                  <div className="mt-1">
+                    {selectedMealTypes.length > 0 ? (
+                      selectedMealTypes.map(mealType => (
+                        <div key={mealType} className="text-gray-900">
+                          • {t(`order.${mealType}` as any)}
+                        </div>
+                      ))
+                    ) : (
+                      <p className="text-gray-900">{t('order.notSelected')}</p>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <span className="text-gray-600 font-medium">{t('order.pickupLocationColon')}</span>
@@ -445,7 +471,7 @@ export const CreateOrder = (): JSX.Element => {
                 <div className="pt-2 border-t border-gray-300">
                   <span className="text-gray-600 font-medium">{t('order.totalOrdersWillBeCreated')}</span>
                   <p className="text-xl font-bold text-red-600 mt-1">
-                    {selectedDates.length}
+                    {selectedMealTypes.length * selectedDates.length}
                   </p>
                 </div>
               </div>
