@@ -717,55 +717,54 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                     <p className="text-gray-500">{t('operator.noDataToday')}</p>
                   </div>
                 ) : (
-                  <div className="space-y-8">
-                    {summaryData.locations.map((location) => (
-                      <div key={location.id} className="border border-gray-200 rounded-lg overflow-hidden">
-                        {/* Location Header */}
-                        <div className="bg-red-50 border-b border-red-100 px-6 py-4">
-                          <div className="flex items-center gap-3">
-                            <MapPin className="w-5 h-5 text-red-600" />
-                            <div>
-                              <h3 className="text-base font-semibold text-gray-900">{location.name}</h3>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Pickup Locations Table */}
-                        <div className="overflow-x-auto">
-                          <table className="w-full table-fixed">
-                            <colgroup>
-                              <col style={{width: '200px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '80px'}} />
-                              <col style={{width: '100px'}} />
-                              <col style={{width: '100px'}} />
-                            </colgroup>
-                            <thead>
-                              <tr className="border-b border-gray-200 bg-gray-50">
-                                <th className="text-left py-3 px-6 text-sm font-medium text-gray-700">{t('operator.pickupPoint')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.total')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.lunchRu')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.lunchTr')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinnerRu')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinnerTr')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastRu')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastTr')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightRu')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightTr')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.totalRussian')}</th>
-                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.totalTurkish')}</th>
+                  <div className="border border-gray-200 rounded-lg overflow-hidden">
+                    <div className="overflow-x-auto">
+                      <table className="w-full table-fixed">
+                        <colgroup>
+                          <col style={{width: '200px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '80px'}} />
+                          <col style={{width: '100px'}} />
+                          <col style={{width: '100px'}} />
+                        </colgroup>
+                        <thead>
+                          <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="text-left py-3 px-6 text-sm font-medium text-gray-700">{t('operator.pickupPoint')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.total')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.lunchRu')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.lunchTr')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinnerRu')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.dinnerTr')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastRu')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.breakfastTr')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightRu')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.nightTr')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.totalRussian')}</th>
+                            <th className="text-center py-3 px-4 text-sm font-medium text-gray-700">{t('operator.totalTurkish')}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {summaryData.locations.map((location, locationIdx) => (
+                            <>
+                              {/* Location Header Row */}
+                              <tr key={`location-header-${location.id}`} className="bg-red-50 border-t-2 border-red-200">
+                                <td colSpan={12} className="py-3 px-6">
+                                  <div className="flex items-center gap-3">
+                                    <MapPin className="w-5 h-5 text-red-600" />
+                                    <h3 className="text-base font-semibold text-gray-900">{location.name}</h3>
+                                  </div>
+                                </td>
                               </tr>
-                            </thead>
-                            <tbody>
+                              {/* Pickup Locations */}
                               {location.pickupLocations.map((pickupLoc, idx) => (
-                                <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
+                                <tr key={`${location.id}-${idx}`} className="border-b border-gray-100 hover:bg-gray-50">
                                   <td className="py-3 px-6 text-sm text-gray-900">{pickupLoc.name}</td>
                                   <td className="py-3 px-4 text-sm text-center font-medium text-gray-900">{pickupLoc.total}</td>
                                   <td className="py-3 px-4 text-sm text-center text-gray-600">{pickupLoc.lunchRussian ?? 0}</td>
@@ -781,7 +780,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                                 </tr>
                               ))}
                               {/* Subtotal Row */}
-                              <tr className="bg-red-50 border-t-2 border-red-200 font-semibold">
+                              <tr key={`subtotal-${location.id}`} className="bg-red-50 border-t-2 border-red-200 font-semibold">
                                 <td className="py-3 px-6 text-sm text-gray-900">{t('operator.subtotalFor')} {location.name}</td>
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.total}</td>
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.lunchRussian ?? 0}</td>
@@ -795,48 +794,25 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.totalRussian ?? 0}</td>
                                 <td className="py-3 px-4 text-sm text-center text-gray-900">{location.subtotal.totalTurkish ?? 0}</td>
                               </tr>
-                            </tbody>
-                          </table>
-                        </div>
-                      </div>
-                    ))}
-
-                    {/* Grand Total */}
-                    <div className="bg-red-100 rounded-lg p-6">
-                      <div className="overflow-x-auto">
-                        <table className="w-full table-fixed">
-                          <colgroup>
-                            <col style={{width: '200px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '80px'}} />
-                            <col style={{width: '100px'}} />
-                            <col style={{width: '100px'}} />
-                          </colgroup>
-                          <tbody>
-                            <tr className="border-b-2 border-red-300">
-                              <td className="text-left py-3 px-6 text-base font-bold text-gray-900">{t('operator.grandTotal')}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.total}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.lunchRussian ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.lunchTurkish ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.dinnerRussian ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.dinnerTurkish ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastRussian ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.breakfastTurkish ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightRussian ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.nightTurkish ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.totalRussian ?? 0}</td>
-                              <td className="text-center py-3 px-4 text-base font-bold text-gray-900">{summaryData.grandTotal.totalTurkish ?? 0}</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
+                            </>
+                          ))}
+                          {/* Grand Total Row */}
+                          <tr className="bg-red-100 border-t-4 border-red-300">
+                            <td className="py-4 px-6 text-base font-bold text-gray-900">{t('operator.grandTotal')}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.total}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.lunchRussian ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.lunchTurkish ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.dinnerRussian ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.dinnerTurkish ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.breakfastRussian ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.breakfastTurkish ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.nightRussian ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.nightTurkish ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.totalRussian ?? 0}</td>
+                            <td className="py-4 px-4 text-base font-bold text-center text-gray-900">{summaryData.grandTotal.totalTurkish ?? 0}</td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
