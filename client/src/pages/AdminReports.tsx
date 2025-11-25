@@ -75,6 +75,8 @@ interface SummaryReportPickupLocation {
   breakfastTurkish: number;
   nightRussian: number;
   nightTurkish: number;
+  totalRussian?: number;
+  totalTurkish?: number;
 }
 
 interface SummaryReportLocation {
@@ -91,6 +93,8 @@ interface SummaryReportLocation {
     breakfastTurkish: number;
     nightRussian: number;
     nightTurkish: number;
+    totalRussian?: number;
+    totalTurkish?: number;
   };
 }
 
@@ -116,6 +120,8 @@ interface SummaryReportResponse {
     breakfastTurkish: number;
     nightRussian: number;
     nightTurkish: number;
+    totalRussian?: number;
+    totalTurkish?: number;
   };
 }
 
@@ -591,7 +597,6 @@ export const AdminReports = (): JSX.Element => {
     const headerRow = worksheet.getRow(currentRow);
     const headers = [
       'Местоположение / Точка выдачи / Konum / Teslimat Noktası',
-      'Всего / Toplam',
       'Завтрак русский / Kahvaltı Rusça',
       'Завтрак турецкий / Kahvaltı Türkçe',
       'Обед русский / Öğle Yemeği Rusça',
@@ -599,7 +604,10 @@ export const AdminReports = (): JSX.Element => {
       'Ужин русский / Akşam Yemeği Rusça',
       'Ужин турецкий / Akşam Yemeği Türkçe',
       'Ночной русский / Gece Rusça',
-      'Ночной турецкий / Gece Türkçe'
+      'Ночной турецкий / Gece Türkçe',
+      t('operator.totalRussian') + ' / ' + 'Toplam Rusça',
+      t('operator.totalTurkish') + ' / ' + 'Toplam Türkçe',
+      'Всего / Toplam'
     ];
 
     headers.forEach((header, idx) => {
@@ -638,9 +646,15 @@ export const AdminReports = (): JSX.Element => {
       // Данные по точкам выдачи
       location.pickupLocations.forEach(pickupLoc => {
         const dataRow = worksheet.getRow(currentRow);
+        const totalRussian = (pickupLoc.totalRussian !== undefined) 
+          ? pickupLoc.totalRussian 
+          : pickupLoc.breakfastRussian + pickupLoc.lunchRussian + pickupLoc.dinnerRussian + pickupLoc.nightRussian;
+        const totalTurkish = (pickupLoc.totalTurkish !== undefined) 
+          ? pickupLoc.totalTurkish 
+          : pickupLoc.breakfastTurkish + pickupLoc.lunchTurkish + pickupLoc.dinnerTurkish + pickupLoc.nightTurkish;
+        
         const values = [
           `  ${pickupLoc.name}`,
-          pickupLoc.total,
           pickupLoc.breakfastRussian,
           pickupLoc.breakfastTurkish,
           pickupLoc.lunchRussian,
@@ -648,7 +662,10 @@ export const AdminReports = (): JSX.Element => {
           pickupLoc.dinnerRussian,
           pickupLoc.dinnerTurkish,
           pickupLoc.nightRussian,
-          pickupLoc.nightTurkish
+          pickupLoc.nightTurkish,
+          totalRussian,
+          totalTurkish,
+          pickupLoc.total
         ];
 
         values.forEach((value, idx) => {
@@ -669,9 +686,15 @@ export const AdminReports = (): JSX.Element => {
 
       // Итого по местоположению
       const subtotalRow = worksheet.getRow(currentRow);
+      const subtotalTotalRussian = (location.subtotal.totalRussian !== undefined) 
+        ? location.subtotal.totalRussian 
+        : location.subtotal.breakfastRussian + location.subtotal.lunchRussian + location.subtotal.dinnerRussian + location.subtotal.nightRussian;
+      const subtotalTotalTurkish = (location.subtotal.totalTurkish !== undefined) 
+        ? location.subtotal.totalTurkish 
+        : location.subtotal.breakfastTurkish + location.subtotal.lunchTurkish + location.subtotal.dinnerTurkish + location.subtotal.nightTurkish;
+      
       const subtotalValues = [
         `Итого по ${location.name}`,
-        location.subtotal.total,
         location.subtotal.breakfastRussian,
         location.subtotal.breakfastTurkish,
         location.subtotal.lunchRussian,
@@ -679,7 +702,10 @@ export const AdminReports = (): JSX.Element => {
         location.subtotal.dinnerRussian,
         location.subtotal.dinnerTurkish,
         location.subtotal.nightRussian,
-        location.subtotal.nightTurkish
+        location.subtotal.nightTurkish,
+        subtotalTotalRussian,
+        subtotalTotalTurkish,
+        location.subtotal.total
       ];
 
       subtotalValues.forEach((value, idx) => {
@@ -706,9 +732,15 @@ export const AdminReports = (): JSX.Element => {
 
     // Общий итог
     const grandTotalRow = worksheet.getRow(currentRow);
+    const grandTotalTotalRussian = (summaryReportResult.grandTotal.totalRussian !== undefined) 
+      ? summaryReportResult.grandTotal.totalRussian 
+      : summaryReportResult.grandTotal.breakfastRussian + summaryReportResult.grandTotal.lunchRussian + summaryReportResult.grandTotal.dinnerRussian + summaryReportResult.grandTotal.nightRussian;
+    const grandTotalTotalTurkish = (summaryReportResult.grandTotal.totalTurkish !== undefined) 
+      ? summaryReportResult.grandTotal.totalTurkish 
+      : summaryReportResult.grandTotal.breakfastTurkish + summaryReportResult.grandTotal.lunchTurkish + summaryReportResult.grandTotal.dinnerTurkish + summaryReportResult.grandTotal.nightTurkish;
+    
     const grandTotalValues = [
       'ОБЩИЙ ИТОГ',
-      summaryReportResult.grandTotal.total,
       summaryReportResult.grandTotal.breakfastRussian,
       summaryReportResult.grandTotal.breakfastTurkish,
       summaryReportResult.grandTotal.lunchRussian,
@@ -716,7 +748,10 @@ export const AdminReports = (): JSX.Element => {
       summaryReportResult.grandTotal.dinnerRussian,
       summaryReportResult.grandTotal.dinnerTurkish,
       summaryReportResult.grandTotal.nightRussian,
-      summaryReportResult.grandTotal.nightTurkish
+      summaryReportResult.grandTotal.nightTurkish,
+      grandTotalTotalRussian,
+      grandTotalTotalTurkish,
+      summaryReportResult.grandTotal.total
     ];
 
     grandTotalValues.forEach((value, idx) => {
@@ -742,7 +777,6 @@ export const AdminReports = (): JSX.Element => {
     // Настройка ширины столбцов
     worksheet.columns = [
       { width: 45 },
-      { width: 12 },
       { width: 20 },
       { width: 20 },
       { width: 20 },
@@ -750,7 +784,10 @@ export const AdminReports = (): JSX.Element => {
       { width: 20 },
       { width: 20 },
       { width: 20 },
-      { width: 20 }
+      { width: 20 },
+      { width: 20 },
+      { width: 20 },
+      { width: 12 }
     ];
 
     // Генерация и скачивание файла

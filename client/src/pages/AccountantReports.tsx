@@ -46,6 +46,8 @@ interface OrganizationSummary {
   dinnerTurkish: number;
   nightRussian: number;
   nightTurkish: number;
+  totalRussian?: number;
+  totalTurkish?: number;
   total: number;
 }
 
@@ -63,6 +65,8 @@ interface ReportResponse {
     dinnerTurkish: number;
     nightRussian: number;
     nightTurkish: number;
+    totalRussian: number;
+    totalTurkish: number;
   };
   totalOrders: number;
 }
@@ -196,6 +200,8 @@ export const AccountantReports = (): JSX.Element => {
       t('operator.dinnerTr'),
       t('operator.nightRu'),
       t('operator.nightTr'),
+      t('operator.totalRussian'),
+      t('operator.totalTurkish'),
       t('accountantReports.total')
     ];
 
@@ -232,6 +238,8 @@ export const AccountantReports = (): JSX.Element => {
         org.dinnerTurkish,
         org.nightRussian,
         org.nightTurkish,
+        org.totalRussian || 0,
+        org.totalTurkish || 0,
         org.total
       ];
 
@@ -263,6 +271,8 @@ export const AccountantReports = (): JSX.Element => {
       reportResult.grandTotal.dinnerTurkish,
       reportResult.grandTotal.nightRussian,
       reportResult.grandTotal.nightTurkish,
+      reportResult.grandTotal.totalRussian,
+      reportResult.grandTotal.totalTurkish,
       reportResult.grandTotal.total
     ];
 
@@ -289,6 +299,8 @@ export const AccountantReports = (): JSX.Element => {
     // Set column widths
     worksheet.columns = [
       { width: 35 },
+      { width: 15 },
+      { width: 15 },
       { width: 15 },
       { width: 15 },
       { width: 15 },
@@ -522,6 +534,8 @@ export const AccountantReports = (): JSX.Element => {
                       <TableHead className="text-center">{t('operator.dinnerTr')}</TableHead>
                       <TableHead className="text-center">{t('operator.nightRu')}</TableHead>
                       <TableHead className="text-center">{t('operator.nightTr')}</TableHead>
+                      <TableHead className="text-center">{t('operator.totalRussian')}</TableHead>
+                      <TableHead className="text-center">{t('operator.totalTurkish')}</TableHead>
                       <TableHead className="text-center">{t('accountantReports.total')}</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -537,6 +551,8 @@ export const AccountantReports = (): JSX.Element => {
                         <TableCell className="text-center">{org.dinnerTurkish}</TableCell>
                         <TableCell className="text-center">{org.nightRussian}</TableCell>
                         <TableCell className="text-center">{org.nightTurkish}</TableCell>
+                        <TableCell className="text-center font-semibold">{org.totalRussian || 0}</TableCell>
+                        <TableCell className="text-center font-semibold">{org.totalTurkish || 0}</TableCell>
                         <TableCell className="text-center font-semibold">{org.total}</TableCell>
                       </TableRow>
                     ))}
@@ -550,6 +566,8 @@ export const AccountantReports = (): JSX.Element => {
                       <TableCell className="text-center">{reportResult.grandTotal.dinnerTurkish}</TableCell>
                       <TableCell className="text-center">{reportResult.grandTotal.nightRussian}</TableCell>
                       <TableCell className="text-center">{reportResult.grandTotal.nightTurkish}</TableCell>
+                      <TableCell className="text-center font-bold text-lg">{reportResult.grandTotal.totalRussian}</TableCell>
+                      <TableCell className="text-center font-bold text-lg">{reportResult.grandTotal.totalTurkish}</TableCell>
                       <TableCell className="text-center font-bold text-lg">{reportResult.grandTotal.total}</TableCell>
                     </TableRow>
                   </TableBody>
