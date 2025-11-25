@@ -732,7 +732,21 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
 
                         {/* Pickup Locations Table */}
                         <div className="overflow-x-auto">
-                          <table className="w-full">
+                          <table className="w-full table-fixed">
+                            <colgroup>
+                              <col style={{width: '200px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '80px'}} />
+                              <col style={{width: '100px'}} />
+                              <col style={{width: '100px'}} />
+                            </colgroup>
                             <thead>
                               <tr className="border-b border-gray-200 bg-gray-50">
                                 <th className="text-left py-3 px-6 text-sm font-medium text-gray-700">{t('operator.pickupPoint')}</th>
@@ -790,7 +804,21 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                     {/* Grand Total */}
                     <div className="bg-red-100 rounded-lg p-6">
                       <div className="overflow-x-auto">
-                        <table className="w-full">
+                        <table className="w-full table-fixed">
+                          <colgroup>
+                            <col style={{width: '200px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '80px'}} />
+                            <col style={{width: '100px'}} />
+                            <col style={{width: '100px'}} />
+                          </colgroup>
                           <tbody>
                             <tr className="border-b-2 border-red-300">
                               <td className="text-left py-3 px-6 text-base font-bold text-gray-900">{t('operator.grandTotal')}</td>
