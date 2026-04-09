@@ -7,8 +7,11 @@ import NotFound from "@/pages/not-found";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { SystemSettings } from "@shared/schema";
 
 import { Screen } from "@/pages/Screen";
+import MaintenancePage from "@/pages/MaintenancePage";
 import { EmployeeLogin } from "@/pages/EmployeeLogin";
 import { AdminLogin } from "@/pages/AdminLogin";
 import { Dashboard } from "@/pages/Dashboard";
@@ -36,11 +39,21 @@ import SuperAdminEmailRecipients from "@/pages/SuperAdminEmailRecipients";
 import SuperAdminAuditLogs from "@/pages/SuperAdminAuditLogs";
 import SuperAdminFtpSync from "@/pages/SuperAdminFtpSync";
 import SuperAdminSyncHistory from "@/pages/SuperAdminSyncHistory";
+import SuperAdminGeneralSettings from "@/pages/SuperAdminGeneralSettings";
 
 function AppContent() {
   const { isAuthenticated, user } = useAuth();
   const [location, setLocation] = useLocation();
-  
+
+  const { data: settings } = useQuery<SystemSettings>({
+    queryKey: ['/api/system-settings'],
+    queryFn: async () => {
+      const resp = await fetch('/api/system-settings');
+      if (!resp.ok) throw new Error('Failed to fetch settings');
+      return resp.json();
+    }
+  });
+
   // Перенаправление после входа
   useEffect(() => {
     if (isAuthenticated && user) {
@@ -49,7 +62,8 @@ function AppContent() {
         if (user.role === 'superadmin') {
           setLocation('/superadmin/users');
         } else if (user.role === 'admin') {
-          setLocation('/admin/orders');
+          // Redirect to root, AdminLayout will handle smart redirect based on permissions
+          setLocation('/');
         } else if (user.role === 'supplier') {
           setLocation('/supplier/reports');
         } else if (user.role === 'accountant') {
@@ -62,7 +76,14 @@ function AppContent() {
       }
     }
   }, [isAuthenticated, user, location, setLocation]);
-  
+
+  // Проверка режима техработ для обычных пользователей
+  useEffect(() => {
+    if (settings?.maintenanceMode && user?.role === 'user' && location !== '/maintenance') {
+      setLocation('/maintenance');
+    }
+  }, [settings, user, location, setLocation]);
+
   return (
     <Switch>
       {/* Public routes */}
@@ -72,14 +93,16 @@ function AppContent() {
       <Route path="/accountant/login" component={AdminLogin} />
       <Route path="/operator/login" component={OperatorLogin} />
       <Route path="/superadmin/login" component={SuperAdminLogin} />
-      
+      <Route path="/maintenance" component={MaintenancePage} />
+
       {!isAuthenticated ? (
-        <Route path="/" component={Screen} />
+        <Route component={Screen} />
       ) : user?.role === 'superadmin' ? (
         <>
           <Route path="/" component={SuperAdminUsers} />
           <Route path="/superadmin/users" component={SuperAdminUsers} />
           <Route path="/superadmin/smtp" component={SuperAdminSmtp} />
+          <Route path="/superadmin/settings" component={SuperAdminGeneralSettings} />
           <Route path="/superadmin/email-recipients" component={SuperAdminEmailRecipients} />
           <Route path="/superadmin/audit-logs" component={SuperAdminAuditLogs} />
           <Route path="/superadmin/ftp-sync" component={SuperAdminFtpSync} />

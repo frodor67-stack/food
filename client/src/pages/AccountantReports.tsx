@@ -99,7 +99,7 @@ export const AccountantReports = (): JSX.Element => {
     }
     // For accountant, show only allowed organizations
     if (user.allowedOrganizationIds && user.allowedOrganizationIds.length > 0) {
-      return organizations.filter(org => 
+      return organizations.filter(org =>
         user.allowedOrganizationIds!.includes(org.id)
       );
     }
@@ -110,7 +110,7 @@ export const AccountantReports = (): JSX.Element => {
     const newSelection = selectedOrganizations.includes(orgId)
       ? selectedOrganizations.filter(id => id !== orgId)
       : [...selectedOrganizations, orgId];
-    
+
     setSelectedOrganizations(newSelection);
     form.setValue('organizationIds', newSelection);
   };
@@ -118,11 +118,11 @@ export const AccountantReports = (): JSX.Element => {
   const getSelectedOrganizationNames = () => {
     if (selectedOrganizations.length === 0) return t('accountantReports.allOrganizations');
     if (selectedOrganizations.length === availableOrganizations.length) return t('accountantReports.allOrganizations');
-    
+
     const names = selectedOrganizations
       .map(id => availableOrganizations.find(org => org.id === id)?.name)
       .filter(Boolean);
-    
+
     if (names.length > 2) {
       return `${names.slice(0, 2).join(', ')} +${names.length - 2}`;
     }
@@ -134,8 +134,8 @@ export const AccountantReports = (): JSX.Element => {
       const response = await apiRequest('/api/accountant/reports/organization-summary', 'POST', {
         startDate: data.startDate,
         endDate: data.endDate,
-        organizationIds: data.organizationIds && data.organizationIds.length > 0 
-          ? data.organizationIds 
+        organizationIds: data.organizationIds && data.organizationIds.length > 0
+          ? data.organizationIds
           : undefined,
       });
       return response as ReportResponse;
@@ -158,7 +158,7 @@ export const AccountantReports = (): JSX.Element => {
 
   const handleGenerateReport = () => {
     const formData = form.getValues();
-    
+
     if (!formData.startDate || !formData.endDate) {
       toast({
         title: t('common.error'),
@@ -312,21 +312,45 @@ export const AccountantReports = (): JSX.Element => {
       { width: 15 }
     ];
 
-    // Generate and download file
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    const fileName = `accountant_report_${startDate.replace(/\./g, '-')}_${endDate.replace(/\./g, '-')}.xlsx`;
-    link.download = fileName;
-    link.click();
-    window.URL.revokeObjectURL(url);
+    try {
+      console.log("Starting ExcelJS export for accountant report...");
+      // Generate and download file
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/octet-stream' });
+      const url = window.URL.createObjectURL(blob);
+      const fileName = `accountant_report_${startDate.replace(/\./g, '-')}_${endDate.replace(/\./g, '-')}.xlsx`;
+      console.log("Saving accountant report (v4):", fileName);
 
-    toast({
-      title: t('accountantReports.excelSaved'),
-      description: fileName,
-    });
+      const downloadLink = document.createElement('a');
+      downloadLink.style.display = 'none';
+      document.body.appendChild(downloadLink);
+
+      downloadLink.href = url;
+      downloadLink.setAttribute('download', fileName);
+      downloadLink.download = fileName;
+
+      setTimeout(() => {
+        downloadLink.click();
+
+        setTimeout(() => {
+          document.body.removeChild(downloadLink);
+          window.URL.revokeObjectURL(url);
+        }, 5000);
+      }, 100);
+
+      toast({
+        title: t('accountantReports.excelSaved') + " (v4)",
+        description: fileName,
+      });
+      console.log("Accountant Excel export completed successfully");
+    } catch (error: any) {
+      console.error("Accountant Excel export error:", error);
+      toast({
+        title: t('common.error'),
+        description: error.message || t('accountantReports.reportError'),
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -341,7 +365,7 @@ export const AccountantReports = (): JSX.Element => {
                 {t('accountantReports.title')}
               </h1>
             </div>
-            
+
             <div className="flex items-center space-x-2">
               <LanguageSwitcher />
               <Button

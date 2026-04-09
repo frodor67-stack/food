@@ -1,9 +1,7 @@
-import { Pool, neonConfig } from '@neondatabase/serverless';
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import ws from "ws";
+import pkg from 'pg';
+const { Pool } = pkg;
+import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from "@shared/schema";
-
-neonConfig.webSocketConstructor = ws;
 
 if (!process.env.DATABASE_URL) {
   throw new Error(
@@ -11,5 +9,12 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
+try {
+  const dbUrl = new URL(process.env.DATABASE_URL);
+  console.log(`[DB] Initializing connection to host: ${dbUrl.host}, database: ${dbUrl.pathname.slice(1)}, user: ${dbUrl.username}`);
+} catch (e) {
+  console.log(`[DB] Using connection string (formatting check): ${process.env.DATABASE_URL.slice(0, 15)}...`);
+}
+
 export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const db = drizzle({ client: pool, schema });
+export const db = drizzle(pool, { schema });

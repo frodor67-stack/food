@@ -40,10 +40,10 @@ export default {
   'common.filtersAndSearch': 'Фильтры и поиск',
   'common.locale': 'ru-RU',
   'common.clearSelection': 'Очистить выбор',
-  
+
   // Auth
   'auth.login': 'Вход',
-  'auth.employeeId': 'Табельный номер',
+  'auth.employeeId': 'КодФизЛица',
   'auth.password': 'Пароль',
   'auth.currentPassword': 'Текущий пароль',
   'auth.newPassword': 'Новый пароль',
@@ -54,17 +54,17 @@ export default {
   'auth.operatorLogin': 'Вход для оператора',
   'auth.setupPassword': 'Установить пароль',
   'auth.enterPassword': 'Введите пароль',
-  'auth.enterEmployeeId': 'Введите табельный номер',
+  'auth.enterEmployeeId': 'Введите КодФизЛица',
   'auth.enterCurrentPassword': 'Введите текущий пароль',
   'auth.enterUsername': 'Введите имя пользователя',
   'auth.username': 'Имя пользователя',
   'auth.usernameRequired': 'Имя пользователя обязательно',
   'auth.passwordRequired': 'Пароль обязателен',
-  'auth.employeeIdRequired': 'Табельный номер обязателен',
+  'auth.employeeIdRequired': 'КодФизЛица обязателен',
   'auth.enterCredentials': 'Введите учетные данные для выдачи заказов',
   'auth.welcomeBack': 'Добро пожаловать',
   'auth.loginSuccess': 'Успешный вход',
-  
+
   // Employee Dashboard
   'employee.dashboard': 'Личный кабинет',
   'employee.welcome': 'Добро пожаловать',
@@ -74,7 +74,7 @@ export default {
   'employee.orderFood': 'Заказать питание',
   'employee.viewOrders': 'Просмотр заказов',
   'employee.personalInfo': 'Личная информация',
-  
+
   // Create Order
   'order.create': 'Создать заказ',
   'order.selectMealType': 'Выберите тип питания',
@@ -89,7 +89,8 @@ export default {
   'order.orderFailed': 'Не удалось создать заказ',
   'order.orderDeadline': 'Заказы принимаются до 8:00',
   'order.cannotEditAfter8': 'Нельзя изменить место выдачи после 8:00',
-  
+  'order.deadlineMessage': 'Заказ на завтрашний день возможен до 22:00 текущего дня.',
+
   // My Orders
   'myOrders.title': 'Мои заказы',
   'myOrders.lastSevenDays': 'Заказы за последние 7 дней',
@@ -98,7 +99,7 @@ export default {
   'myOrders.status.picked_up': 'Выдан',
   'myOrders.editLocation': 'Изменить место выдачи',
   'myOrders.locationUpdated': 'Место выдачи обновлено',
-  
+
   // User Profile
   'profile.title': 'Профиль пользователя',
   'profile.personalInfo': 'Личная информация',
@@ -112,7 +113,7 @@ export default {
   'profile.profile': 'Профиль',
   'profile.manageSettings': 'Управление профилем и настройками',
   'profile.userInfo': 'Информация о пользователе',
-  'profile.employeeIdLabel': 'Табельный номер:',
+  'profile.employeeIdLabel': 'КодФизЛица:',
   'profile.enterCurrentPasswordPlaceholder': 'Введите текущий пароль',
   'profile.min6Characters': 'Минимум 6 символов',
   'profile.repeatNewPassword': 'Повторите новый пароль',
@@ -122,7 +123,7 @@ export default {
   'profile.currentPassword': 'Текущий пароль',
   'profile.newPassword': 'Новый пароль',
   'profile.confirmPassword': 'Подтвердите пароль',
-  
+
   // Admin Navigation
   'admin.management': 'Управление',
   'admin.dashboard': 'Панель управления',
@@ -132,7 +133,7 @@ export default {
   'admin.reports': 'Отчеты',
   'admin.manageLocations': 'Управление местами выдачи',
   'admin.manageLocationsDictionary': 'Управление справочником местоположений',
-  
+
   // Admin Dashboard
   'adminDashboard.statistics': 'Статистика заказов',
   'adminDashboard.analysis': 'Анализ заказов по дням, организациям и местам выдачи',
@@ -144,7 +145,7 @@ export default {
   'adminDashboard.statisticsByLocation': 'Статистика по местам выдачи',
   'adminDashboard.chart': 'График',
   'adminDashboard.table': 'Таблица',
-  
+
   // Admin Orders
   'adminOrders.title': 'Управление заказами',
   'adminOrders.filterOrders': 'Фильтр заказов',
@@ -164,7 +165,7 @@ export default {
   'adminOrders.of': 'из',
   'adminOrders.previous': 'Предыдущая',
   'adminOrders.next': 'Следующая',
-  
+
   // Admin Users
   'adminUsers.title': 'Управление пользователями',
   'adminUsers.addUser': 'Добавить пользователя',
@@ -184,7 +185,7 @@ export default {
   'adminUsers.userCreated': 'Пользователь создан',
   'adminUsers.userUpdated': 'Пользователь обновлён',
   'adminUsers.userDeleted': 'Пользователь удалён',
-  
+
   // Admin Organizations
   'adminOrg.title': 'Управление организациями',
   'adminOrg.addOrganization': 'Добавить организацию',
@@ -198,7 +199,7 @@ export default {
   'adminOrg.orgCreated': 'Организация создана',
   'adminOrg.orgUpdated': 'Организация обновлена',
   'adminOrg.orgDeleted': 'Организация удалена',
-  
+
   // Pickup Locations
   'locations.title': 'Места выдачи',
   'locations.addLocation': 'Добавить место выдачи',
@@ -208,7 +209,7 @@ export default {
   'locations.locationCreated': 'Место выдачи создано',
   'locations.locationUpdated': 'Место выдачи обновлено',
   'locations.locationDeleted': 'Место выдачи удалено',
-  
+
   // Admin Reports
   'reports.title': 'Отчеты',
   'reports.generate': 'Сформировать отчет',
@@ -222,14 +223,14 @@ export default {
   'reports.noData': 'Нет данных для отображения',
   'reports.exportingExcel': 'Экспорт в Excel',
   'reports.exportingExcelDesc': 'Пожалуйста, подождите, пока мы готовим ваш Excel файл...',
-  
+
   // Operator
   'operator.orders': 'Выдача заказов',
   'operator.profile': 'Профиль оператора',
   'operator.orderManagement': 'Управление выдачей заказов',
   'operator.searchEmployee': 'Поиск сотрудника',
   'operator.scanQR': 'Сканировать QR-код',
-  'operator.enterEmployeeId': 'Введите табельный номер',
+  'operator.enterEmployeeId': 'Введите КодФизЛица',
   'operator.issueOrder': 'Выдать заказ',
   'operator.orderIssued': 'Заказ выдан',
   'operator.noOrders': 'Нет заказов для выдачи',
@@ -241,14 +242,14 @@ export default {
   'operator.panel': 'Панель оператора',
   'operator.allowedPeriods': 'Разрешенные периоды',
   'operator.savePeriods': 'Сохранить периоды',
-  
+
   // Roles
   'role.user': 'Сотрудник',
   'role.admin': 'Администратор',
   'role.operator': 'Оператор',
   'role.superadmin': 'Суперадминистратор',
   'role.supplier': 'Поставщик',
-  
+
   // Validation
   'validation.required': 'Обязательное поле',
   'validation.invalidEmail': 'Неверный email',
@@ -256,7 +257,7 @@ export default {
   'validation.passwordsNotMatch': 'Пароли не совпадают',
   'validation.invalidCredentials': 'Неверные учётные данные',
   'validation.forbidden123456': 'Пароль "123456" запрещён',
-  
+
   // Messages
   'messages.success': 'Успешно',
   'messages.error': 'Ошибка',
@@ -273,7 +274,7 @@ export default {
   // Accessibility
   'aria.openProfile': 'Открыть профиль',
   'aria.profile': 'Профиль',
-  
+
   // Screen (Role Selection)
   'screen.title': 'FoodOrder',
   'screen.subtitle': 'Система заказа питания',
@@ -284,7 +285,7 @@ export default {
   'screen.adminDescription': 'Управление системой',
   'screen.operator': 'Оператор',
   'screen.operatorDescription': 'Выдача заказов',
-  
+
   // Create Order specific
   'order.next7days': 'Ближайшие 7 дней',
   'order.selectDates': 'Выберите даты',
@@ -320,7 +321,7 @@ export default {
   'order.orderCreationFailed': 'Ошибка создания заказов',
   'order.orderCreationError': 'Произошла ошибка при создании заказов',
   'order.pickup': 'Получение заказа',
-  
+
   // My Orders specific
   'myOrders.cannotEditPastOrders': 'Нельзя изменить заказы за прошедшие дни',
   'myOrders.cannotEditAfter8am': 'Нельзя изменить место выдачи после 8:00',
@@ -346,7 +347,7 @@ export default {
   'myOrders.cannotDeletePastOrders': 'Нельзя удалить заказ за прошедший день',
   'myOrders.deleteFailed': 'Не удалось удалить заказ',
   'myOrders.canDeleteOnlyPending': 'Можно удалить только заказы со статусом "В ожидании"',
-  
+
   // Operator specific  
   'operator.currentMealPeriod': 'Текущий период питания',
   'operator.allStatuses': 'Все статусы',
@@ -361,7 +362,7 @@ export default {
   'operator.statusFilter': 'Фильтр по статусу',
   'operator.currentIssuePeriod': 'Текущий период выдачи:',
   'operator.employee': 'Сотрудник',
-  'operator.employeeNumber': 'Табельный №',
+  'operator.employeeNumber': 'КодФизЛица',
   'operator.mealType': 'Тип питания',
   'operator.date': 'Дата',
   'operator.status': 'Статус',
@@ -391,11 +392,11 @@ export default {
   'operator.enableQrScanner': 'Включить сканер QR-кодов',
   'operator.disableScanner': 'Отключить сканер',
   'operator.qrScanInstructions': 'Наведите камеру на QR-код сотрудника для автоматического поиска',
-  'operator.employeeIdNumber': 'Табельный номер сотрудника',
+  'operator.employeeIdNumber': 'КодФизЛица сотрудника',
   'operator.searching': 'Поиск...',
   'operator.find': 'Найти',
-  'operator.enterIdOrScanQr': 'Введите табельный номер вручную или используйте сканер QR-кода',
-  'operator.employeeIdShort': 'Табельный №:',
+  'operator.enterIdOrScanQr': 'Введите КодФизЛица вручную или используйте сканер QR-кода',
+  'operator.employeeIdShort': 'КодФизЛица:',
   'operator.newSearch': 'Новый поиск',
   'operator.ordersToIssue': 'Заказы к выдаче',
   'operator.issue': 'Выдать',
@@ -457,19 +458,19 @@ export default {
   'operator.reportPeriod': 'Период отчета',
   'operator.excelSaved': 'Excel-файл сохранен',
   'operator.menu': 'Меню',
-  
+
   // Pickup Order
   'pickup.showQrDescription': 'Покажите ваш QR-код сотруднику для получения заказа',
   'pickup.yourQrCode': 'Ваш QR-код для получения заказа',
   'pickup.showQrToOperator': 'Покажите этот QR-код оператору для получения вашего заказа',
   'pickup.qrNotGenerated': 'QR-код не сгенерирован. Обратитесь к администратору.',
-  
+
   // Email Settings
   'emailSettings': 'Настройки Email',
   'success': 'Успех',
   'error': 'Ошибка',
   'logout': 'Выйти',
-  
+
   // Audit Logs
   'auditLogs': 'Логи аудита',
   'auditLogsDescription': 'Просмотр всех действий пользователей в системе',
@@ -498,14 +499,14 @@ export default {
   'superAdminPanel': 'Панель СуперАдмина',
   'users': 'Пользователи',
   'organization': 'Организация',
-  
+
   // SuperAdmin specific
   'superadmin.usersManagement': 'Управление пользователями',
   'superadmin.usersManagementDescription': 'Создание, редактирование и управление пользователями системы',
   'superadmin.emailRecipients': 'Получатели Email Отчетов',
   'superadmin.emailRecipientsDescription': 'Управление списком получателей автоматических email отчетов',
   'superadmin.systemManagement': 'Управление всей системой',
-  
+
   // QR Code Printing
   'qr.printQRCodes': 'Печать QR кодов',
   'qr.printQRCodesDescription': 'Массовая печать QR кодов для выбранных сотрудников',

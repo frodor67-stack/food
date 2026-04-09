@@ -25,7 +25,7 @@ const mealTypesConfig = [
     color: "bg-yellow-100 text-yellow-600 border-yellow-200"
   },
   {
-    id: "lunch", 
+    id: "lunch",
     icon: Utensils,
     color: "bg-orange-100 text-orange-600 border-orange-200"
   },
@@ -68,33 +68,34 @@ export const CreateOrder = (): JSX.Element => {
     queryKey: ['/api/pickup-locations'],
   });
 
-  // Проверяем, можно ли заказать на сегодня (до 8:00)
-  const canOrderToday = React.useMemo(() => {
-    const now = new Date();
-    const currentHour = now.getHours();
-    const currentMinute = now.getMinutes();
-    const currentTimeInMinutes = currentHour * 60 + currentMinute;
-    const cutoffTimeInMinutes = 8 * 60; // 8:00 утра
-    return currentTimeInMinutes < cutoffTimeInMinutes;
-  }, []);
-
-  // Генерируем ближайшие 7 дней
+  // Генерируем ближайшие 7 дней с учетом правила: заказ до 22:00 предыдущего дня
   const next7Days = React.useMemo(() => {
     const days = [];
-    const today = new Date();
+    const today = new Date(); // Сейчас
     const dateLocale = getDateLocale();
+
     for (let i = 0; i < 7; i++) {
-      const date = addDays(today, i);
+      const date = addDays(today, i); // Дата, на которую хотим заказать
+
+      // Вычисляем дедлайн для этой даты: вчерашний день в 22:00
+      const deadline = new Date(date);
+      deadline.setDate(deadline.getDate() - 1);
+      deadline.setHours(22, 0, 0, 0);
+
+      // Проверяем, прошло ли время дедлайна
+      // Для "сегодня" (i=0) дедлайн был вчера в 22:00, поэтому всегда disabled
+      const isDisabled = today.getTime() > deadline.getTime();
+
       days.push({
         date: format(date, 'yyyy-MM-dd'),
         display: format(date, 'dd MMMM (EEEE)', { locale: dateLocale }),
         short: format(date, 'dd.MM', { locale: dateLocale }),
         isToday: i === 0,
-        isDisabled: i === 0 && !canOrderToday
+        isDisabled: isDisabled
       });
     }
     return days;
-  }, [canOrderToday, language]);
+  }, [language]);
 
   const canSubmit = selectedMealTypes.length > 0 && selectedPickupLocationId && selectedDates.length > 0;
 
@@ -133,7 +134,7 @@ export const CreateOrder = (): JSX.Element => {
       } catch (error) {
         console.error("Failed to save menu preference:", error);
       }
-      
+
       // Создаем массив заказов: по одному заказу на каждую комбинацию (mealType × date)
       const orders = [];
       const dateLocale = getDateLocale();
@@ -176,7 +177,7 @@ export const CreateOrder = (): JSX.Element => {
               </div>
               <span className="text-base sm:text-lg font-semibold text-gray-900 [font-family:'Inter',sans-serif]">FoodOrder</span>
             </div>
-            
+
             <nav className="hidden md:flex space-x-6 lg:space-x-8">
               <Link href="/create-order" className="text-red-600 font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-4">
                 {t('order.create')}
@@ -201,7 +202,7 @@ export const CreateOrder = (): JSX.Element => {
               </Button>
             </div>
           </div>
-          
+
           {/* Mobile Navigation */}
           <nav className="md:hidden flex overflow-x-auto pb-3 pt-1 space-x-4 -mx-4 px-4">
             <Link href="/create-order" className="text-red-600 text-sm font-medium [font-family:'Inter',sans-serif] border-b-2 border-red-600 pb-2 whitespace-nowrap">
@@ -244,7 +245,7 @@ export const CreateOrder = (): JSX.Element => {
                 </SelectTrigger>
                 <SelectContent>
                   {pickupLocations && pickupLocations.length > 0 ? (
-                    pickupLocations.filter(loc => loc.active).map((location) => (
+                    pickupLocations.filter(loc => loc.active && loc.isVisibleToUsers !== false).map((location) => (
                       <SelectItem key={location.id} value={location.id.toString()}>
                         {location.name}
                       </SelectItem>
@@ -269,10 +270,9 @@ export const CreateOrder = (): JSX.Element => {
                 </Label>
               </div>
               <RadioGroup value={selectedMenu} onValueChange={setSelectedMenu} className="space-y-3">
-                <div 
-                  className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
-                    selectedMenu === 'russian' ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
-                  }`}
+                <div
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${selectedMenu === 'russian' ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
+                    }`}
                   onClick={() => setSelectedMenu('russian')}
                 >
                   <div className="flex items-center space-x-3">
@@ -282,10 +282,9 @@ export const CreateOrder = (): JSX.Element => {
                     </Label>
                   </div>
                 </div>
-                <div 
-                  className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
-                    selectedMenu === 'turkish' ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
-                  }`}
+                <div
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${selectedMenu === 'turkish' ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
+                    }`}
                   onClick={() => setSelectedMenu('turkish')}
                 >
                   <div className="flex items-center space-x-3">
@@ -316,25 +315,24 @@ export const CreateOrder = (): JSX.Element => {
                     <div
                       key={meal.id}
                       onClick={() => {
-                        setSelectedMealTypes(prev => 
-                          prev.includes(meal.id) 
-                            ? prev.filter(m => m !== meal.id) 
+                        setSelectedMealTypes(prev =>
+                          prev.includes(meal.id)
+                            ? prev.filter(m => m !== meal.id)
                             : [...prev, meal.id]
                         );
                       }}
-                      className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
-                        isSelected ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
-                      }`}
+                      className={`p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${isSelected ? 'border-red-500 bg-red-50' : 'border-gray-200 hover:border-gray-300'
+                        }`}
                       data-testid={`meal-option-${meal.id}`}
                     >
                       <div className="flex items-center space-x-3">
-                        <Checkbox 
-                          id={`meal-${meal.id}`} 
+                        <Checkbox
+                          id={`meal-${meal.id}`}
                           checked={isSelected}
                           onCheckedChange={(checked) => {
-                            setSelectedMealTypes(prev => 
-                              checked 
-                                ? [...prev, meal.id] 
+                            setSelectedMealTypes(prev =>
+                              checked
+                                ? [...prev, meal.id]
                                 : prev.filter(m => m !== meal.id)
                             );
                           }}
@@ -362,13 +360,11 @@ export const CreateOrder = (): JSX.Element => {
                   {t('order.selectDatesMultiple')}
                 </Label>
               </div>
-              {!canOrderToday && (
-                <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                  <p className="text-sm text-yellow-800">
-                    {t('order.todayUnavailable')}
-                  </p>
-                </div>
-              )}
+              <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-sm text-blue-800">
+                  {t('order.deadlineMessage')}
+                </p>
+              </div>
               <div className="space-y-2 sm:space-y-3">
                 {next7Days.map((day) => {
                   const isSelected = selectedDates.includes(day.date);
@@ -384,16 +380,15 @@ export const CreateOrder = (): JSX.Element => {
                     <div
                       key={day.date}
                       onClick={toggleDate}
-                      className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 ${
-                        day.isDisabled
-                          ? 'opacity-50 cursor-not-allowed bg-gray-100 border-gray-200'
-                          : isSelected
+                      className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 ${day.isDisabled
+                        ? 'opacity-50 cursor-not-allowed bg-gray-100 border-gray-200'
+                        : isSelected
                           ? 'border-red-500 bg-red-50 cursor-pointer'
                           : 'border-gray-200 hover:border-gray-300 cursor-pointer'
-                      }`}
+                        }`}
                     >
                       <div className="flex items-center space-x-3">
-                        <Checkbox 
+                        <Checkbox
                           checked={isSelected}
                           onCheckedChange={toggleDate}
                           className="h-5 w-5"
@@ -401,9 +396,8 @@ export const CreateOrder = (): JSX.Element => {
                           data-testid={`checkbox-date-${day.date}`}
                         />
                         <div className="flex-1">
-                          <p className={`text-sm sm:text-base font-medium [font-family:'Inter',sans-serif] ${
-                            day.isDisabled ? 'text-gray-400' : 'text-gray-900'
-                          }`}>
+                          <p className={`text-sm sm:text-base font-medium [font-family:'Inter',sans-serif] ${day.isDisabled ? 'text-gray-400' : 'text-gray-900'
+                            }`}>
                             {day.display}
                             {day.isToday && !day.isDisabled && (
                               <span className="ml-2 text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">{t('order.today')}</span>
@@ -480,14 +474,14 @@ export const CreateOrder = (): JSX.Element => {
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-2 sm:pt-4">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif]"
               onClick={() => setLocation("/dashboard")}
             >
               {t('common.cancel')}
             </Button>
-            <Button 
+            <Button
               className="w-full sm:flex-1 h-11 sm:h-12 text-sm sm:text-base [font-family:'Inter',sans-serif] bg-red-600 hover:bg-red-700"
               disabled={!canSubmit || createOrderMutation.isPending}
               onClick={handleSubmit}

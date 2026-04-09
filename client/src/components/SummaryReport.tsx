@@ -96,7 +96,17 @@ export const SummaryReport = ({ data }: SummaryReportProps): JSX.Element => {
 
               {/* Pickup Locations Table */}
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full table-fixed min-w-[900px]">
+                  <colgroup>
+                    <col style={{ width: '200px' }} />
+                    <col style={{ width: '100px' }} />
+                    <col style={{ width: '100px' }} />
+                    <col style={{ width: '100px' }} />
+                    <col style={{ width: '100px' }} />
+                    <col style={{ width: '100px' }} />
+                    <col style={{ width: '100px' }} />
+                    <col style={{ width: '100px' }} />
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-gray-200 bg-gray-50">
                       <th className="text-left py-3 px-6 text-sm font-medium text-gray-700">Точка выдачи</th>
@@ -142,7 +152,17 @@ export const SummaryReport = ({ data }: SummaryReportProps): JSX.Element => {
           {/* Grand Total */}
           <div className="border-2 border-green-200 rounded-lg overflow-hidden bg-green-50">
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full table-fixed min-w-[900px]">
+                <colgroup>
+                  <col style={{ width: '200px' }} />
+                  <col style={{ width: '100px' }} />
+                  <col style={{ width: '100px' }} />
+                  <col style={{ width: '100px' }} />
+                  <col style={{ width: '100px' }} />
+                  <col style={{ width: '100px' }} />
+                  <col style={{ width: '100px' }} />
+                  <col style={{ width: '100px' }} />
+                </colgroup>
                 <tbody>
                   <tr className="font-bold">
                     <td className="py-4 px-6 text-base text-gray-900">Общий итог</td>

@@ -2,7 +2,8 @@ import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
 import { createServer as createViteServer, createLogger } from "vite";
-import { type Server } from "http";
+import { type Server as HttpServer } from "http";
+import { type Server as HttpsServer } from "https";
 import viteConfig from "../vite.config";
 import { nanoid } from "nanoid";
 
@@ -19,11 +20,15 @@ export function log(message: string, source = "express") {
   console.log(`${formattedTime} [${source}] ${message}`);
 }
 
-export async function setupVite(app: Express, server: Server) {
+export async function setupVite(app: Express, server: HttpServer | HttpsServer) {
+  const isHttps = process.env.NODE_ENV === "development" && process.env.USE_HTTPS === "true";
   const serverOptions = {
     middlewareMode: true,
-    hmr: { server },
-    allowedHosts: true,
+    hmr: {
+      server,
+      protocol: isHttps ? 'wss' : 'ws'
+    },
+    allowedHosts: true as any,
   };
 
   const vite = await createViteServer({

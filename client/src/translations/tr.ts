@@ -89,6 +89,7 @@ export default {
   "order.orderFailed": "Sipariş oluşturulamadı",
   "order.orderDeadline": "Siparişler 08:00'e kadar kabul edilir",
   "order.cannotEditAfter8": "Teslim noktası 08:00'den sonra değiştirilemez",
+  "order.deadlineMessage": "Yarınki siparişler, bugün saat 22:00'ye kadar kabul edilir.",
   "order.next7days": "Önümüzdeki 7 gün",
   "order.selectDates": "Tarih seçin",
   "order.datesRequired": "En az bir tarih seçin",
@@ -478,13 +479,13 @@ export default {
     "Siparişinizi almak için bu QR kodu operatöre gösterin",
   "pickup.qrNotGenerated":
     "QR kod oluşturulmadı. Yönetici ile iletişime geçin.",
-  
+
   // Email Settings
   'emailSettings': 'E-posta Ayarları',
   'success': 'Başarılı',
   'error': 'Hata',
   'logout': 'Çıkış',
-  
+
   // Audit Logs
   'auditLogs': 'Denetim Günlükleri',
   'auditLogsDescription': 'Sistemdeki tüm kullanıcı eylemlerini görüntüle',
@@ -513,14 +514,14 @@ export default {
   'superAdminPanel': 'Süper Yönetici Paneli',
   'users': 'Kullanıcılar',
   'organization': 'Organizasyon',
-  
+
   // SuperAdmin specific
   'superadmin.usersManagement': 'Kullanıcı Yönetimi',
   'superadmin.usersManagementDescription': 'Sistem kullanıcılarını oluştur, düzenle ve yönet',
   'superadmin.emailRecipients': 'E-posta Rapor Alıcıları',
   'superadmin.emailRecipientsDescription': 'Otomatik e-posta rapor alıcıları listesini yönet',
   'superadmin.systemManagement': 'Tüm Sistem Yönetimi',
-  
+
   // QR Code Printing
   'qr.printQRCodes': 'QR Kodlarını Yazdır',
   'qr.printQRCodesDescription': 'Seçili çalışanlar için toplu QR kodu yazdırma',

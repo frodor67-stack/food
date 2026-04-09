@@ -166,7 +166,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   const [organizationData, setOrganizationData] = useState<OrganizationReportResponse | null>(null);
   const [selectedPickupForDetailed, setSelectedPickupForDetailed] = useState<string>(selectedPickupLocationId || "");
   const [isExportingExcel, setIsExportingExcel] = useState(false);
-  
+
   // Period selection
   const currentDate = new Date().toISOString().split('T')[0];
   const [startDate, setStartDate] = useState<string>(currentDate);
@@ -184,7 +184,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
   function getCurrentMealType(): string {
     const now = new Date();
     const hours = now.getHours();
-    
+
     if (hours >= 7 && hours < 11) {
       return 'breakfast';
     } else if (hours >= 11 && hours < 17) {
@@ -294,7 +294,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
     setIsExportingExcel(true);
     try {
       const ws_data: any[] = [];
-      
+
       // Заголовок
       ws_data.push([t('operator.summaryReportTitle')]);
       ws_data.push([`${t('operator.period')}: ${format(new Date(summaryData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}`]);
@@ -304,20 +304,20 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
       summaryData.locations.forEach(location => {
         ws_data.push([location.name]);
         ws_data.push([
-          t('operator.pickupPoint'), 
-          t('operator.total'), 
-          t('operator.lunchRu'), 
-          t('operator.lunchTr'), 
-          t('operator.dinnerRu'), 
-          t('operator.dinnerTr'), 
-          t('operator.breakfastRu'), 
+          t('operator.pickupPoint'),
+          t('operator.total'),
+          t('operator.lunchRu'),
+          t('operator.lunchTr'),
+          t('operator.dinnerRu'),
+          t('operator.dinnerTr'),
+          t('operator.breakfastRu'),
           t('operator.breakfastTr'),
           t('operator.nightRu'),
           t('operator.nightTr'),
           t('operator.totalRussian'),
           t('operator.totalTurkish')
         ]);
-        
+
         location.pickupLocations.forEach(pl => {
           ws_data.push([
             pl.name,
@@ -369,10 +369,50 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         summaryData.grandTotal.totalTurkish,
       ]);
 
+      console.log("Excel data prepared, count:", ws_data.length);
       const ws = XLSX.utils.aoa_to_sheet(ws_data);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, t('operator.summaryReport'));
-      XLSX.writeFile(wb, `summary_report_${startDate}_${endDate}.xlsx`);
+
+      // Сохранение файла через ручной метод v4
+      const fileName = `summary_report_${startDate}_${endDate}.xlsx`;
+      console.log("Generating Excel buffer for summary report...");
+      const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([wbout], { type: 'application/octet-stream' });
+      const url = window.URL.createObjectURL(blob);
+
+      console.log("Saving summary report (v4):", fileName);
+
+      const downloadLink = document.createElement('a');
+      downloadLink.style.display = 'none';
+      document.body.appendChild(downloadLink);
+
+      downloadLink.href = url;
+      downloadLink.setAttribute('download', fileName);
+      downloadLink.download = fileName;
+
+      // Небольшая задержка перед кликом для надежности
+      setTimeout(() => {
+        downloadLink.click();
+
+        setTimeout(() => {
+          document.body.removeChild(downloadLink);
+          window.URL.revokeObjectURL(url);
+          console.log("Excel summary cleanup v4 completed");
+        }, 5000);
+      }, 100);
+
+      toast({
+        title: t('operator.excelSaved') + " (v4)",
+        description: fileName,
+      });
+    } catch (error: any) {
+      console.error("Excel summary export error:", error);
+      toast({
+        title: t('common.error'),
+        description: error.message || "Failed to export Excel",
+        variant: "destructive",
+      });
     } finally {
       setIsExportingExcel(false);
     }
@@ -388,12 +428,12 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         [`${t('operator.date')}: ${format(new Date(detailedData.meta.period.startDate), 'd MMMM yyyy', { locale: getDateLocale() })}`],
         [],
         [
-          'ID', 
-          t('operator.organization'), 
-          t('operator.pickupPoint'), 
-          t('operator.employeeNumber'), 
-          t('operator.fullName'), 
-          t('operator.orderType'), 
+          'ID',
+          t('operator.organization'),
+          t('operator.pickupPoint'),
+          t('operator.employeeNumber'),
+          t('operator.fullName'),
+          t('operator.orderType'),
           t('operator.menu'),
           t('common.status')
         ],
@@ -409,10 +449,50 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         ]),
       ];
 
+      console.log("Excel data prepared, count:", ws_data.length);
       const ws = XLSX.utils.aoa_to_sheet(ws_data);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, t('operator.detailedReport'));
-      XLSX.writeFile(wb, `detailed_report_${startDate}_${endDate}.xlsx`);
+
+      // Сохранение файла через ручной метод v4
+      const fileName = `detailed_report_${startDate}_${endDate}.xlsx`;
+      console.log("Generating Excel buffer for detailed report...");
+      const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([wbout], { type: 'application/octet-stream' });
+      const url = window.URL.createObjectURL(blob);
+
+      console.log("Saving detailed report (v4):", fileName);
+
+      const downloadLink = document.createElement('a');
+      downloadLink.style.display = 'none';
+      document.body.appendChild(downloadLink);
+
+      downloadLink.href = url;
+      downloadLink.setAttribute('download', fileName);
+      downloadLink.download = fileName;
+
+      // Небольшая задержка перед кликом для надежности
+      setTimeout(() => {
+        downloadLink.click();
+
+        setTimeout(() => {
+          document.body.removeChild(downloadLink);
+          window.URL.revokeObjectURL(url);
+          console.log("Excel detailed cleanup v4 completed");
+        }, 5000);
+      }, 100);
+
+      toast({
+        title: t('operator.excelSaved') + " (v4)",
+        description: fileName,
+      });
+    } catch (error: any) {
+      console.error("Excel detailed export error:", error);
+      toast({
+        title: t('common.error'),
+        description: error.message || "Failed to export Excel",
+        variant: "destructive",
+      });
     } finally {
       setIsExportingExcel(false);
     }
@@ -558,20 +638,40 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
         { width: 18 }
       ];
 
-      // Generate and download file
+      // Generate and download file using robust v3 method
+      console.log("Generating ExcelJS buffer and downloading manually (v3)...");
       const buffer = await workbook.xlsx.writeBuffer();
-      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const blob = new Blob([buffer], { type: 'application/octet-stream' });
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
       const fileName = `organization_report_${startDate}_${endDate}.xlsx`;
-      link.download = fileName;
-      link.click();
-      window.URL.revokeObjectURL(url);
+
+      const downloadLink = document.createElement('a');
+      downloadLink.style.display = 'none';
+      document.body.appendChild(downloadLink);
+
+      downloadLink.href = url;
+      downloadLink.setAttribute('download', fileName);
+      downloadLink.download = fileName;
+
+      setTimeout(() => {
+        downloadLink.click();
+
+        setTimeout(() => {
+          document.body.removeChild(downloadLink);
+          window.URL.revokeObjectURL(url);
+        }, 5000);
+      }, 100);
 
       toast({
-        title: t('operator.excelSaved'),
+        title: t('operator.excelSaved') + " (v4)",
         description: fileName,
+      });
+    } catch (error: any) {
+      console.error("Excel organization export error:", error);
+      toast({
+        title: t('common.error'),
+        description: error.message || "Failed to export Excel",
+        variant: "destructive",
       });
     } finally {
       setIsExportingExcel(false);
@@ -721,18 +821,18 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
                     <div className="overflow-x-auto">
                       <table className="w-full table-fixed">
                         <colgroup>
-                          <col style={{width: '200px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '80px'}} />
-                          <col style={{width: '100px'}} />
-                          <col style={{width: '100px'}} />
+                          <col style={{ width: '200px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '80px' }} />
+                          <col style={{ width: '100px' }} />
+                          <col style={{ width: '100px' }} />
                         </colgroup>
                         <thead>
                           <tr className="border-b border-gray-200 bg-gray-50">
@@ -1028,7 +1128,7 @@ export const OperatorReports = ({ pickupLocations, selectedPickupLocationId }: O
           </TabsContent>
         </Tabs>
       </CardContent>
-      
+
       <LoadingDialog
         open={isExportingExcel}
         title={t('reports.exportingExcel')}

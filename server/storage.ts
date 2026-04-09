@@ -1,19 +1,20 @@
-import { 
+import {
   users, organizations, locations, menuItems, orders, orderItems, pickupLocations, smtpSettings, emailRecipients, auditLogs,
   type User, type InsertUser, type Organization, type InsertOrganization,
   type Location, type InsertLocation,
-  type MenuItem, type InsertMenuItem, type Order, type InsertOrder, 
+  type MenuItem, type InsertMenuItem, type Order, type InsertOrder,
   type OrderItem, type InsertOrderItem, type PickupLocation, type InsertPickupLocation,
   type OrderWithLocation, type SmtpSettings, type InsertSmtpSettings,
-  type EmailRecipient, type InsertEmailRecipient, type AuditLog, type InsertAuditLog
+  type EmailRecipient, type InsertEmailRecipient, type AuditLog, type InsertAuditLog,
+  systemSettings, type SystemSettings, type InsertSystemSettings
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, gte, lte, count } from "drizzle-orm";
+import { eq, desc, and, gte, lte, count, or } from "drizzle-orm";
 
 export function getCurrentMealType(): string {
   const now = new Date();
   const hours = now.getHours();
-  
+
   if (hours >= 7 && hours < 11) {
     return 'breakfast';
   } else if (hours >= 11 && hours < 17) {
@@ -43,9 +44,10 @@ export interface IStorage {
   updateUser(id: number, userData: Partial<InsertUser>): Promise<User>;
   deleteUser(id: number): Promise<void>;
   deleteUserWithOrders(id: number): Promise<void>;
+  hasUserOrders(userId: number): Promise<boolean>;
   deleteAllEmployees(): Promise<number>;
   getAllUsers(): Promise<User[]>;
-  
+
   // Organizations
   getAllOrganizations(): Promise<Organization[]>;
   getOrganizationById(id: number): Promise<Organization | undefined>;
@@ -53,7 +55,7 @@ export interface IStorage {
   createOrganization(org: InsertOrganization): Promise<Organization>;
   updateOrganization(id: number, org: Partial<InsertOrganization>): Promise<Organization>;
   deleteOrganization(id: number): Promise<void>;
-  
+
   // Locations
   getAllLocations(): Promise<Location[]>;
   getLocationById(id: number): Promise<Location | undefined>;
@@ -67,12 +69,12 @@ export interface IStorage {
   createPickupLocation(location: InsertPickupLocation): Promise<PickupLocation>;
   updatePickupLocation(id: number, location: Partial<InsertPickupLocation>): Promise<PickupLocation>;
   deletePickupLocation(id: number): Promise<void>;
-  
+
   // Menu Items
   getAllMenuItems(): Promise<MenuItem[]>;
   getMenuItemsByCategory(category: string): Promise<MenuItem[]>;
   createMenuItem(item: InsertMenuItem): Promise<MenuItem>;
-  
+
   // Orders
   getUserOrders(userId: number): Promise<OrderWithLocation[]>;
   getAllOrders(): Promise<Order[]>;
@@ -86,19 +88,19 @@ export interface IStorage {
   deleteOrder(orderId: number): Promise<void>;
   addOrderItem(orderItem: InsertOrderItem): Promise<OrderItem>;
   getOrderItems(orderId: number): Promise<OrderItem[]>;
-  
+
   // SMTP Settings
   getSmtpSettings(): Promise<SmtpSettings | undefined>;
   createSmtpSettings(settings: InsertSmtpSettings): Promise<SmtpSettings>;
   updateSmtpSettings(id: number, settings: Partial<InsertSmtpSettings>): Promise<SmtpSettings>;
-  
+
   // Email Recipients
   getAllEmailRecipients(): Promise<EmailRecipient[]>;
   getEmailRecipientById(id: number): Promise<EmailRecipient | undefined>;
   createEmailRecipient(recipient: InsertEmailRecipient): Promise<EmailRecipient>;
   updateEmailRecipient(id: number, recipient: Partial<InsertEmailRecipient>): Promise<EmailRecipient>;
   deleteEmailRecipient(id: number): Promise<void>;
-  
+
   // Audit Logs
   createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
   getAuditLogs(filters?: {
@@ -111,6 +113,10 @@ export interface IStorage {
     limit?: number;
     offset?: number;
   }): Promise<{ logs: AuditLog[]; total: number }>;
+
+  // System Settings
+  getSystemSettings(): Promise<SystemSettings>;
+  updateSystemSettings(settings: Partial<InsertSystemSettings>): Promise<SystemSettings>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -125,7 +131,17 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserByEmployeeId(employeeId: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.employeeId, employeeId));
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(
+        or(
+          eq(users.employeeId, employeeId),
+          eq(users.username, employeeId),
+          eq(users.employeeCode, employeeId)
+        )
+      )
+      .limit(1);
     return user || undefined;
   }
 
@@ -149,7 +165,7 @@ export class DatabaseStorage implements IStorage {
       .set(userData)
       .where(eq(users.id, id))
       .returning();
-    console.log(`[STORAGE] updateUser result: id=${user.id}, username=${user.username}, password=${user.password}`);
+    console.log(`[STORAGE] updateUser result: id=${user.id}, username=${user.username}`);
     return user;
   }
 
@@ -157,17 +173,27 @@ export class DatabaseStorage implements IStorage {
     await db.delete(users).where(eq(users.id, id));
   }
 
+  async hasUserOrders(userId: number): Promise<boolean> {
+    const [existingOrder] = await db
+      .select({ id: orders.id })
+      .from(orders)
+      .where(eq(orders.userId, userId))
+      .limit(1);
+
+    return existingOrder !== undefined;
+  }
+
   async deleteUserWithOrders(id: number): Promise<void> {
     // Сначала удаляем элементы заказов
     await db.delete(orderItems).where(
-      eq(orderItems.orderId, 
+      eq(orderItems.orderId,
         db.select({ id: orders.id }).from(orders).where(eq(orders.userId, id))
       )
     );
-    
+
     // Затем удаляем заказы
     await db.delete(orders).where(eq(orders.userId, id));
-    
+
     // И наконец удаляем пользователя
     await db.delete(users).where(eq(users.id, id));
   }
@@ -175,12 +201,12 @@ export class DatabaseStorage implements IStorage {
   async deleteAllEmployees(): Promise<number> {
     // Получаем всех пользователей с ролью 'user' (сотрудники)
     const employees = await db.select().from(users).where(eq(users.role, 'user'));
-    
+
     // Удаляем каждого сотрудника вместе с его заказами
     for (const employee of employees) {
       await this.deleteUserWithOrders(employee.id);
     }
-    
+
     return employees.length;
   }
 
@@ -223,12 +249,12 @@ export class DatabaseStorage implements IStorage {
   async deleteOrganization(id: number): Promise<void> {
     // Сначала находим всех пользователей организации
     const orgUsers = await db.select().from(users).where(eq(users.organizationId, id));
-    
+
     // Удаляем каждого пользователя вместе с его заказами
     for (const user of orgUsers) {
       await this.deleteUserWithOrders(user.id);
     }
-    
+
     // Удалить организацию
     await db.delete(organizations).where(eq(organizations.id, id));
   }
@@ -316,7 +342,7 @@ export class DatabaseStorage implements IStorage {
     // Получаем заказы за последнюю неделю
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-    
+
     // Явная типизация результата select для соответствия OrderWithLocation
     const results: OrderWithLocation[] = await db
       .select({
@@ -342,7 +368,7 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .orderBy(desc(orders.createdAt)) as OrderWithLocation[];
-    
+
     return results;
   }
 
@@ -358,7 +384,7 @@ export class DatabaseStorage implements IStorage {
         )
       )
       .limit(1);
-    
+
     return existingOrder;
   }
 
@@ -375,12 +401,12 @@ export class DatabaseStorage implements IStorage {
       status,
       updatedAt: new Date()
     };
-    
+
     // Устанавливаем время выдачи при выдаче заказа
     if (status === 'picked_up') {
       updateData.deliveryTime = new Date();
     }
-    
+
     const [updatedOrder] = await db
       .update(orders)
       .set(updateData)
@@ -432,19 +458,19 @@ export class DatabaseStorage implements IStorage {
 
   async getOrdersByPickupLocation(pickupLocationId: number, status?: string, date?: string, mealType?: string): Promise<Order[]> {
     const conditions = [eq(orders.pickupLocationId, pickupLocationId)];
-    
+
     if (status) {
       conditions.push(eq(orders.status, status));
     }
-    
+
     if (date) {
       conditions.push(eq(orders.date, date));
     }
-    
+
     if (mealType) {
       conditions.push(eq(orders.mealType, mealType));
     }
-    
+
     return await db
       .select()
       .from(orders)
@@ -454,7 +480,7 @@ export class DatabaseStorage implements IStorage {
 
   async getEmployeeOrdersForPickup(userId: number, pickupLocationId: number): Promise<Order[]> {
     const currentDate = getTodayDate();
-    
+
     return await db
       .select()
       .from(orders)
@@ -541,27 +567,27 @@ export class DatabaseStorage implements IStorage {
     offset?: number;
   }): Promise<{ logs: any[]; total: number }> {
     const conditions = [];
-    
+
     if (filters?.userId) {
       conditions.push(eq(auditLogs.userId, filters.userId));
     }
-    
+
     if (filters?.action) {
       conditions.push(eq(auditLogs.action, filters.action));
     }
-    
+
     if (filters?.entityType) {
       conditions.push(eq(auditLogs.entityType, filters.entityType));
     }
-    
+
     if (filters?.status) {
       conditions.push(eq(auditLogs.status, filters.status));
     }
-    
+
     if (filters?.startDate) {
       conditions.push(gte(auditLogs.createdAt, new Date(filters.startDate)));
     }
-    
+
     if (filters?.endDate) {
       const endDate = new Date(filters.endDate);
       endDate.setHours(23, 59, 59, 999);
@@ -599,6 +625,32 @@ export class DatabaseStorage implements IStorage {
       .where(whereClause);
 
     return { logs, total: Number(total) };
+  }
+
+  // System Settings
+  async getSystemSettings(): Promise<SystemSettings> {
+    const [settings] = await db.select().from(systemSettings).limit(1);
+    if (!settings) {
+      const [newSettings] = await db
+        .insert(systemSettings)
+        .values({
+          maintenanceMode: false,
+          maintenanceMessage: "На сайте ведутся технические работы. Пожалуйста, зайдите позже!",
+        })
+        .returning();
+      return newSettings;
+    }
+    return settings;
+  }
+
+  async updateSystemSettings(settingsData: Partial<InsertSystemSettings>): Promise<SystemSettings> {
+    const currentSettings = await this.getSystemSettings();
+    const [updatedSettings] = await db
+      .update(systemSettings)
+      .set({ ...settingsData, updatedAt: new Date() })
+      .where(eq(systemSettings.id, currentSettings.id))
+      .returning();
+    return updatedSettings;
   }
 }
 

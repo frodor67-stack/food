@@ -24,7 +24,7 @@ interface ReportData {
 async function generateDailyReport(): Promise<ReportData[]> {
   const today = new Date();
   const dateStr = today.toISOString().split('T')[0];
-  
+
   return await generateReportForDateRange(dateStr, dateStr);
 }
 
@@ -32,10 +32,10 @@ async function generateWeeklyReport(): Promise<ReportData[]> {
   const today = new Date();
   const weekAgo = new Date(today);
   weekAgo.setDate(today.getDate() - 7);
-  
+
   const startDate = weekAgo.toISOString().split('T')[0];
   const endDate = today.toISOString().split('T')[0];
-  
+
   return await generateReportForDateRange(startDate, endDate);
 }
 
@@ -43,10 +43,10 @@ async function generateMonthlyReport(): Promise<ReportData[]> {
   const today = new Date();
   const monthAgo = new Date(today);
   monthAgo.setDate(today.getDate() - 30);
-  
+
   const startDate = monthAgo.toISOString().split('T')[0];
   const endDate = today.toISOString().split('T')[0];
-  
+
   return await generateReportForDateRange(startDate, endDate);
 }
 
@@ -123,7 +123,7 @@ function generateExcelBuffer(data: ReportData[], reportType: string): Buffer {
 
 async function sendEmailReport(recipient: any, reportType: string, reportData: ReportData[]) {
   const smtpSettings = await storage.getSmtpSettings();
-  
+
   if (!smtpSettings || !smtpSettings.active) {
     console.log(`[EMAIL SCHEDULER] SMTP settings not configured or inactive, skipping email to ${recipient.email}`);
     return;
@@ -151,7 +151,7 @@ async function sendEmailReport(recipient: any, reportType: string, reportData: R
 
   const reportLabel = reportTypeLabels[reportType] || reportType;
   const today = new Date().toLocaleDateString('ru-RU');
-  
+
   const excelBuffer = generateExcelBuffer(reportData, reportLabel);
 
   try {
@@ -212,8 +212,14 @@ async function sendEmailReport(recipient: any, reportType: string, reportData: R
 async function checkAndSendReports() {
   const now = new Date();
   const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  
+
   console.log(`[EMAIL SCHEDULER] Checking scheduled reports at ${currentTime}...`);
+
+  const systemSettings = await storage.getSystemSettings();
+  if (systemSettings.maintenanceMode) {
+    console.log(`[EMAIL SCHEDULER] Maintenance mode is active, skipping scheduled reports at ${currentTime}`);
+    return;
+  }
 
   const recipients = await storage.getAllEmailRecipients();
   const activeRecipients = recipients.filter(r => r.active && r.scheduleTime === currentTime);
@@ -256,7 +262,7 @@ async function checkAndSendReports() {
 
 export function startEmailScheduler() {
   console.log('[EMAIL SCHEDULER] Starting email report scheduler...');
-  
+
   cron.schedule('* * * * *', async () => {
     try {
       await checkAndSendReports();

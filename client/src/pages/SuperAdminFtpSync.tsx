@@ -168,7 +168,7 @@ export default function SuperAdminFtpSync() {
       });
       return;
     }
-    
+
     testConnectionMutation.mutate();
   };
 
@@ -181,7 +181,7 @@ export default function SuperAdminFtpSync() {
       });
       return;
     }
-    
+
     syncNowMutation.mutate();
   };
 
@@ -207,8 +207,17 @@ export default function SuperAdminFtpSync() {
               <p className="text-xs text-gray-500">{user.fullName || user.username}</p>
             </div>
           </div>
-          
+
           <nav className="space-y-2">
+            <button
+              onClick={() => setLocation("/superadmin/settings")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-settings"
+            >
+              <Settings className="h-5 w-5" />
+              <span>Общие настройки</span>
+            </button>
+
             <button
               onClick={() => setLocation("/superadmin/users")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -217,7 +226,7 @@ export default function SuperAdminFtpSync() {
               <Users className="h-5 w-5" />
               <span>{t('users')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/smtp")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -226,7 +235,7 @@ export default function SuperAdminFtpSync() {
               <Settings className="h-5 w-5" />
               <span>SMTP {t('emailSettings')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/email-recipients")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -235,7 +244,7 @@ export default function SuperAdminFtpSync() {
               <Mail className="h-5 w-5" />
               <span>Email Получатели</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/audit-logs")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -244,7 +253,7 @@ export default function SuperAdminFtpSync() {
               <FileText className="h-5 w-5" />
               <span>{t('auditLogs')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/ftp-sync")}
               className="w-full flex items-center gap-3 px-4 py-3 bg-purple-50 text-purple-700 rounded-lg font-medium transition-colors"
@@ -253,7 +262,7 @@ export default function SuperAdminFtpSync() {
               <RefreshCw className="h-5 w-5" />
               <span>{t('ftpSync.title')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/sync-history")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -301,167 +310,167 @@ export default function SuperAdminFtpSync() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="host">{t('ftpSync.host')} *</Label>
-                <Input
-                  id="host"
-                  {...form.register("host")}
-                  placeholder="ftp.example.com"
-                  data-testid="input-ftp-host"
-                />
-                {form.formState.errors.host && (
-                  <p className="text-sm text-red-600">{form.formState.errors.host.message}</p>
-                )}
-              </div>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="host">{t('ftpSync.host')} *</Label>
+                      <Input
+                        id="host"
+                        {...form.register("host")}
+                        placeholder="ftp.example.com"
+                        data-testid="input-ftp-host"
+                      />
+                      {form.formState.errors.host && (
+                        <p className="text-sm text-red-600">{form.formState.errors.host.message}</p>
+                      )}
+                    </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="port">{t('ftpSync.port')} *</Label>
-                <Input
-                  id="port"
-                  type="number"
-                  {...form.register("port")}
-                  placeholder="21"
-                  data-testid="input-ftp-port"
-                />
-                {form.formState.errors.port && (
-                  <p className="text-sm text-red-600">{form.formState.errors.port.message}</p>
-                )}
-              </div>
-            </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="port">{t('ftpSync.port')} *</Label>
+                      <Input
+                        id="port"
+                        type="number"
+                        {...form.register("port")}
+                        placeholder="21"
+                        data-testid="input-ftp-port"
+                      />
+                      {form.formState.errors.port && (
+                        <p className="text-sm text-red-600">{form.formState.errors.port.message}</p>
+                      )}
+                    </div>
+                  </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="path">{t('ftpSync.path')} *</Label>
-              <Input
-                id="path"
-                {...form.register("path")}
-                placeholder="/employees"
-                data-testid="input-ftp-path"
-              />
-              {form.formState.errors.path && (
-                <p className="text-sm text-red-600">{form.formState.errors.path.message}</p>
-              )}
-            </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="path">{t('ftpSync.path')} *</Label>
+                    <Input
+                      id="path"
+                      {...form.register("path")}
+                      placeholder="/employees"
+                      data-testid="input-ftp-path"
+                    />
+                    {form.formState.errors.path && (
+                      <p className="text-sm text-red-600">{form.formState.errors.path.message}</p>
+                    )}
+                  </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="username">{t('ftpSync.username')} *</Label>
-                <Input
-                  id="username"
-                  {...form.register("username")}
-                  placeholder={t('ftpSync.username')}
-                  data-testid="input-ftp-username"
-                />
-                {form.formState.errors.username && (
-                  <p className="text-sm text-red-600">{form.formState.errors.username.message}</p>
-                )}
-              </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="username">{t('ftpSync.username')} *</Label>
+                      <Input
+                        id="username"
+                        {...form.register("username")}
+                        placeholder={t('ftpSync.username')}
+                        data-testid="input-ftp-username"
+                      />
+                      {form.formState.errors.username && (
+                        <p className="text-sm text-red-600">{form.formState.errors.username.message}</p>
+                      )}
+                    </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password">{t('ftpSync.password')} *</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  {...form.register("password")}
-                  placeholder={t('ftpSync.password')}
-                  data-testid="input-ftp-password"
-                />
-                {form.formState.errors.password && (
-                  <p className="text-sm text-red-600">{form.formState.errors.password.message}</p>
-                )}
-              </div>
-            </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="password">{t('ftpSync.password')} *</Label>
+                      <Input
+                        id="password"
+                        type="password"
+                        {...form.register("password")}
+                        placeholder={t('ftpSync.password')}
+                        data-testid="input-ftp-password"
+                      />
+                      {form.formState.errors.password && (
+                        <p className="text-sm text-red-600">{form.formState.errors.password.message}</p>
+                      )}
+                    </div>
+                  </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="cronSchedule">{t('ftpSync.cronSchedule')} *</Label>
-              <Input
-                id="cronSchedule"
-                {...form.register("cronSchedule")}
-                placeholder="0 2 * * *"
-                data-testid="input-cron-schedule"
-              />
-              <p className="text-sm text-gray-500">
-                {t('ftpSync.cronHelp')}
-              </p>
-              {form.formState.errors.cronSchedule && (
-                <p className="text-sm text-red-600">{form.formState.errors.cronSchedule.message}</p>
-              )}
-            </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="cronSchedule">{t('ftpSync.cronSchedule')} *</Label>
+                    <Input
+                      id="cronSchedule"
+                      {...form.register("cronSchedule")}
+                      placeholder="0 2 * * *"
+                      data-testid="input-cron-schedule"
+                    />
+                    <p className="text-sm text-gray-500">
+                      {t('ftpSync.cronHelp')}
+                    </p>
+                    {form.formState.errors.cronSchedule && (
+                      <p className="text-sm text-red-600">{form.formState.errors.cronSchedule.message}</p>
+                    )}
+                  </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="notificationEmail">{t('ftpSync.notificationEmail')}</Label>
-              <Input
-                id="notificationEmail"
-                type="email"
-                {...form.register("notificationEmail")}
-                placeholder="admin@example.com"
-                data-testid="input-notification-email"
-              />
-              <p className="text-sm text-gray-500">
-                {t('ftpSync.emailHelp')}
-              </p>
-              {form.formState.errors.notificationEmail && (
-                <p className="text-sm text-red-600">{form.formState.errors.notificationEmail.message}</p>
-              )}
-            </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="notificationEmail">{t('ftpSync.notificationEmail')}</Label>
+                    <Input
+                      id="notificationEmail"
+                      type="email"
+                      {...form.register("notificationEmail")}
+                      placeholder="admin@example.com"
+                      data-testid="input-notification-email"
+                    />
+                    <p className="text-sm text-gray-500">
+                      {t('ftpSync.emailHelp')}
+                    </p>
+                    {form.formState.errors.notificationEmail && (
+                      <p className="text-sm text-red-600">{form.formState.errors.notificationEmail.message}</p>
+                    )}
+                  </div>
 
-            {testResult && (
-              <Alert variant={testResult.success ? "default" : "destructive"}>
-                {testResult.success ? (
-                  <CheckCircle className="h-4 w-4" />
-                ) : (
-                  <AlertCircle className="h-4 w-4" />
-                )}
-                <AlertDescription>
-                  {testResult.message}
-                </AlertDescription>
-              </Alert>
-            )}
+                  {testResult && (
+                    <Alert variant={testResult.success ? "default" : "destructive"}>
+                      {testResult.success ? (
+                        <CheckCircle className="h-4 w-4" />
+                      ) : (
+                        <AlertCircle className="h-4 w-4" />
+                      )}
+                      <AlertDescription>
+                        {testResult.message}
+                      </AlertDescription>
+                    </Alert>
+                  )}
 
-            <div className="flex gap-3 pt-4">
-              <Button
-                type="submit"
-                disabled={saveSettingsMutation.isPending}
-                data-testid="button-save-settings"
-              >
-                {saveSettingsMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t('common.save')}
-              </Button>
+                  <div className="flex gap-3 pt-4">
+                    <Button
+                      type="submit"
+                      disabled={saveSettingsMutation.isPending}
+                      data-testid="button-save-settings"
+                    >
+                      {saveSettingsMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      {t('common.save')}
+                    </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleTestConnection}
-                disabled={testConnectionMutation.isPending}
-                data-testid="button-test-connection"
-              >
-                {testConnectionMutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <TestTube className="mr-2 h-4 w-4" />
-                )}
-                {t('ftpSync.testConnection')}
-              </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={handleTestConnection}
+                      disabled={testConnectionMutation.isPending}
+                      data-testid="button-test-connection"
+                    >
+                      {testConnectionMutation.isPending ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <TestTube className="mr-2 h-4 w-4" />
+                      )}
+                      {t('ftpSync.testConnection')}
+                    </Button>
 
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={handleSyncNow}
-                disabled={syncNowMutation.isPending || !settings}
-                data-testid="button-sync-now"
-              >
-                {syncNowMutation.isPending ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                ) : (
-                  <Play className="mr-2 h-4 w-4" />
-                )}
-                {t('ftpSync.syncNow')}
-              </Button>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={handleSyncNow}
+                      disabled={syncNowMutation.isPending || !settings}
+                      data-testid="button-sync-now"
+                    >
+                      {syncNowMutation.isPending ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Play className="mr-2 h-4 w-4" />
+                      )}
+                      {t('ftpSync.syncNow')}
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
           </div>
         </div>
       </main>

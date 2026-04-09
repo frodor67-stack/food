@@ -89,6 +89,7 @@ export default {
   "order.orderFailed": "Failed to create order",
   "order.orderDeadline": "Orders accepted until 8:00 AM",
   "order.cannotEditAfter8": "Cannot edit pickup location after 8:00 AM",
+  "order.deadlineMessage": "Orders for tomorrow are accepted until 22:00 today.",
   "order.next7days": "Next 7 days",
   "order.selectDates": "Select dates",
   "order.datesRequired": "Select at least one date",
@@ -471,13 +472,13 @@ export default {
   "pickup.showQrToOperator":
     "Show this QR code to operator to receive your order",
   "pickup.qrNotGenerated": "QR code not generated. Contact administrator.",
-  
+
   // Email Settings
   'emailSettings': 'Email Settings',
   'success': 'Success',
   'error': 'Error',
   'logout': 'Logout',
-  
+
   // Audit Logs
   'auditLogs': 'Audit Logs',
   'auditLogsDescription': 'View all user actions in the system',
@@ -506,14 +507,14 @@ export default {
   'superAdminPanel': 'SuperAdmin Panel',
   'users': 'Users',
   'organization': 'Organization',
-  
+
   // SuperAdmin specific
   'superadmin.usersManagement': 'User Management',
   'superadmin.usersManagementDescription': 'Create, edit and manage system users',
   'superadmin.emailRecipients': 'Email Report Recipients',
   'superadmin.emailRecipientsDescription': 'Manage list of automatic email report recipients',
   'superadmin.systemManagement': 'Complete System Management',
-  
+
   // QR Code Printing
   'qr.printQRCodes': 'Print QR Codes',
   'qr.printQRCodesDescription': 'Batch print QR codes for selected employees',

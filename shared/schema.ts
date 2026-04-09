@@ -35,6 +35,7 @@ export const pickupLocations = pgTable("pickup_locations", {
   name: text("name").notNull(),
   locationId: integer("location_id").references(() => locations.id),
   active: boolean("active").notNull().default(true),
+  isVisibleToUsers: boolean("is_visible_to_users").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -56,6 +57,7 @@ export const users = pgTable("users", {
   email: text("email"),
   qrCode: text("qr_code"),
   preferredMenu: text("preferred_menu").default("russian"), // russian, turkish
+  adminPermissions: text("admin_permissions").array(), // orders, users, organizations, reports, delete_users
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -147,6 +149,13 @@ export const ftpSyncSettings = pgTable("ftp_sync_settings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+export const systemSettings = pgTable("system_settings", {
+  id: serial("id").primaryKey(),
+  maintenanceMode: boolean("maintenance_mode").notNull().default(false),
+  maintenanceMessage: text("maintenance_message").notNull().default("На сайте ведутся технические работы. Пожалуйста, зайдите позже!"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const syncLogs = pgTable("sync_logs", {
   id: serial("id").primaryKey(),
   status: text("status").notNull(), // success, error, partial
@@ -167,6 +176,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
 }).extend({
   email: z.union([z.string(), z.null()]).optional(),
+  adminPermissions: z.array(z.string()).optional(),
 });
 
 // Схема для создания пользователя с валидацией пароля (запрет "123456")
@@ -236,6 +246,11 @@ export const insertSyncLogSchema = createInsertSchema(syncLogs).omit({
   createdAt: true,
 });
 
+export const insertSystemSettingsSchema = createInsertSchema(systemSettings).omit({
+  id: true,
+  updatedAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type Organization = typeof organizations.$inferSelect;
@@ -260,6 +275,8 @@ export type FtpSyncSettings = typeof ftpSyncSettings.$inferSelect;
 export type InsertFtpSyncSettings = z.infer<typeof insertFtpSyncSettingsSchema>;
 export type SyncLog = typeof syncLogs.$inferSelect;
 export type InsertSyncLog = z.infer<typeof insertSyncLogSchema>;
+export type SystemSettings = typeof systemSettings.$inferSelect;
+export type InsertSystemSettings = z.infer<typeof insertSystemSettingsSchema>;
 
 // Расширенный тип Order с информацией о месте выдачи
 export type OrderWithLocation = Order & {

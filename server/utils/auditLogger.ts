@@ -1,4 +1,4 @@
-import { storage } from "./storage";
+import { storage } from "../storage";
 import type { InsertAuditLog } from "@shared/schema";
 import type { Request } from "express";
 

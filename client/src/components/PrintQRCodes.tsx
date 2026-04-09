@@ -7,9 +7,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Printer, QrCode, Search } from "lucide-react";
+import { Printer, QrCode, Search, Check, ChevronsUpDown, X } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { LoadingDialog } from "@/components/LoadingDialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+import { Separator } from "@/components/ui/separator";
 
 interface User {
   id: number;
@@ -48,7 +53,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   const [generatedQRCodes, setGeneratedQRCodes] = useState<QRCodeData[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-  const [selectedOrgId, setSelectedOrgId] = useState<string>("all");
+  const [selectedOrgIds, setSelectedOrgIds] = useState<number[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   // Сброс состояния при закрытии диалога
@@ -60,15 +65,15 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       setGeneratedQRCodes([]);
       setQrSize("300");
       setQrPerPage("4");
-      setSelectedOrgId("all");
+      setSelectedOrgIds([]);
       setSearchQuery("");
     }
     onOpenChange(isOpen);
   };
 
   const handleUserToggle = (userId: number) => {
-    setSelectedUserIds(prev => 
-      prev.includes(userId) 
+    setSelectedUserIds(prev =>
+      prev.includes(userId)
         ? prev.filter(id => id !== userId)
         : [...prev, userId]
     );
@@ -83,14 +88,14 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
   };
 
   // Базовые пользователи с полными данными
-  const eligibleUsers = users.filter(u => 
+  const eligibleUsers = users.filter(u =>
     u.fullName && u.employeeId && u.organizationId
   );
 
   // Фильтрованные пользователи (с учетом организации и поиска)
   const filteredUsers = eligibleUsers.filter(user => {
-    // Фильтр по организации
-    if (selectedOrgId !== "all" && user.organizationId !== parseInt(selectedOrgId)) {
+    // Фильтр по организации (множественный выбор)
+    if (selectedOrgIds.length > 0 && (!user.organizationId || !selectedOrgIds.includes(user.organizationId))) {
       return false;
     }
 
@@ -115,15 +120,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
       return;
     }
 
-    // Проверка на максимум 300 пользователей
-    if (selectedUserIds.length > 300) {
-      toast({
-        title: t('qr.generationError'),
-        description: `Максимум 300 пользователей за раз. Выбрано: ${selectedUserIds.length}`,
-        variant: "destructive"
-      });
-      return;
-    }
+    // Лимит 300 пользователей убран по запросу
 
     // Валидация qrSize
     const parsedSize = parseInt(qrSize);
@@ -138,7 +135,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
 
     setIsGenerating(true);
     setGeneratedQRCodes([]); // Очищаем предыдущие результаты
-    
+
     try {
       const response = await apiRequest(
         "/api/admin/users/batch-qr-codes",
@@ -160,7 +157,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
 
       setGeneratedQRCodes(response.qrCodes);
       setShowPreview(true);
-      
+
       // Исправлен toast: используем количество без конкатенации
       toast({
         title: t('qr.generatedSuccess'),
@@ -178,6 +175,18 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
     }
   };
 
+  const selectedOrgsText = selectedOrgIds.length === 0
+    ? t('common.all')
+    : `${selectedOrgIds.length} ${t('common.selected')}`;
+
+  const toggleOrg = (orgId: number) => {
+    setSelectedOrgIds(current =>
+      current.includes(orgId)
+        ? current.filter(id => id !== orgId)
+        : [...current, orgId]
+    );
+  };
+
   const handlePrint = () => {
     // Определяем количество колонок в зависимости от qrPerPage
     const getColumns = () => {
@@ -193,7 +202,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
     };
 
     const columns = getColumns();
-    
+
     // Создаем HTML для печати
     const printHTML = `
       <!DOCTYPE html>
@@ -245,19 +254,19 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
         </body>
       </html>
     `;
-    
+
     // Открываем новое окно и печатаем
     const printWindow = window.open('', '_blank');
     if (printWindow) {
       printWindow.document.write(printHTML);
       printWindow.document.close();
       printWindow.focus();
-      
+
       // Автоматически закрываем окно после завершения печати
       printWindow.onafterprint = () => {
         printWindow.close();
       };
-      
+
       setTimeout(() => {
         printWindow.print();
       }, 250);
@@ -287,7 +296,7 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
 
   return (
     <Dialog open={open} onOpenChange={handleDialogChange}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto print:!border-0 print:!shadow-none">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto print:!border-0 print:!shadow-none">
         <DialogHeader className="hide-on-print">
           <DialogTitle className="flex items-center gap-2">
             <QrCode className="w-5 h-5" />
@@ -339,19 +348,68 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>{t('qr.organization')}</Label>
-                <Select value={selectedOrgId} onValueChange={setSelectedOrgId}>
-                  <SelectTrigger data-testid="select-filter-organization">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t('common.all')}</SelectItem>
-                    {organizations.map(org => (
-                      <SelectItem key={org.id} value={org.id.toString()}>
-                        {org.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      className="w-full justify-between"
+                      data-testid="select-filter-organization"
+                    >
+                      <div className="flex gap-1 flex-wrap">
+                        {selectedOrgIds.length === 0 ? (
+                          t('common.all')
+                        ) : selectedOrgIds.length <= 2 ? (
+                          selectedOrgIds.map(id => {
+                            const org = organizations.find(o => o.id === id);
+                            return org ? <Badge variant="secondary" key={id} className="mr-1">{org.name}</Badge> : null;
+                          })
+                        ) : (
+                          <Badge variant="secondary">{selectedOrgIds.length} {t('common.selected')}</Badge>
+                        )}
+                      </div>
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[400px] p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder={t('common.search')} />
+                      <CommandList>
+                        <CommandEmpty>{t('common.notFound')}</CommandEmpty>
+                        <CommandGroup>
+                          <CommandItem
+                            onSelect={() => setSelectedOrgIds([])}
+                            className="justify-center text-center font-medium cursor-pointer"
+                          >
+                            {selectedOrgIds.length === 0
+                              ? "Выбраны все организации (сбросить)"
+                              : "Сбросить выбор (выбрать все)"
+                            }
+                          </CommandItem>
+                          <Separator className="my-1" />
+                          {organizations.map((org) => (
+                            <CommandItem
+                              key={org.id}
+                              onSelect={() => toggleOrg(org.id)}
+                            >
+                              <div
+                                className={cn(
+                                  "mr-2 flex h-4 w-4 items-center justify-center rounded-sm border border-primary",
+                                  selectedOrgIds.includes(org.id)
+                                    ? "bg-primary text-primary-foreground"
+                                    : "opacity-50 [&_svg]:invisible"
+                                )}
+                              >
+                                <Check className={cn("h-4 w-4")} />
+                              </div>
+                              {org.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
 
               <div className="space-y-2">
@@ -365,6 +423,16 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                     className="pl-10"
                     data-testid="input-search-users"
                   />
+                  {searchQuery && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-1 top-1/2 transform -translate-y-1/2 h-7 w-7"
+                      onClick={() => setSearchQuery("")}
+                    >
+                      <X className="h-4 w-4 text-gray-400" />
+                    </Button>
+                  )}
                 </div>
               </div>
             </div>
@@ -373,31 +441,33 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label>
-                  {t('qr.selectUsers')} 
+                  {t('qr.selectUsers')}
                   <span className="text-sm text-gray-500 ml-2">
                     ({filteredUsers.length} {filteredUsers.length === 1 ? 'сотрудник' : 'сотрудников'})
                   </span>
                 </Label>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleSelectAll}
                   data-testid="button-select-all-users"
                 >
                   {selectedUserIds.length === filteredUsers.length ? t('common.reset') : t('common.all')}
                 </Button>
               </div>
-              
+
               <div className="border rounded-lg p-4 max-h-96 overflow-y-auto space-y-2">
                 {filteredUsers.length === 0 ? (
                   <div className="text-center text-gray-500 py-8">
-                    {t('common.ordersNotFound')}
+                    {selectedOrgIds.length > 0 && searchQuery ?
+                      "Нет сотрудников, соответствующих выбранным фильтрам" :
+                      t('common.ordersNotFound')}
                   </div>
                 ) : (
                   filteredUsers.map(user => {
                     const org = organizations.find(o => o.id === user.organizationId);
                     return (
-                      <div 
+                      <div
                         key={user.id}
                         className="flex items-center space-x-2 p-2 hover:bg-gray-50 rounded"
                       >
@@ -418,14 +488,11 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
                 )}
               </div>
 
-              <div 
-                className={`text-sm ${selectedUserIds.length > 300 ? 'text-red-600 font-semibold' : 'text-gray-500'}`}
+              <div
+                className="text-sm text-gray-500"
                 data-testid="text-selected-users-count"
               >
-                {t('qr.selectedUsers')}: {selectedUserIds.length} / 300
-                {selectedUserIds.length > 300 && (
-                  <span className="ml-2">⚠️ Превышен лимит!</span>
-                )}
+                {t('qr.selectedUsers')}: {selectedUserIds.length}
               </div>
             </div>
           </div>
@@ -461,8 +528,8 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
 
         <DialogFooter className="hide-on-print">
           {!showPreview ? (
-            <Button 
-              onClick={handleGenerate} 
+            <Button
+              onClick={handleGenerate}
               disabled={isGenerating || selectedUserIds.length === 0}
               data-testid="button-generate-qr"
             >
@@ -471,14 +538,14 @@ export function PrintQRCodes({ users, organizations, open, onOpenChange }: Print
             </Button>
           ) : (
             <div className="flex gap-2">
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setShowPreview(false)}
                 data-testid="button-back-to-settings"
               >
                 {t('common.back')}
               </Button>
-              <Button 
+              <Button
                 onClick={handlePrint}
                 data-testid="button-print"
               >

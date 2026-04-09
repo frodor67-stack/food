@@ -28,6 +28,7 @@ interface Employee {
   fullName: string;
   employeeId: string;
   qrCode?: string;
+  preferredMenu?: string;
 }
 
 interface Order {
@@ -107,7 +108,7 @@ export default function OperatorIssue() {
       try {
         const scanner = new Html5QrcodeScanner(
           "qr-reader",
-          { 
+          {
             fps: 10,
             qrbox: { width: 250, height: 250 },
             supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA],
@@ -120,13 +121,13 @@ export default function OperatorIssue() {
             console.log('[QR SCANNER] Scanned text:', decodedText);
             scanner.clear();
             scannerRef.current = null;
-            
+
             let employeeIdToSearch = '';
-            
+
             try {
               const qrData = JSON.parse(decodedText);
               console.log('[QR SCANNER] Parsed QR data:', qrData);
-              
+
               if (qrData.employeeId) {
                 employeeIdToSearch = qrData.employeeId;
               } else {
@@ -137,7 +138,7 @@ export default function OperatorIssue() {
               console.log('[QR SCANNER] Not JSON, using raw text');
               employeeIdToSearch = decodedText;
             }
-            
+
             if (employeeIdToSearch) {
               // Нормализуем ID: удаляем ведущие нули
               const normalizedId = employeeIdToSearch.replace(/^0+/, '') || employeeIdToSearch;
@@ -311,12 +312,12 @@ export default function OperatorIssue() {
           <CardContent>
             <div className="space-y-2">
               <Label htmlFor="location">{t('operator.selectPickupPoint')}</Label>
-              <Select 
-                value={selectedPickupLocationId} 
+              <Select
+                value={selectedPickupLocationId}
                 onValueChange={setSelectedPickupLocationId}
               >
-                <SelectTrigger 
-                  id="location" 
+                <SelectTrigger
+                  id="location"
                   className="h-11 bg-white"
                   data-testid="select-pickup-location"
                 >
@@ -382,8 +383,8 @@ export default function OperatorIssue() {
                 </Button>
               ) : (
                 <div className="space-y-3">
-                  <div 
-                    id="qr-reader" 
+                  <div
+                    id="qr-reader"
                     className="w-full rounded-lg overflow-hidden"
                   />
                   <Button
@@ -494,22 +495,14 @@ export default function OperatorIssue() {
                         <Badge className="bg-blue-100 text-blue-800">
                           {getMealTypeTranslation(order.mealType)}
                         </Badge>
-                        {order.menuLanguage && (
-                          <TooltipProvider>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <span 
-                                  className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200"
-                                  data-testid={`badge-menu-${order.id}`}
-                                >
-                                  {order.menuLanguage === 'russian' ? 'RU' : 'TR'}
-                                </span>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>{t(order.menuLanguage === 'russian' ? 'order.russianMenu' : 'order.turkishMenu')}</p>
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
+                        {(order.menuLanguage || employee?.preferredMenu) && (
+                          <Badge
+                            variant="outline"
+                            className={`font-medium ${(order.menuLanguage || employee?.preferredMenu) === 'turkish' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-blue-50 text-blue-700 border-blue-200'}`}
+                            data-testid={`badge-menu-${order.id}`}
+                          >
+                            {t((order.menuLanguage || employee?.preferredMenu) === 'turkish' ? 'order.turkishMenu' : 'order.russianMenu')}
+                          </Badge>
                         )}
                       </div>
                       <div className="flex items-center gap-1 text-sm text-gray-600">

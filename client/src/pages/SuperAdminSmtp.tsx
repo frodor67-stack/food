@@ -152,8 +152,17 @@ export default function SuperAdminSmtp() {
               <p className="text-xs text-gray-500">{user.fullName || user.username}</p>
             </div>
           </div>
-          
+
           <nav className="space-y-2">
+            <button
+              onClick={() => setLocation("/superadmin/settings")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-settings"
+            >
+              <Settings className="h-5 w-5" />
+              <span>Общие настройки</span>
+            </button>
+
             <button
               onClick={() => setLocation("/superadmin/users")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -162,7 +171,7 @@ export default function SuperAdminSmtp() {
               <Users className="h-5 w-5" />
               <span>{t('users')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/smtp")}
               className="w-full flex items-center gap-3 px-4 py-3 bg-purple-50 text-purple-700 rounded-lg font-medium transition-colors"
@@ -171,7 +180,7 @@ export default function SuperAdminSmtp() {
               <Settings className="h-5 w-5" />
               <span>SMTP {t('emailSettings')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/email-recipients")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -180,7 +189,7 @@ export default function SuperAdminSmtp() {
               <Mail className="h-5 w-5" />
               <span>Email Получатели</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/audit-logs")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -189,7 +198,7 @@ export default function SuperAdminSmtp() {
               <FileText className="h-5 w-5" />
               <span>{t('auditLogs')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/ftp-sync")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -198,7 +207,7 @@ export default function SuperAdminSmtp() {
               <RefreshCw className="h-5 w-5" />
               <span>{t('ftpSync.title')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/sync-history")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -236,177 +245,177 @@ export default function SuperAdminSmtp() {
         <div className="p-8">
           <div className="max-w-4xl mx-auto">
 
-        {isLoading ? (
-          <Card>
-            <CardHeader>
-              <Skeleton className="h-6 w-1/3" />
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </CardContent>
-          </Card>
-        ) : (
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <Card>
-              <CardHeader>
-                <CardTitle>SMTP Настройки</CardTitle>
-                <CardDescription>
-                  Настройте SMTP сервер для отправки email отчетов
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="host">SMTP Сервер *</Label>
-                    <Input
-                      id="host"
-                      data-testid="input-smtp-host"
-                      {...form.register("host")}
-                      placeholder="smtp.gmail.com"
-                    />
-                    {form.formState.errors.host && (
-                      <p className="text-sm text-red-500">{form.formState.errors.host.message}</p>
-                    )}
-                  </div>
+            {isLoading ? (
+              <Card>
+                <CardHeader>
+                  <Skeleton className="h-6 w-1/3" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </CardContent>
+              </Card>
+            ) : (
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>SMTP Настройки</CardTitle>
+                    <CardDescription>
+                      Настройте SMTP сервер для отправки email отчетов
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="host">SMTP Сервер *</Label>
+                        <Input
+                          id="host"
+                          data-testid="input-smtp-host"
+                          {...form.register("host")}
+                          placeholder="smtp.gmail.com"
+                        />
+                        {form.formState.errors.host && (
+                          <p className="text-sm text-red-500">{form.formState.errors.host.message}</p>
+                        )}
+                      </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="port">Порт *</Label>
-                    <Input
-                      id="port"
-                      type="number"
-                      data-testid="input-smtp-port"
-                      {...form.register("port")}
-                      placeholder="587"
-                    />
-                    {form.formState.errors.port && (
-                      <p className="text-sm text-red-500">{form.formState.errors.port.message}</p>
-                    )}
-                  </div>
-                </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="port">Порт *</Label>
+                        <Input
+                          id="port"
+                          type="number"
+                          data-testid="input-smtp-port"
+                          {...form.register("port")}
+                          placeholder="587"
+                        />
+                        {form.formState.errors.port && (
+                          <p className="text-sm text-red-500">{form.formState.errors.port.message}</p>
+                        )}
+                      </div>
+                    </div>
 
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="secure"
-                    data-testid="switch-smtp-secure"
-                    checked={form.watch("secure")}
-                    onCheckedChange={(checked) => form.setValue("secure", checked)}
-                  />
-                  <Label htmlFor="secure">Использовать SSL/TLS</Label>
-                </div>
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="secure"
+                        data-testid="switch-smtp-secure"
+                        checked={form.watch("secure")}
+                        onCheckedChange={(checked) => form.setValue("secure", checked)}
+                      />
+                      <Label htmlFor="secure">Использовать SSL/TLS</Label>
+                    </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="username">Имя пользователя *</Label>
-                    <Input
-                      id="username"
-                      data-testid="input-smtp-username"
-                      {...form.register("username")}
-                      placeholder="user@example.com"
-                    />
-                    {form.formState.errors.username && (
-                      <p className="text-sm text-red-500">{form.formState.errors.username.message}</p>
-                    )}
-                  </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="username">Имя пользователя *</Label>
+                        <Input
+                          id="username"
+                          data-testid="input-smtp-username"
+                          {...form.register("username")}
+                          placeholder="user@example.com"
+                        />
+                        {form.formState.errors.username && (
+                          <p className="text-sm text-red-500">{form.formState.errors.username.message}</p>
+                        )}
+                      </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Пароль *</Label>
-                    <Input
-                      id="password"
-                      type="password"
-                      data-testid="input-smtp-password"
-                      {...form.register("password")}
-                      placeholder="••••••••"
-                    />
-                    {form.formState.errors.password && (
-                      <p className="text-sm text-red-500">{form.formState.errors.password.message}</p>
-                    )}
-                  </div>
-                </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="password">Пароль *</Label>
+                        <Input
+                          id="password"
+                          type="password"
+                          data-testid="input-smtp-password"
+                          {...form.register("password")}
+                          placeholder="••••••••"
+                        />
+                        {form.formState.errors.password && (
+                          <p className="text-sm text-red-500">{form.formState.errors.password.message}</p>
+                        )}
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="fromEmail">Email отправителя *</Label>
-                    <Input
-                      id="fromEmail"
-                      type="email"
-                      data-testid="input-smtp-from-email"
-                      {...form.register("fromEmail")}
-                      placeholder="noreply@example.com"
-                    />
-                    {form.formState.errors.fromEmail && (
-                      <p className="text-sm text-red-500">{form.formState.errors.fromEmail.message}</p>
-                    )}
-                  </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="fromEmail">Email отправителя *</Label>
+                        <Input
+                          id="fromEmail"
+                          type="email"
+                          data-testid="input-smtp-from-email"
+                          {...form.register("fromEmail")}
+                          placeholder="noreply@example.com"
+                        />
+                        {form.formState.errors.fromEmail && (
+                          <p className="text-sm text-red-500">{form.formState.errors.fromEmail.message}</p>
+                        )}
+                      </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="fromName">Имя отправителя *</Label>
-                    <Input
-                      id="fromName"
-                      data-testid="input-smtp-from-name"
-                      {...form.register("fromName")}
-                      placeholder="FoodOrder System"
-                    />
-                    {form.formState.errors.fromName && (
-                      <p className="text-sm text-red-500">{form.formState.errors.fromName.message}</p>
-                    )}
-                  </div>
-                </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="fromName">Имя отправителя *</Label>
+                        <Input
+                          id="fromName"
+                          data-testid="input-smtp-from-name"
+                          {...form.register("fromName")}
+                          placeholder="FoodOrder System"
+                        />
+                        {form.formState.errors.fromName && (
+                          <p className="text-sm text-red-500">{form.formState.errors.fromName.message}</p>
+                        )}
+                      </div>
+                    </div>
 
-                <div className="flex items-center space-x-2">
-                  <Switch
-                    id="active"
-                    data-testid="switch-smtp-active"
-                    checked={form.watch("active")}
-                    onCheckedChange={(checked) => form.setValue("active", checked)}
-                  />
-                  <Label htmlFor="active">Активировать SMTP</Label>
-                </div>
+                    <div className="flex items-center space-x-2">
+                      <Switch
+                        id="active"
+                        data-testid="switch-smtp-active"
+                        checked={form.watch("active")}
+                        onCheckedChange={(checked) => form.setValue("active", checked)}
+                      />
+                      <Label htmlFor="active">Активировать SMTP</Label>
+                    </div>
 
-                <div className="flex gap-2">
-                  <Button
-                    type="submit"
-                    disabled={saveMutation.isPending}
-                    data-testid="button-save-smtp"
-                  >
-                    <Save className="h-4 w-4 mr-2" />
-                    {saveMutation.isPending ? "Сохранение..." : "Сохранить"}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                    <div className="flex gap-2">
+                      <Button
+                        type="submit"
+                        disabled={saveMutation.isPending}
+                        data-testid="button-save-smtp"
+                      >
+                        <Save className="h-4 w-4 mr-2" />
+                        {saveMutation.isPending ? "Сохранение..." : "Сохранить"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
 
-            <Card className="mt-4">
-              <CardHeader>
-                <CardTitle>Тестирование SMTP</CardTitle>
-                <CardDescription>
-                  Отправьте тестовое письмо для проверки настроек
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex gap-2">
-                  <Input
-                    type="email"
-                    placeholder="test@example.com"
-                    value={testEmail}
-                    onChange={(e) => setTestEmail(e.target.value)}
-                    data-testid="input-test-email"
-                  />
-                  <Button
-                    type="button"
-                    onClick={handleTest}
-                    disabled={isTesting || !testEmail}
-                    data-testid="button-test-smtp"
-                  >
-                    <TestTube className="h-4 w-4 mr-2" />
-                    {isTesting ? "Отправка..." : "Тест"}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </form>
-        )}
+                <Card className="mt-4">
+                  <CardHeader>
+                    <CardTitle>Тестирование SMTP</CardTitle>
+                    <CardDescription>
+                      Отправьте тестовое письмо для проверки настроек
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="flex gap-2">
+                      <Input
+                        type="email"
+                        placeholder="test@example.com"
+                        value={testEmail}
+                        onChange={(e) => setTestEmail(e.target.value)}
+                        data-testid="input-test-email"
+                      />
+                      <Button
+                        type="button"
+                        onClick={handleTest}
+                        disabled={isTesting || !testEmail}
+                        data-testid="button-test-smtp"
+                      >
+                        <TestTube className="h-4 w-4 mr-2" />
+                        {isTesting ? "Отправка..." : "Тест"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </form>
+            )}
           </div>
         </div>
       </main>

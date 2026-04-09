@@ -57,7 +57,7 @@ export default function SuperAdminAuditLogs() {
   const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
   const { t, language } = useLanguage();
-  
+
   const [filters, setFilters] = useState({
     action: "",
     entityType: "",
@@ -66,7 +66,7 @@ export default function SuperAdminAuditLogs() {
     endDate: "",
     userId: "",
   });
-  
+
   const [page, setPage] = useState(1);
   const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
   const limit = 50;
@@ -88,21 +88,21 @@ export default function SuperAdminAuditLogs() {
         limit: limit.toString(),
         offset: ((page - 1) * limit).toString(),
       });
-      
+
       if (filters.action) params.append("action", filters.action);
       if (filters.entityType) params.append("entityType", filters.entityType);
       if (filters.status) params.append("status", filters.status);
       if (filters.startDate) params.append("startDate", filters.startDate);
       if (filters.endDate) params.append("endDate", filters.endDate);
       if (filters.userId) params.append("userId", filters.userId);
-      
+
       const response = await fetch(`/api/superadmin/audit-logs?${params}`, {
         headers: {
           'X-User-Id': user.id.toString(),
           'X-User-Role': user.role,
         },
       });
-      
+
       if (!response.ok) throw new Error("Failed to fetch logs");
       return response.json();
     },
@@ -164,8 +164,17 @@ export default function SuperAdminAuditLogs() {
               <p className="text-xs text-gray-500">{user.fullName || user.username}</p>
             </div>
           </div>
-          
+
           <nav className="space-y-2">
+            <button
+              onClick={() => setLocation("/superadmin/settings")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-settings"
+            >
+              <Settings className="h-5 w-5" />
+              <span>Общие настройки</span>
+            </button>
+
             <button
               onClick={() => setLocation("/superadmin/users")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -174,7 +183,7 @@ export default function SuperAdminAuditLogs() {
               <Users className="h-5 w-5" />
               <span>{t('users')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/smtp")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -183,7 +192,7 @@ export default function SuperAdminAuditLogs() {
               <Settings className="h-5 w-5" />
               <span>SMTP {t('emailSettings')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/email-recipients")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -192,7 +201,7 @@ export default function SuperAdminAuditLogs() {
               <Mail className="h-5 w-5" />
               <span>Email Получатели</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/audit-logs")}
               className="w-full flex items-center gap-3 px-4 py-3 bg-purple-50 text-purple-700 rounded-lg font-medium transition-colors"
@@ -201,7 +210,7 @@ export default function SuperAdminAuditLogs() {
               <FileText className="h-5 w-5" />
               <span>{t('auditLogs')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/ftp-sync")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -210,7 +219,7 @@ export default function SuperAdminAuditLogs() {
               <RefreshCw className="h-5 w-5" />
               <span>{t('ftpSync.title')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/sync-history")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"

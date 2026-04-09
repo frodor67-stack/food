@@ -194,8 +194,17 @@ export default function SuperAdminEmailRecipients() {
               <p className="text-xs text-gray-500">{user.fullName || user.username}</p>
             </div>
           </div>
-          
+
           <nav className="space-y-2">
+            <button
+              onClick={() => setLocation("/superadmin/settings")}
+              className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+              data-testid="link-settings"
+            >
+              <Settings className="h-5 w-5" />
+              <span>Общие настройки</span>
+            </button>
+
             <button
               onClick={() => setLocation("/superadmin/users")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -204,7 +213,7 @@ export default function SuperAdminEmailRecipients() {
               <Users className="h-5 w-5" />
               <span>{t('users')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/smtp")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -213,7 +222,7 @@ export default function SuperAdminEmailRecipients() {
               <Settings className="h-5 w-5" />
               <span>SMTP {t('emailSettings')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/email-recipients")}
               className="w-full flex items-center gap-3 px-4 py-3 bg-purple-50 text-purple-700 rounded-lg font-medium transition-colors"
@@ -222,7 +231,7 @@ export default function SuperAdminEmailRecipients() {
               <Mail className="h-5 w-5" />
               <span>Email Получатели</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/audit-logs")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -231,7 +240,7 @@ export default function SuperAdminEmailRecipients() {
               <FileText className="h-5 w-5" />
               <span>{t('auditLogs')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/ftp-sync")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -240,7 +249,7 @@ export default function SuperAdminEmailRecipients() {
               <RefreshCw className="h-5 w-5" />
               <span>{t('ftpSync.title')}</span>
             </button>
-            
+
             <button
               onClick={() => setLocation("/superadmin/sync-history")}
               className="w-full flex items-center gap-3 px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
@@ -278,335 +287,335 @@ export default function SuperAdminEmailRecipients() {
         <div className="p-8">
           <div className="max-w-6xl mx-auto">
             <Card>
-          <CardHeader>
-            <div className="flex justify-between items-center">
-              <CardTitle>Список получателей</CardTitle>
-              <Button
-                onClick={() => setIsCreateDialogOpen(true)}
-                data-testid="button-add-recipient"
-              >
-                <UserPlus className="h-4 w-4 mr-2" />
-                Добавить получателя
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="space-y-2">
-                {[1, 2, 3].map((i) => (
-                  <Skeleton key={i} className="h-16 w-full" />
-                ))}
-              </div>
-            ) : !recipients || recipients.length === 0 ? (
-              <div className="text-center py-12 text-gray-500">
-                <Mail className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>Нет получателей. Добавьте первого получателя.</p>
-              </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Имя</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Типы отчетов</TableHead>
-                    <TableHead>Время</TableHead>
-                    <TableHead>Статус</TableHead>
-                    <TableHead className="text-right">Действия</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recipients.map((recipient) => (
-                    <TableRow key={recipient.id} data-testid={`row-recipient-${recipient.id}`}>
-                      <TableCell className="font-medium">{recipient.name}</TableCell>
-                      <TableCell>{recipient.email}</TableCell>
-                      <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {recipient.reportTypes?.map((type: string) => (
-                            <Badge key={type} variant="secondary">
-                              {reportTypeLabels[type] || type}
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <CardTitle>Список получателей</CardTitle>
+                  <Button
+                    onClick={() => setIsCreateDialogOpen(true)}
+                    data-testid="button-add-recipient"
+                  >
+                    <UserPlus className="h-4 w-4 mr-2" />
+                    Добавить получателя
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                {isLoading ? (
+                  <div className="space-y-2">
+                    {[1, 2, 3].map((i) => (
+                      <Skeleton key={i} className="h-16 w-full" />
+                    ))}
+                  </div>
+                ) : !recipients || recipients.length === 0 ? (
+                  <div className="text-center py-12 text-gray-500">
+                    <Mail className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                    <p>Нет получателей. Добавьте первого получателя.</p>
+                  </div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Имя</TableHead>
+                        <TableHead>Email</TableHead>
+                        <TableHead>Типы отчетов</TableHead>
+                        <TableHead>Время</TableHead>
+                        <TableHead>Статус</TableHead>
+                        <TableHead className="text-right">Действия</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {recipients.map((recipient) => (
+                        <TableRow key={recipient.id} data-testid={`row-recipient-${recipient.id}`}>
+                          <TableCell className="font-medium">{recipient.name}</TableCell>
+                          <TableCell>{recipient.email}</TableCell>
+                          <TableCell>
+                            <div className="flex flex-wrap gap-1">
+                              {recipient.reportTypes?.map((type: string) => (
+                                <Badge key={type} variant="secondary">
+                                  {reportTypeLabels[type] || type}
+                                </Badge>
+                              ))}
+                            </div>
+                          </TableCell>
+                          <TableCell>{recipient.scheduleTime}</TableCell>
+                          <TableCell>
+                            <Badge variant={recipient.active ? "default" : "secondary"}>
+                              {recipient.active ? "Активен" : "Неактивен"}
                             </Badge>
-                          ))}
-                        </div>
-                      </TableCell>
-                      <TableCell>{recipient.scheduleTime}</TableCell>
-                      <TableCell>
-                        <Badge variant={recipient.active ? "default" : "secondary"}>
-                          {recipient.active ? "Активен" : "Неактивен"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleEdit(recipient)}
-                            data-testid={`button-edit-recipient-${recipient.id}`}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleDelete(recipient.id)}
-                            data-testid={`button-delete-recipient-${recipient.id}`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex justify-end gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleEdit(recipient)}
+                                data-testid={`button-edit-recipient-${recipient.id}`}
+                              >
+                                <Pencil className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDelete(recipient.id)}
+                                data-testid={`button-delete-recipient-${recipient.id}`}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
             </Card>
 
             {/* Create Dialog */}
             <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Добавить получателя</DialogTitle>
-              <DialogDescription>
-                Создайте нового получателя email отчетов
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={createForm.handleSubmit(onCreateSubmit)} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="create-name">Имя *</Label>
-                <Input
-                  id="create-name"
-                  data-testid="input-create-name"
-                  {...createForm.register("name")}
-                  placeholder="Иван Иванов"
-                />
-                {createForm.formState.errors.name && (
-                  <p className="text-sm text-red-500">{createForm.formState.errors.name.message}</p>
-                )}
-              </div>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Добавить получателя</DialogTitle>
+                  <DialogDescription>
+                    Создайте нового получателя email отчетов
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={createForm.handleSubmit(onCreateSubmit)} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="create-name">Имя *</Label>
+                    <Input
+                      id="create-name"
+                      data-testid="input-create-name"
+                      {...createForm.register("name")}
+                      placeholder="Иван Иванов"
+                    />
+                    {createForm.formState.errors.name && (
+                      <p className="text-sm text-red-500">{createForm.formState.errors.name.message}</p>
+                    )}
+                  </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="create-email">Email *</Label>
-                <Input
-                  id="create-email"
-                  type="email"
-                  data-testid="input-create-email"
-                  {...createForm.register("email")}
-                  placeholder="ivan@example.com"
-                />
-                {createForm.formState.errors.email && (
-                  <p className="text-sm text-red-500">{createForm.formState.errors.email.message}</p>
-                )}
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="create-email">Email *</Label>
+                    <Input
+                      id="create-email"
+                      type="email"
+                      data-testid="input-create-email"
+                      {...createForm.register("email")}
+                      placeholder="ivan@example.com"
+                    />
+                    {createForm.formState.errors.email && (
+                      <p className="text-sm text-red-500">{createForm.formState.errors.email.message}</p>
+                    )}
+                  </div>
 
-              <div className="space-y-2">
-                <Label>Типы отчетов *</Label>
-                <div className="space-y-2">
-                  {Object.entries(reportTypeLabels).map(([value, label]) => (
-                    <div key={value} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`create-type-${value}`}
-                        checked={createForm.watch("reportTypes")?.includes(value)}
-                        onCheckedChange={(checked) => {
-                          const current = createForm.getValues("reportTypes") || [];
-                          if (checked) {
-                            createForm.setValue("reportTypes", [...current, value]);
-                          } else {
-                            createForm.setValue("reportTypes", current.filter((t) => t !== value));
-                          }
-                        }}
-                        data-testid={`checkbox-create-type-${value}`}
-                      />
-                      <Label htmlFor={`create-type-${value}`} className="font-normal">
-                        {label}
-                      </Label>
+                  <div className="space-y-2">
+                    <Label>Типы отчетов *</Label>
+                    <div className="space-y-2">
+                      {Object.entries(reportTypeLabels).map(([value, label]) => (
+                        <div key={value} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`create-type-${value}`}
+                            checked={createForm.watch("reportTypes")?.includes(value)}
+                            onCheckedChange={(checked) => {
+                              const current = createForm.getValues("reportTypes") || [];
+                              if (checked) {
+                                createForm.setValue("reportTypes", [...current, value]);
+                              } else {
+                                createForm.setValue("reportTypes", current.filter((t) => t !== value));
+                              }
+                            }}
+                            data-testid={`checkbox-create-type-${value}`}
+                          />
+                          <Label htmlFor={`create-type-${value}`} className="font-normal">
+                            {label}
+                          </Label>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                {createForm.formState.errors.reportTypes && (
-                  <p className="text-sm text-red-500">{createForm.formState.errors.reportTypes.message}</p>
-                )}
-              </div>
+                    {createForm.formState.errors.reportTypes && (
+                      <p className="text-sm text-red-500">{createForm.formState.errors.reportTypes.message}</p>
+                    )}
+                  </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="create-time">Время отправки *</Label>
-                <Input
-                  id="create-time"
-                  type="time"
-                  data-testid="input-create-time"
-                  {...createForm.register("scheduleTime")}
-                />
-                {createForm.formState.errors.scheduleTime && (
-                  <p className="text-sm text-red-500">{createForm.formState.errors.scheduleTime.message}</p>
-                )}
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="create-time">Время отправки *</Label>
+                    <Input
+                      id="create-time"
+                      type="time"
+                      data-testid="input-create-time"
+                      {...createForm.register("scheduleTime")}
+                    />
+                    {createForm.formState.errors.scheduleTime && (
+                      <p className="text-sm text-red-500">{createForm.formState.errors.scheduleTime.message}</p>
+                    )}
+                  </div>
 
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="create-active"
-                  data-testid="switch-create-active"
-                  checked={createForm.watch("active")}
-                  onCheckedChange={(checked) => createForm.setValue("active", checked)}
-                />
-                <Label htmlFor="create-active">Активен</Label>
-              </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="create-active"
+                      data-testid="switch-create-active"
+                      checked={createForm.watch("active")}
+                      onCheckedChange={(checked) => createForm.setValue("active", checked)}
+                    />
+                    <Label htmlFor="create-active">Активен</Label>
+                  </div>
 
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsCreateDialogOpen(false)}
-                  data-testid="button-cancel-create"
-                >
-                  Отмена
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={createMutation.isPending}
-                  data-testid="button-submit-create"
-                >
-                  {createMutation.isPending ? "Создание..." : "Создать"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsCreateDialogOpen(false)}
+                      data-testid="button-cancel-create"
+                    >
+                      Отмена
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={createMutation.isPending}
+                      data-testid="button-submit-create"
+                    >
+                      {createMutation.isPending ? "Создание..." : "Создать"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
             </Dialog>
 
             {/* Edit Dialog */}
             <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle>Редактировать получателя</DialogTitle>
-              <DialogDescription>
-                Обновите данные получателя email отчетов
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="edit-name">Имя *</Label>
-                <Input
-                  id="edit-name"
-                  data-testid="input-edit-name"
-                  {...editForm.register("name")}
-                />
-                {editForm.formState.errors.name && (
-                  <p className="text-sm text-red-500">{editForm.formState.errors.name.message}</p>
-                )}
-              </div>
+              <DialogContent className="max-w-md">
+                <DialogHeader>
+                  <DialogTitle>Редактировать получателя</DialogTitle>
+                  <DialogDescription>
+                    Обновите данные получателя email отчетов
+                  </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={editForm.handleSubmit(onEditSubmit)} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-name">Имя *</Label>
+                    <Input
+                      id="edit-name"
+                      data-testid="input-edit-name"
+                      {...editForm.register("name")}
+                    />
+                    {editForm.formState.errors.name && (
+                      <p className="text-sm text-red-500">{editForm.formState.errors.name.message}</p>
+                    )}
+                  </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="edit-email">Email *</Label>
-                <Input
-                  id="edit-email"
-                  type="email"
-                  data-testid="input-edit-email"
-                  {...editForm.register("email")}
-                />
-                {editForm.formState.errors.email && (
-                  <p className="text-sm text-red-500">{editForm.formState.errors.email.message}</p>
-                )}
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-email">Email *</Label>
+                    <Input
+                      id="edit-email"
+                      type="email"
+                      data-testid="input-edit-email"
+                      {...editForm.register("email")}
+                    />
+                    {editForm.formState.errors.email && (
+                      <p className="text-sm text-red-500">{editForm.formState.errors.email.message}</p>
+                    )}
+                  </div>
 
-              <div className="space-y-2">
-                <Label>Типы отчетов *</Label>
-                <div className="space-y-2">
-                  {Object.entries(reportTypeLabels).map(([value, label]) => (
-                    <div key={value} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={`edit-type-${value}`}
-                        checked={editForm.watch("reportTypes")?.includes(value)}
-                        onCheckedChange={(checked) => {
-                          const current = editForm.getValues("reportTypes") || [];
-                          if (checked) {
-                            editForm.setValue("reportTypes", [...current, value]);
-                          } else {
-                            editForm.setValue("reportTypes", current.filter((t) => t !== value));
-                          }
-                        }}
-                        data-testid={`checkbox-edit-type-${value}`}
-                      />
-                      <Label htmlFor={`edit-type-${value}`} className="font-normal">
-                        {label}
-                      </Label>
+                  <div className="space-y-2">
+                    <Label>Типы отчетов *</Label>
+                    <div className="space-y-2">
+                      {Object.entries(reportTypeLabels).map(([value, label]) => (
+                        <div key={value} className="flex items-center space-x-2">
+                          <Checkbox
+                            id={`edit-type-${value}`}
+                            checked={editForm.watch("reportTypes")?.includes(value)}
+                            onCheckedChange={(checked) => {
+                              const current = editForm.getValues("reportTypes") || [];
+                              if (checked) {
+                                editForm.setValue("reportTypes", [...current, value]);
+                              } else {
+                                editForm.setValue("reportTypes", current.filter((t) => t !== value));
+                              }
+                            }}
+                            data-testid={`checkbox-edit-type-${value}`}
+                          />
+                          <Label htmlFor={`edit-type-${value}`} className="font-normal">
+                            {label}
+                          </Label>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                {editForm.formState.errors.reportTypes && (
-                  <p className="text-sm text-red-500">{editForm.formState.errors.reportTypes.message}</p>
-                )}
-              </div>
+                    {editForm.formState.errors.reportTypes && (
+                      <p className="text-sm text-red-500">{editForm.formState.errors.reportTypes.message}</p>
+                    )}
+                  </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="edit-time">Время отправки *</Label>
-                <Input
-                  id="edit-time"
-                  type="time"
-                  data-testid="input-edit-time"
-                  {...editForm.register("scheduleTime")}
-                />
-                {editForm.formState.errors.scheduleTime && (
-                  <p className="text-sm text-red-500">{editForm.formState.errors.scheduleTime.message}</p>
-                )}
-              </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="edit-time">Время отправки *</Label>
+                    <Input
+                      id="edit-time"
+                      type="time"
+                      data-testid="input-edit-time"
+                      {...editForm.register("scheduleTime")}
+                    />
+                    {editForm.formState.errors.scheduleTime && (
+                      <p className="text-sm text-red-500">{editForm.formState.errors.scheduleTime.message}</p>
+                    )}
+                  </div>
 
-              <div className="flex items-center space-x-2">
-                <Switch
-                  id="edit-active"
-                  data-testid="switch-edit-active"
-                  checked={editForm.watch("active")}
-                  onCheckedChange={(checked) => editForm.setValue("active", checked)}
-                />
-                <Label htmlFor="edit-active">Активен</Label>
-              </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="edit-active"
+                      data-testid="switch-edit-active"
+                      checked={editForm.watch("active")}
+                      onCheckedChange={(checked) => editForm.setValue("active", checked)}
+                    />
+                    <Label htmlFor="edit-active">Активен</Label>
+                  </div>
 
-              <DialogFooter>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsEditDialogOpen(false)}
-                  data-testid="button-cancel-edit"
-                >
-                  Отмена
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={updateMutation.isPending}
-                  data-testid="button-submit-edit"
-                >
-                  {updateMutation.isPending ? "Сохранение..." : "Сохранить"}
-                </Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
+                  <DialogFooter>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsEditDialogOpen(false)}
+                      data-testid="button-cancel-edit"
+                    >
+                      Отмена
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={updateMutation.isPending}
+                      data-testid="button-submit-edit"
+                    >
+                      {updateMutation.isPending ? "Сохранение..." : "Сохранить"}
+                    </Button>
+                  </DialogFooter>
+                </form>
+              </DialogContent>
             </Dialog>
 
             {/* Delete Dialog */}
             <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Подтвердите удаление</DialogTitle>
-              <DialogDescription>
-                Вы уверены, что хотите удалить этого получателя? Это действие нельзя отменить.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <Button
-                variant="outline"
-                onClick={() => setIsDeleteDialogOpen(false)}
-                data-testid="button-cancel-delete"
-              >
-                Отмена
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={() => selectedRecipientId && deleteMutation.mutate(selectedRecipientId)}
-                disabled={deleteMutation.isPending}
-                data-testid="button-confirm-delete"
-              >
-                {deleteMutation.isPending ? "Удаление..." : "Удалить"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Подтвердите удаление</DialogTitle>
+                  <DialogDescription>
+                    Вы уверены, что хотите удалить этого получателя? Это действие нельзя отменить.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <Button
+                    variant="outline"
+                    onClick={() => setIsDeleteDialogOpen(false)}
+                    data-testid="button-cancel-delete"
+                  >
+                    Отмена
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={() => selectedRecipientId && deleteMutation.mutate(selectedRecipientId)}
+                    disabled={deleteMutation.isPending}
+                    data-testid="button-confirm-delete"
+                  >
+                    {deleteMutation.isPending ? "Удаление..." : "Удалить"}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
             </Dialog>
           </div>
         </div>
