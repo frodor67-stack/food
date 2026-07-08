@@ -1,0 +1,35 @@
+frodor@foodorder:~/foodorder$ pm2 logs foodorder --lines 500 --nostream | grep "5350"
+0|foodorde | 2025-11-02 16:32 +00:00: [SET-PASSWORD] Запрос на установку пароля для employeeId: 5350
+0|foodorde | 2025-11-02 16:32 +00:00: [SET-PASSWORD] Пользователь с username 5350 не найден
+0|foodorde | 2025-11-02 16:41 +00:00: [CHECK-USER] employeeId=5350, пароль=123456, needsPasswordSetup=true
+0|foodorde | 2025-11-02 16:41 +00:00: [SET-PASSWORD] Запрос на установку пароля для employeeId: 5350
+0|foodorde | 2025-11-02 16:41 +00:00: [SET-PASSWORD] Найден пользователь: id=3498, username=5350 , employeeId=5350, текущий пароль=123456
+0|foodorde | 2025-11-02 16:41 +00:00: [STORAGE] updateUser result: id=3498, username=5350 , password=456789
+0|foodorde | 2025-11-02 16:41 +00:00: [SET-PASSWORD] Пароль успешно установлен для пользователя 5350
+0|foodorde | 2025-11-02 16:42 +00:00: [CHANGE-PASSWORD-USER] Текущий пароль пользователя 5350 : 456789
+0|foodorde | 2025-11-02 16:42 +00:00: [STORAGE] updateUser result: id=3498, username=5350 , password=789456
+0|foodorde | 2025-11-02 16:42 +00:00: [CHANGE-PASSWORD-USER] Пароль изменен для 5350 . Новый пароль в БД: 789456
+0|foodorde | 2025-11-02 16:43 +00:00: [CHECK-USER] employeeId=5350, пароль=789456, needsPasswordSetup=false
+0|foodorde | 2025-11-02 16:54 +00:00: [CHECK-USER] employeeId=5350, пароль=789456, needsPasswordSetup=false
+0|foodorde | 2025-11-02 16:55 +00:00: [CHECK-USER] employeeId=5350, пароль=789456, needsPasswordSetup=false
+0|foodorde | 2025-11-02 16:57 +00:00: [CHECK-USER] employeeId=5350, пароль=789456, needsPasswordSetup=false
+0|foodorde | 2025-11-02 16:58 +00:00: [CHECK-USER] employeeId=5350, пароль=789456, needsPasswordSetup=false
+0|foodorde |   employeeId: '5350',
+0|foodorde | 2025-11-02 17:00 +00:00: [STORAGE] updateUser result: id=3498, username=5350 , password=456789
+0|foodorde | 2025-11-02 17:00 +00:00: 5:00:15 PM [express] PUT /api/users/3498 200 in 6ms :: {"id":3498,"username":"5350 ","password":"456…
+0|foodorde | 2025-11-02 17:00 +00:00: [CHECK-USER] employeeId=5350, пароль=456789, needsPasswordSetup=false
+0|foodorde | 2025-11-02 17:01 +00:00: [CHECK-USER] employeeId=5350, пароль=456789, needsPasswordSetup=false
+0|foodorde |   employeeId: '5350',
+0|foodorde | 2025-11-02 17:01 +00:00: [STORAGE] updateUser result: id=3498, username=5350 , password=456789
+0|foodorde | 2025-11-02 17:01 +00:00: 5:01:59 PM [express] PUT /api/users/3498 200 in 3ms :: {"id":3498,"username":"5350 ","password":"456…
+0|foodorde | 2025-11-02 17:02 +00:00: [CHECK-USER] employeeId=5350, пароль=456789, needsPasswordSetup=false
+0|foodorde | 2025-11-02 17:08 +00:00: [CHECK-USER] employeeId=5350, пароль=456789, needsPasswordSetup=false
+0|foodorde | 2025-11-02 17:33 +00:00: [CHECK-USER] employeeId=5350, пароль=456789, needsPasswordSetup=false
+0|foodorde |   employeeId: '5350',
+0|foodorde | 2025-11-02 17:36 +00:00: [STORAGE] updateUser result: id=3498, username=5350 , password=147852
+0|foodorde | 2025-11-02 17:36 +00:00: 5:36:28 PM [express] PUT /api/users/3498 200 in 5ms :: {"id":3498,"username":"5350 ","password":"147…
+0|foodorde | 2025-11-02 17:36 +00:00: [CHECK-USER] employeeId=5350, пароль=147852, needsPasswordSetup=false
+0|foodorde | 2025-11-02 17:43 +00:00: [CHECK-USER] employeeId=5350, пароль=147852, needsPasswordSetup=false
+0|foodorde | 2025-11-02 17:43 +00:00: [CHECK-USER] employeeId=5350, пароль=147852, needsPasswordSetup=false
+0|foodorde | 2025-11-02 17:43 +00:00: [CHECK-USER] employeeId=5350, пароль=147852, needsPasswordSetup=false
+frodor@foodorder:~/foodorder$

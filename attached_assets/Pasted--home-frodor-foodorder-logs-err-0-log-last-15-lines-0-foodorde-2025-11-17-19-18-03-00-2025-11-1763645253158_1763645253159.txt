@@ -1,0 +1,17 @@
+/home/frodor/foodorder/logs/err-0.log last 15 lines:
+0|foodorde | 2025-11-17 19:18 +03:00: [2025-11-17T16:18:15.079Z] [PID: 120495] [NODE-CRON] [WARN] missed execution at Mon Nov 17 2025 19:17:00 GMT+0300 (Москва, стандартное время)! Possible blocking IO or high CPU user at the same process used by node-cron.
+0|foodorde | 2025-11-17 19:19 +03:00: [2025-11-17T16:19:04.999Z] [PID: 120495] [NODE-CRON] [WARN] missed execution at Mon Nov 17 2025 19:18:00 GMT+0300 (Москва, стандартное время)! Possible blocking IO or high CPU user at the same process used by node-cron.
+0|foodorde | 2025-11-17 19:19 +03:00: [2025-11-17T16:19:22.033Z] [PID: 120495] [NODE-CRON] [WARN] missed execution at Mon Nov 17 2025 19:19:00 GMT+0300 (Москва, стандартное время)! Possible blocking IO or high CPU user at the same process used by node-cron.
+0|foodorde | 2025-11-18 19:17 +03:00: [2025-11-18T16:17:22.538Z] [PID: 120495] [NODE-CRON] [WARN] missed execution at Tue Nov 18 2025 19:17:00 GMT+0300 (Москва, стандартное время)! Possible blocking IO or high CPU user at the same process used by node-cron.
+0|foodorde | 2025-11-19 19:17 +03:00: [2025-11-19T16:17:22.102Z] [PID: 120495] [NODE-CRON] [WARN] missed execution at Wed Nov 19 2025 19:17:00 GMT+0300 (Москва, стандартное время)! Possible blocking IO or high CPU user at the same process used by node-cron.
+0|foodorde | You have triggered an unhandledRejection, you may have forgotten to catch a Promise rejection:
+0|foodorde | Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'postgres' imported from /home/frodor/foodorder/dist/index.js
+0|foodorde |     at packageResolve (node:internal/modules/esm/resolve:873:9)
+0|foodorde |     at moduleResolve (node:internal/modules/esm/resolve:946:18)
+0|foodorde |     at defaultResolve (node:internal/modules/esm/resolve:1188:11)
+0|foodorde |     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:708:12)
+0|foodorde |     at #cachedDefaultResolve (node:internal/modules/esm/loader:657:25)
+0|foodorde |     at ModuleLoader.resolve (node:internal/modules/esm/loader:640:38)
+0|foodorde |     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:264:38)
+0|foodorde |     at ModuleJob._link (node:internal/modules/esm/module_job:168:49)
+

@@ -1,0 +1,29 @@
+frodor@foodorder:~/foodorder$ psql -h localhost -U foodorder_user -d foodorder -c "\d users"
+
+                                                 Table "public.users"
+           Column            |            Type             | Collation | Nullable |              Default
+-----------------------------+-----------------------------+-----------+----------+-----------------------------------
+ id                          | integer                     |           | not null | nextval('users_id_seq'::regclass)
+ username                    | text                        |           | not null |
+ password                    | text                        |           | not null |
+ role                        | text                        |           | not null | 'user'::text
+ organization_id             | integer                     |           |          |
+ employee_id                 | text                        |           |          |
+ full_name                   | text                        |           |          |
+ email                       | text                        |           |          |
+ created_at                  | timestamp without time zone |           |          | now()
+ qr_code                     | text                        |           |          |
+ pickup_location_id          | integer                     |           |          |
+ employee_code               | text                        |           |          |
+ allowed_meal_types          | text[]                      |           |          |
+ allowed_organization_ids    | integer[]                   |           |          |
+ allowed_pickup_location_ids | integer[]                   |           |          |
+Indexes:
+    "users_pkey" PRIMARY KEY, btree (id)
+    "users_username_unique" UNIQUE CONSTRAINT, btree (username)
+Foreign-key constraints:
+    "users_organization_id_organizations_id_fk" FOREIGN KEY (organization_id) REFERENCES organizations(id)
+    "users_pickup_location_id_pickup_locations_id_fk" FOREIGN KEY (pickup_location_id) REFERENCES pickup_locations(id)
+Referenced by:
+    TABLE "orders" CONSTRAINT "orders_user_id_users_id_fk" FOREIGN KEY (user_id) REFERENCES users(id)
+:
